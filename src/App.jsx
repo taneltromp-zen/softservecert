@@ -239,6 +239,30 @@ export default function App() {
         </div>
       </section>
 
+      <section id="faq">
+        <div className="container">
+          <h2>Frequently Asked Questions</h2>
+          <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }}>
+            <div className="faq-item" style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>What is SoftServeCert?</h3>
+              <p>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p>
+            </div>
+            <div className="faq-item" style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Who is SoftServeCert for?</h3>
+              <p>SoftServeCert is built for solo and small independent soft-serve machine cleaners who need professional certificates for clients and inspectors.</p>
+            </div>
+            <div className="faq-item" style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>How does certificate verification work?</h3>
+              <p>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p>
+            </div>
+            <div className="faq-item" style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Can I customize the certificate fields?</h3>
+              <p>Yes. Choose a template and add optional fields such as sanitizer type, temperature, parts replaced, or a photo note. Core fields stay consistent for inspectors.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer>
         <div className="container">
           SoftServeCert MVP Demo · Built for independent soft-serve sanitation technicians
