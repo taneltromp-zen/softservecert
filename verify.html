@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Certificate — SoftServeCert</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f8fafc;
+    color: #111827;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 520px; margin: 40px auto; }
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: #1e40af;
+    font-size: 1.1rem;
+  }
+  .header-logo img {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+  }
+  .verified {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    width: fit-content;
+    margin-bottom: 20px;
+  }
+  .verified .dot {
+    width: 10px;
+    height: 10px;
+    background: #10b981;
+    border-radius: 50%;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; color: #1e40af; }
+  .cert-num { font-family: monospace; font-weight: 700; color: #1e40af; margin-bottom: 20px; }
+  .row { margin-bottom: 12px; }
+  .label { font-weight: 600; color: #374151; }
+  .domain-note {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px dashed #d1d5db;
+    font-size: 0.85rem;
+    color: #6b7280;
+    text-align: center;
+  }
+  .onchain {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: #065f46;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="header-logo">
+      <img src="logo.jpg" alt="SoftServeCert">
+      SoftServeCert
+    </div>
+    <div class="verified">
+      <span class="dot"></span>
+      Verified
+    </div>
+    <h1>Certificate of Service</h1>
+    <div class="cert-num" id="certNum">SSC-2026-1732</div>
+
+    <div class="row"><span class="label">Issued by:</span> CleanSwirl Sanitation</div>
+    <div class="row"><span class="label">Client:</span> Sweet Scoops</div>
+    <div class="row"><span class="label">Location:</span> Ice Cream Shop – Main St</div>
+    <div class="row"><span class="label">Machine:</span> Taylor C709-12345</div>
+    <div class="row"><span class="label">Service Date:</span> 12/15/2026</div>
+    <div class="row"><span class="label">Next Due:</span> 01/12/2027</div>
+    <div class="row"><span class="label">Technician:</span> Alex Rivera</div>
+    <div class="row"><span class="label">Contact:</span> (555) 123-4567 · alex@cleanswirl.com</div>
+    <div class="row" style="margin-top:16px;"><span class="label">Notes:</span><br>Full disassembly, brush clean, sanitizer cycle, O-rings inspected and lubricated. Machine returned to service.</div>
+
+    <div class="onchain">Verified on-chain (Base) · Tx: 0x7a3f...c91e</div>
+    <p style="margin-top:8px; font-size:0.8rem; color:#065f46;">The certificate hash is stored on a public blockchain. It can still be verified even if this website is offline.</p>
+
+    <div class="domain-note">
+      This page is served from <strong>softservecert.example</strong><br>
+      Compare the certificate number above with the number printed on the paper certificate.
+    </div>
+  </div>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  if (id) document.getElementById('certNum').textContent = id;
+</script>
+</body>
+</html>
