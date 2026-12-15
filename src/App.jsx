@@ -50,8 +50,31 @@ export default function App() {
 
   const verifyUrl = typeof window !== 'undefined' ? `${window.location.origin}/verify?id=${certNum}` : ''
 
-  const [lang, setLang] = useState('en')
+  const getLangFromPath = () => {
+    if (typeof window === 'undefined') return 'en'
+    const seg = window.location.pathname.split('/').filter(Boolean)[0]
+    return ['es', 'fr', 'de'].includes(seg) ? seg : 'en'
+  }
+
+  const [lang, setLang] = useState(getLangFromPath)
   const t = translations[lang]
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : lang
+  }, [lang])
+
+  useEffect(() => {
+    const onPop = () => setLang(getLangFromPath())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  const changeLang = (code) => {
+    setLang(code)
+    const path = code === 'en' ? '/' : `/${code}`
+    window.history.pushState({}, '', path)
+    document.documentElement.lang = code === 'en' ? 'en' : code
+  }
 
   return (
     <>
@@ -92,10 +115,10 @@ export default function App() {
               </div>
             </div>
             <div className="lang-switch" role="group" aria-label="Language">
-              <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'}>EN</button>
-              <button type="button" onClick={() => setLang('es')} aria-pressed={lang === 'es'}>ES</button>
-              <button type="button" onClick={() => setLang('fr')} aria-pressed={lang === 'fr'}>FR</button>
-              <button type="button" onClick={() => setLang('de')} aria-pressed={lang === 'de'}>DE</button>
+              <button type="button" onClick={() => changeLang('en')} aria-pressed={lang === 'en'}>EN</button>
+              <button type="button" onClick={() => changeLang('es')} aria-pressed={lang === 'es'}>ES</button>
+              <button type="button" onClick={() => changeLang('fr')} aria-pressed={lang === 'fr'}>FR</button>
+              <button type="button" onClick={() => changeLang('de')} aria-pressed={lang === 'de'}>DE</button>
             </div>
           </nav>
         </div>
