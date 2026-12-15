@@ -272,30 +272,30 @@ export default function App() {
         <div className="container">
           <h2>Frequently Asked Questions</h2>
           <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }}>
-            <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>What is SoftServeCert?</h3>
-              <p>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p>
-            </div>
-            <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Who is SoftServeCert for?</h3>
-              <p>SoftServeCert is built for solo and small independent soft-serve machine cleaners who need professional certificates for clients and inspectors.</p>
-            </div>
-            <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>How does certificate verification work?</h3>
-              <p>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p>
-            </div>
-            <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>What is the typical service interval for soft-serve machines?</h3>
-              <p>Most soft-serve machines are cleaned and sanitized every 21 to 28 days. SoftServeCert records the service date and next due date on every certificate so clients and inspectors can see the schedule.</p>
-            </div>
-            <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Does the certificate work if the website is offline?</h3>
-              <p>Yes. The optional on-chain badge stores a hash of the certificate on a public blockchain. Inspectors can verify the record even if SoftServeCert is temporarily unavailable.</p>
-            </div>
-            <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>How much does SoftServeCert cost?</h3>
-              <p>Founding members pay $29 per month. The regular monthly plan is $49. Both include unlimited certificates, QR verification, and the on-chain badge.</p>
-            </div>
+            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>What is SoftServeCert?</summary>
+              <p style={{ padding: '0 16px 14px', margin: 0 }}>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p>
+            </details>
+            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>Who is SoftServeCert for?</summary>
+              <p style={{ padding: '0 16px 14px', margin: 0 }}>SoftServeCert is built for solo and small independent soft-serve machine cleaners who need professional certificates for clients and inspectors.</p>
+            </details>
+            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>How does certificate verification work?</summary>
+              <p style={{ padding: '0 16px 14px', margin: 0 }}>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p>
+            </details>
+            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>What is the typical service interval for soft-serve machines?</summary>
+              <p style={{ padding: '0 16px 14px', margin: 0 }}>Most soft-serve machines are cleaned and sanitized every 21 to 28 days. SoftServeCert records the service date and next due date on every certificate so clients and inspectors can see the schedule.</p>
+            </details>
+            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>Does the certificate work if the website is offline?</summary>
+              <p style={{ padding: '0 16px 14px', margin: 0 }}>Yes. The optional on-chain badge stores a hash of the certificate on a public blockchain. Inspectors can verify the record even if SoftServeCert is temporarily unavailable.</p>
+            </details>
+            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>How much does SoftServeCert cost?</summary>
+              <p style={{ padding: '0 16px 14px', margin: 0 }}>Founding members pay $29 per month. The regular monthly plan is $49. Both include unlimited certificates, QR verification, and the on-chain badge.</p>
+            </details>
           </div>
         </div>
       </section>
