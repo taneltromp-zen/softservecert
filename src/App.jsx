@@ -365,26 +365,59 @@ export default function App() {
                 <h3>{t.certTitle}</h3>
                 <p className="cert-sub">{t.certSub}</p>
 
-                {form.business && <div className="cert-row"><span className="cert-label">{t.certIssued}</span> {form.business}</div>}
-                {form.client && <div className="cert-row"><span className="cert-label">{t.certClient}</span> {form.client}</div>}
-                {form.location && <div className="cert-row"><span className="cert-label">{t.certLocation}</span> {form.location}</div>}
-                {form.machine && <div className="cert-row"><span className="cert-label">{t.certMachine}</span> {form.machine}</div>}
-                {eu && opLabel && <div className="cert-row"><span className="cert-label">{t.labelOperation}:</span> {opLabel}</div>}
-                {form.date && <div className="cert-row"><span className="cert-label">{t.certService}</span> {formatDate(form.date, lang)}</div>}
-                {form.nextdue && <div className="cert-row"><span className="cert-label">{t.certNext}</span> {formatDate(form.nextdue, lang)}</div>}
-                {form.tech && <div className="cert-row"><span className="cert-label">{t.certTech}</span> {form.tech}</div>}
-                {form.initials && <div className="cert-row"><span className="cert-label">{t.labelInitials}:</span> {form.initials}</div>}
-
-                {form.sanitizer && <div className="cert-row"><span className="cert-label">{t.certSanitizer}</span> {form.sanitizer}</div>}
-                {form.concentration && <div className="cert-row"><span className="cert-label">{t.labelConcentration}:</span> {form.concentration}</div>}
-                {form.contact && <div className="cert-row"><span className="cert-label">{t.labelContact}:</span> {form.contact}</div>}
-                {form.temp && <div className="cert-row"><span className="cert-label">{t.certTemp}</span> {form.temp}</div>}
-                {visualLabel && <div className="cert-row"><span className="cert-label">{t.labelVisual}:</span> {visualLabel}</div>}
-                {form.corrective && <div className="cert-row"><span className="cert-label">{t.labelCorrective}:</span> {form.corrective}</div>}
-                {form.parts && <div className="cert-row"><span className="cert-label">{t.certParts}</span> {form.parts}</div>}
-                {form.photo && <div className="cert-row"><span className="cert-label">{t.certPhoto}</span> {form.photo}</div>}
-
-                {form.notes && <div className="cert-row" style={{ marginTop: 16 }}><span className="cert-label">{t.certNotes}</span><br />{form.notes}</div>}
+                {eu ? (
+                  <>
+                    <div className="record-meta">
+                      <div><span className="cert-label">{t.certIssued}</span> {form.business || '—'}</div>
+                      <div><span className="cert-label">{t.certClient}</span> {form.client || '—'}</div>
+                      <div><span className="cert-label">{t.certLocation}</span> {form.location || '—'}</div>
+                    </div>
+                    <table className="record-table">
+                      <tbody>
+                        <tr>
+                          <th>{t.colWhat}</th>
+                          <td>{[form.machine, opLabel].filter(Boolean).join(' — ') || '—'}</td>
+                        </tr>
+                        <tr>
+                          <th>{t.colWhen}</th>
+                          <td>{formatDate(form.date, lang) || '—'}</td>
+                        </tr>
+                        <tr>
+                          <th>{t.colHow}</th>
+                          <td>{[form.sanitizer, form.concentration, form.contact, form.temp].filter(Boolean).join(' · ') || '—'}</td>
+                        </tr>
+                        <tr>
+                          <th>{t.colWho}</th>
+                          <td>{[form.tech, form.initials].filter(Boolean).join(' · ') || '—'}</td>
+                        </tr>
+                        <tr>
+                          <th>{t.colCheck}</th>
+                          <td>{visualLabel || '—'}</td>
+                        </tr>
+                        {form.parts && <tr><th>{t.certParts}</th><td>{form.parts}</td></tr>}
+                        {form.corrective && <tr><th>{t.labelCorrective}</th><td>{form.corrective}</td></tr>}
+                        {form.nextdue && <tr><th>{t.certNext}</th><td>{formatDate(form.nextdue, lang)}</td></tr>}
+                        {form.notes && <tr><th>{t.certNotes}</th><td>{form.notes}</td></tr>}
+                      </tbody>
+                    </table>
+                    <p className="cert-basis">{t.certBasis}</p>
+                  </>
+                ) : (
+                  <>
+                    {form.business && <div className="cert-row"><span className="cert-label">{t.certIssued}</span> {form.business}</div>}
+                    {form.client && <div className="cert-row"><span className="cert-label">{t.certClient}</span> {form.client}</div>}
+                    {form.location && <div className="cert-row"><span className="cert-label">{t.certLocation}</span> {form.location}</div>}
+                    {form.machine && <div className="cert-row"><span className="cert-label">{t.certMachine}</span> {form.machine}</div>}
+                    {form.date && <div className="cert-row"><span className="cert-label">{t.certService}</span> {formatDate(form.date, lang)}</div>}
+                    {form.nextdue && <div className="cert-row"><span className="cert-label">{t.certNext}</span> {formatDate(form.nextdue, lang)}</div>}
+                    {form.tech && <div className="cert-row"><span className="cert-label">{t.certTech}</span> {form.tech}</div>}
+                    {form.sanitizer && <div className="cert-row"><span className="cert-label">{t.certSanitizer}</span> {form.sanitizer}</div>}
+                    {form.temp && <div className="cert-row"><span className="cert-label">{t.certTemp}</span> {form.temp}</div>}
+                    {form.parts && <div className="cert-row"><span className="cert-label">{t.certParts}</span> {form.parts}</div>}
+                    {form.photo && <div className="cert-row"><span className="cert-label">{t.certPhoto}</span> {form.photo}</div>}
+                    {form.notes && <div className="cert-row" style={{ marginTop: 16 }}><span className="cert-label">{t.certNotes}</span><br />{form.notes}</div>}
+                  </>
+                )}
 
                 <div className="qr-box">
                   <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyUrl)}`} alt={t.altQr} style={{ width: 160, height: 160 }} />
