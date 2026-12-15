@@ -50,14 +50,31 @@ export default function App() {
 
   const verifyUrl = typeof window !== 'undefined' ? `${window.location.origin}/verify?id=${certNum}` : ''
 
-  const getLangFromPath = () => {
-    if (typeof window === 'undefined') return 'en'
+  const pathLang = () => {
+    if (typeof window === 'undefined') return null
     const seg = window.location.pathname.split('/').filter(Boolean)[0]
-    return ['es', 'fr', 'de'].includes(seg) ? seg : 'en'
+    return ['en', 'es', 'fr', 'de'].includes(seg) ? seg : null
   }
 
-  const [lang, setLang] = useState(getLangFromPath)
+  const browserLang = () => {
+    if (typeof navigator === 'undefined') return 'en'
+    const code = (navigator.language || 'en').toLowerCase().split('-')[0]
+    return ['es', 'fr', 'de'].includes(code) ? code : 'en'
+  }
+
+  const resolveLang = () => pathLang() || browserLang()
+
+  const [lang, setLang] = useState(resolveLang)
   const t = translations[lang]
+
+  useEffect(() => {
+    if (pathLang()) return
+    const detected = browserLang()
+    if (detected !== 'en') {
+      window.history.replaceState({}, '', `/${detected}`)
+      setLang(detected)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : lang
@@ -76,10 +93,15 @@ export default function App() {
   }, [lang, t])
 
   useEffect(() => {
-    const onPop = () => setLang(getLangFromPath())
+    const onPop = () => setLang(resolveLang())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
+
+  useEffect(() => {
+    const samples = Object.values(translations).map((entry) => entry.sampleNotes)
+    setForm((prev) => (samples.includes(prev.notes) ? { ...prev, notes: translations[lang].sampleNotes } : prev))
+  }, [lang])
 
   const changeLang = (code) => {
     setLang(code)
@@ -127,10 +149,10 @@ export default function App() {
               </div>
             </div>
             <div className="lang-switch" role="group" aria-label="Language">
-              <button type="button" onClick={() => changeLang('en')} aria-pressed={lang === 'en'}>EN</button>
-              <button type="button" onClick={() => changeLang('es')} aria-pressed={lang === 'es'}>ES</button>
-              <button type="button" onClick={() => changeLang('fr')} aria-pressed={lang === 'fr'}>FR</button>
-              <button type="button" onClick={() => changeLang('de')} aria-pressed={lang === 'de'}>DE</button>
+              <button type="button" onClick={() => changeLang('en')} aria-pressed={lang === 'en'} aria-label="English" title="English">🇺🇸</button>
+              <button type="button" onClick={() => changeLang('es')} aria-pressed={lang === 'es'} aria-label="Español" title="Español">🇪🇸</button>
+              <button type="button" onClick={() => changeLang('fr')} aria-pressed={lang === 'fr'} aria-label="Français" title="Français">🇫🇷</button>
+              <button type="button" onClick={() => changeLang('de')} aria-pressed={lang === 'de'} aria-label="Deutsch" title="Deutsch">🇩🇪</button>
             </div>
           </nav>
         </div>
@@ -159,17 +181,17 @@ export default function App() {
           <table style={{ width: '100%', maxWidth: 720, margin: '0 auto', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #2d3748' }}>
-                <th style={{ textAlign: 'left', padding: '8px 12px' }}>Field</th>
-                <th style={{ textAlign: 'left', padding: '8px 12px' }}>Purpose</th>
+                <th style={{ textAlign: 'left', padding: '8px 12px' }}>{t.colField}</th>
+                <th style={{ textAlign: 'left', padding: '8px 12px' }}>{t.colPurpose}</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td style={{ padding: '8px 12px' }}>Certificate number</td><td style={{ padding: '8px 12px' }}>Sequential ID for tracking</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>Business & client</td><td style={{ padding: '8px 12px' }}>Who performed and who received the service</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>Machine / asset ID</td><td style={{ padding: '8px 12px' }}>Identifies the specific soft-serve unit</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>Service & next due dates</td><td style={{ padding: '8px 12px' }}>Keeps the cleaning schedule clear</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>QR verification</td><td style={{ padding: '8px 12px' }}>Public link for inspectors to confirm</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>On-chain badge</td><td style={{ padding: '8px 12px' }}>Hash stored on Base for offline proof</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>{t.rowCert}</td><td style={{ padding: '8px 12px' }}>{t.rowCertP}</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>{t.rowWho}</td><td style={{ padding: '8px 12px' }}>{t.rowWhoP}</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>{t.rowAsset}</td><td style={{ padding: '8px 12px' }}>{t.rowAssetP}</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>{t.rowDates}</td><td style={{ padding: '8px 12px' }}>{t.rowDatesP}</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>{t.rowQr}</td><td style={{ padding: '8px 12px' }}>{t.rowQrP}</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>{t.rowChain}</td><td style={{ padding: '8px 12px' }}>{t.rowChainP}</td></tr>
             </tbody>
           </table>
         </div>
@@ -183,7 +205,7 @@ export default function App() {
             <div className="card">
               <form aria-label="Certificate generation form">
                 <fieldset className="form-section">
-                  <legend>Template</legend>
+                  <legend>{t.legendTemplate}</legend>
                   <div className="field-group">
                     <label htmlFor="template">{t.labelTemplate}</label>
                     <select id="template" name="template" value={form.template} onChange={handleChange}>
@@ -195,7 +217,7 @@ export default function App() {
                 </fieldset>
 
                 <fieldset className="form-section">
-                  <legend>Service details</legend>
+                  <legend>{t.legendService}</legend>
                   <div className="field-group">
                     <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
                     <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
@@ -222,7 +244,7 @@ export default function App() {
                 </fieldset>
 
                 <fieldset className="form-section">
-                  <legend>Dates</legend>
+                  <legend>{t.legendDates}</legend>
                   <div className="field-group">
                     <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
                     <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
@@ -237,34 +259,34 @@ export default function App() {
 
                 {showOptional && (
                   <fieldset className="form-section optional-section">
-                    <legend>Optional details</legend>
+                    <legend>{t.legendOptional}</legend>
                     {form.template === 'detailed' && (
                       <>
                         <div className="field-group">
-                          <label>Sanitizer Type <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder="e.g. Quat 200 ppm" />
+                          <label>{t.labelSanitizer} <span className="optional">{t.optional}</span></label>
+                          <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} />
                         </div>
                         <div className="field-group">
-                          <label>Temperature Check <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder="e.g. 38°F" />
+                          <label>{t.labelTemp} <span className="optional">{t.optional}</span></label>
+                          <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
                         </div>
                         <div className="field-group">
-                          <label>Parts Replaced <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder="e.g. O-rings, scraper blade" />
+                          <label>{t.labelParts} <span className="optional">{t.optional}</span></label>
+                          <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
                         </div>
                       </>
                     )}
                     {form.template === 'photo' && (
                       <div className="field-group">
-                        <label>Photo Note <span className="optional">{t.optional}</span></label>
-                        <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder="e.g. Photo attached of clean machine" />
+                        <label>{t.labelPhoto} <span className="optional">{t.optional}</span></label>
+                        <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
                       </div>
                     )}
                   </fieldset>
                 )}
 
                 <fieldset className="form-section">
-                  <legend>Notes</legend>
+                  <legend>{t.legendNotes}</legend>
                   <div className="field-group">
                     <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
                     <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
@@ -279,41 +301,41 @@ export default function App() {
             <div className="certificate-wrapper">
               <div className="certificate">
                 <div className="cert-number">{certNum}</div>
-                <h3>Certificate of Service</h3>
-                <p className="cert-sub">Soft-Serve Machine Sanitization</p>
+                <h3>{t.certTitle}</h3>
+                <p className="cert-sub">{t.certSub}</p>
 
-                <div className="cert-row"><span className="cert-label">Issued by:</span> {form.business}</div>
-                <div className="cert-row"><span className="cert-label">Client:</span> {form.client}</div>
-                <div className="cert-row"><span className="cert-label">Location:</span> {form.location}</div>
-                <div className="cert-row"><span className="cert-label">Machine:</span> {form.machine}</div>
-                <div className="cert-row"><span className="cert-label">Service Date:</span> {formatUSDate(form.date)}</div>
-                <div className="cert-row"><span className="cert-label">Next Due:</span> {formatUSDate(form.nextdue)}</div>
-                <div className="cert-row"><span className="cert-label">Technician:</span> {form.tech}</div>
+                <div className="cert-row"><span className="cert-label">{t.certIssued}</span> {form.business}</div>
+                <div className="cert-row"><span className="cert-label">{t.certClient}</span> {form.client}</div>
+                <div className="cert-row"><span className="cert-label">{t.certLocation}</span> {form.location}</div>
+                <div className="cert-row"><span className="cert-label">{t.certMachine}</span> {form.machine}</div>
+                <div className="cert-row"><span className="cert-label">{t.certService}</span> {formatUSDate(form.date)}</div>
+                <div className="cert-row"><span className="cert-label">{t.certNext}</span> {formatUSDate(form.nextdue)}</div>
+                <div className="cert-row"><span className="cert-label">{t.certTech}</span> {form.tech}</div>
 
-                {form.sanitizer && <div className="cert-row"><span className="cert-label">Sanitizer:</span> {form.sanitizer}</div>}
-                {form.temp && <div className="cert-row"><span className="cert-label">Temperature:</span> {form.temp}</div>}
-                {form.parts && <div className="cert-row"><span className="cert-label">Parts Replaced:</span> {form.parts}</div>}
-                {form.photo && <div className="cert-row"><span className="cert-label">Photo:</span> {form.photo}</div>}
+                {form.sanitizer && <div className="cert-row"><span className="cert-label">{t.certSanitizer}</span> {form.sanitizer}</div>}
+                {form.temp && <div className="cert-row"><span className="cert-label">{t.certTemp}</span> {form.temp}</div>}
+                {form.parts && <div className="cert-row"><span className="cert-label">{t.certParts}</span> {form.parts}</div>}
+                {form.photo && <div className="cert-row"><span className="cert-label">{t.certPhoto}</span> {form.photo}</div>}
 
-                {form.notes && <div className="cert-row" style={{ marginTop: 16 }}><span className="cert-label">Notes:</span><br />{form.notes}</div>}
+                {form.notes && <div className="cert-row" style={{ marginTop: 16 }}><span className="cert-label">{t.certNotes}</span><br />{form.notes}</div>}
 
                 <div className="qr-box">
-                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyUrl)}`} alt="QR Code" style={{ width: 160, height: 160 }} />
-                  <p style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>Scan to verify this certificate<br />Opens public verification page</p>
+                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyUrl)}`} alt={t.altQr} style={{ width: 160, height: 160 }} />
+                  <p style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>{t.qrText}<br />{t.qrSub}</p>
                   <div className="onchain-badge">
                     <span className="dot" />
-                    Verified on-chain (Base)
+                    {t.onchain}
                   </div>
                   <div className="tx-info">Tx: <a href={`https://basescan.org/tx/${tx.replace('...', '')}`} target="_blank" rel="noreferrer">{tx}</a></div>
-                  <p style={{ marginTop: 10, fontSize: '0.75rem', color: '#6b7280' }}>Hash stored on public blockchain.<br />Certificate remains verifiable even if this site is offline.</p>
+                  <p style={{ marginTop: 10, fontSize: '0.75rem', color: '#6b7280' }}>{t.onchainNote}</p>
                 </div>
               </div>
             </div>
           </div>
-          <p style={{ textAlign: 'center', marginTop: 12, color: 'var(--muted)', fontSize: '0.9rem' }}>Demo certificate — sequential numbering, public QR verification, and mock on-chain badge.</p>
+          <p style={{ textAlign: 'center', marginTop: 12, color: 'var(--muted)', fontSize: '0.9rem' }}>{t.demoNote}</p>
           <div style={{ textAlign: 'center', marginTop: 16, display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button className="btn" onClick={() => window.print()} aria-label={t.btnPrint}>{t.btnPrint}</button>
-            <button className="btn btn-secondary" onClick={() => alert('Email send would open here.')} aria-label={t.btnEmail}>{t.btnEmail}</button>
+            <button className="btn btn-secondary" onClick={() => alert(t.emailSoon)} aria-label={t.btnEmail}>{t.btnEmail}</button>
           </div>
         </div>
       </section>
@@ -324,26 +346,26 @@ export default function App() {
           <p className="subtitle">{t.priceSub}</p>
           <div className="pricing">
             <div className="price-card">
-              <h3>Monthly</h3>
-              <div className="price">$49 <span>/mo</span></div>
+              <h3>{t.priceMonthly}</h3>
+              <div className="price">$49 <span>{t.pricePer}</span></div>
               <ul className="features">
-                <li>Unlimited certificates</li>
-                <li>Public QR verification</li>
-                <li>Verified on-chain badge (Base)</li>
-                <li>Client reminder emails</li>
-                <li>Certificate history</li>
-                <li>Your logo & branding</li>
+                <li>{t.featUnlimited}</li>
+                <li>{t.featQr}</li>
+                <li>{t.featOnchain}</li>
+                <li>{t.featReminders}</li>
+                <li>{t.featHistory}</li>
+                <li>{t.featBranding}</li>
               </ul>
               <a href="#" className="btn">{t.btnTrial}</a>
             </div>
             <div className="price-card featured">
-              <h3>Founding Member</h3>
-              <div className="price">$29 <span>/mo</span></div>
+              <h3>{t.priceFounding}</h3>
+              <div className="price">$29 <span>{t.pricePer}</span></div>
               <ul className="features">
-                <li>Everything in Monthly</li>
-                <li>Locked-in price forever</li>
-                <li>Priority support</li>
-                <li>First 20 customers only</li>
+                <li>{t.featAll}</li>
+                <li>{t.featLocked}</li>
+                <li>{t.featSupport}</li>
+                <li>{t.featFirst}</li>
               </ul>
               <a href="#" className="btn">{t.btnClaim}</a>
             </div>
@@ -354,30 +376,30 @@ export default function App() {
       <section id="faq" aria-labelledby="faq-heading">
         <div className="container">
           <h2 id="faq-heading">{t.faqTitle}</h2>
-          <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }} role="region" aria-label="Frequently asked questions">
+          <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }} role="region" aria-label={t.faqTitle}>
             <details className="faq-item">
-              <summary aria-expanded="false">What is SoftServeCert?</summary>
-              <div className="faq-content"><div><p>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p></div></div>
+              <summary aria-expanded="false">{t.faq1q}</summary>
+              <div className="faq-content"><div><p>{t.faq1a}</p></div></div>
             </details>
             <details className="faq-item">
-              <summary>Who is SoftServeCert for?</summary>
-              <div className="faq-content"><div><p>SoftServeCert is built for solo and small independent soft-serve machine cleaners who need professional certificates for clients and inspectors.</p></div></div>
+              <summary>{t.faq2q}</summary>
+              <div className="faq-content"><div><p>{t.faq2a}</p></div></div>
             </details>
             <details className="faq-item">
-              <summary>How does certificate verification work?</summary>
-              <div className="faq-content"><div><p>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p></div></div>
+              <summary>{t.faq3q}</summary>
+              <div className="faq-content"><div><p>{t.faq3a}</p></div></div>
             </details>
             <details className="faq-item">
-              <summary>What is the typical service interval for soft-serve machines?</summary>
-              <div className="faq-content"><div><p>Most soft-serve machines are cleaned and sanitized every 21 to 28 days. SoftServeCert records the service date and next due date on every certificate so clients and inspectors can see the schedule.</p></div></div>
+              <summary>{t.faq4q}</summary>
+              <div className="faq-content"><div><p>{t.faq4a}</p></div></div>
             </details>
             <details className="faq-item">
-              <summary>Does the certificate work if the website is offline?</summary>
-              <div className="faq-content"><div><p>Yes. The optional on-chain badge stores a hash of the certificate on a public blockchain. Inspectors can verify the record even if SoftServeCert is temporarily unavailable.</p></div></div>
+              <summary>{t.faq5q}</summary>
+              <div className="faq-content"><div><p>{t.faq5a}</p></div></div>
             </details>
             <details className="faq-item">
-              <summary>How much does SoftServeCert cost?</summary>
-              <div className="faq-content"><div><p>Founding members pay $29 per month. The regular monthly plan is $49. Both include unlimited certificates, QR verification, and the on-chain badge.</p></div></div>
+              <summary>{t.faq6q}</summary>
+              <div className="faq-content"><div><p>{t.faq6a}</p></div></div>
             </details>
           </div>
         </div>
@@ -386,7 +408,7 @@ export default function App() {
 
       <footer>
         <div className="container">
-          SoftServeCert MVP Demo · Built for independent soft-serve sanitation technicians
+          {t.footer}
         </div>
       </footer>
     </>
