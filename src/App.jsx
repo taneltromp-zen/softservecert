@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { translations } from './translations'
 
 function Logo() {
   return (
@@ -49,6 +50,9 @@ export default function App() {
 
   const verifyUrl = typeof window !== 'undefined' ? `${window.location.origin}/verify?id=${certNum}` : ''
 
+  const [lang, setLang] = useState('en')
+  const t = translations[lang]
+
   return (
     <>
       <header>
@@ -59,33 +63,39 @@ export default function App() {
           </div>
           <nav className="nav" aria-label="Main navigation">
             <div className="nav-item">
-              <a href="#how-it-works" aria-haspopup="true" aria-expanded="false">How it works</a>
+              <a href="#how-it-works" aria-haspopup="true" aria-expanded="false">{t.navHow}</a>
               <div className="submenu" role="menu" aria-label="How it works submenu">
-                <a href="#how-it-works" role="menuitem">Steps</a>
-                <a href="#how-it-works" role="menuitem">Certificate fields</a>
+                <a href="#how-it-works" role="menuitem">{t.navHowSteps}</a>
+                <a href="#how-it-works" role="menuitem">{t.navHowFields}</a>
               </div>
             </div>
             <div className="nav-item">
-              <a href="#generator" aria-haspopup="true" aria-expanded="false">Generator</a>
+              <a href="#generator" aria-haspopup="true" aria-expanded="false">{t.navGen}</a>
               <div className="submenu" role="menu" aria-label="Generator submenu">
-                <a href="#generator" role="menuitem">Create certificate</a>
-                <a href="#generator" role="menuitem">Templates</a>
+                <a href="#generator" role="menuitem">{t.navGenCreate}</a>
+                <a href="#generator" role="menuitem">{t.navGenTemplates}</a>
               </div>
             </div>
             <div className="nav-item">
-              <a href="#pricing" aria-haspopup="true" aria-expanded="false">Pricing</a>
+              <a href="#pricing" aria-haspopup="true" aria-expanded="false">{t.navPricing}</a>
               <div className="submenu" role="menu" aria-label="Pricing submenu">
-                <a href="#pricing" role="menuitem">Monthly</a>
-                <a href="#pricing" role="menuitem">Founding member</a>
+                <a href="#pricing" role="menuitem">{t.navPricingMonthly}</a>
+                <a href="#pricing" role="menuitem">{t.navPricingFounding}</a>
               </div>
             </div>
             <div className="nav-item">
-              <a href="#faq" aria-haspopup="true" aria-expanded="false">FAQ</a>
+              <a href="#faq" aria-haspopup="true" aria-expanded="false">{t.navFaq}</a>
               <div className="submenu" role="menu" aria-label="FAQ submenu">
-                <a href="#faq" role="menuitem">What is it?</a>
-                <a href="#faq" role="menuitem">Verification</a>
-                <a href="#faq" role="menuitem">Pricing</a>
+                <a href="#faq" role="menuitem">{t.navFaqWhat}</a>
+                <a href="#faq" role="menuitem">{t.navFaqVerify}</a>
+                <a href="#faq" role="menuitem">{t.navFaqPrice}</a>
               </div>
+            </div>
+            <div className="lang-switch" role="group" aria-label="Language">
+              <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'}>EN</button>
+              <button type="button" onClick={() => setLang('es')} aria-pressed={lang === 'es'}>ES</button>
+              <button type="button" onClick={() => setLang('fr')} aria-pressed={lang === 'fr'}>FR</button>
+              <button type="button" onClick={() => setLang('de')} aria-pressed={lang === 'de'}>DE</button>
             </div>
           </nav>
         </div>
@@ -94,23 +104,23 @@ export default function App() {
       <main>
       <section className="hero" aria-labelledby="hero-heading">
         <div className="container">
-          <h1 id="hero-heading">Certificates of Service<br />for Soft-Serve Cleaners</h1>
-          <p className="lead">Generate professional, sequential Certificates of Service with a public QR verification link. Keep clients on schedule and inspectors happy. Built for solo and small independent technicians.</p>
-          <a href="#generator" className="btn" aria-label="Try the certificate generator">Try the Generator</a>
-          <a href="#pricing" className="btn btn-secondary" aria-label="See pricing plans">See Pricing</a>
+          <h1 id="hero-heading">{t.heroTitle}</h1>
+          <p className="lead">{t.heroLead}</p>
+          <a href="#generator" className="btn" aria-label={t.heroCtaGen}>{t.heroCtaGen}</a>
+          <a href="#pricing" className="btn btn-secondary" aria-label={t.heroCtaPrice}>{t.heroCtaPrice}</a>
         </div>
       </section>
 
       <section id="how-it-works">
         <div className="container">
-          <h2>How SoftServeCert Works</h2>
-          <p className="subtitle">Three steps to a professional certificate of service for soft-serve machines.</p>
+          <h2>{t.howTitle}</h2>
+          <p className="subtitle">{t.howSub}</p>
           <ol style={{ maxWidth: 720, margin: '0 auto 32px', lineHeight: 1.6 }}>
-            <li><strong>Fill the form</strong> — Enter client, location, machine ID, service date, and next due date. Optional fields cover sanitizer, temperature, and parts.</li>
-            <li><strong>Preview live</strong> — The certificate updates as you type so you see exactly what the client and inspector will receive.</li>
-            <li><strong>Print or send</strong> — Print the certificate or email it. The QR code opens a public verification page.</li>
+            <li>{t.howStep1}</li>
+            <li>{t.howStep2}</li>
+            <li>{t.howStep3}</li>
           </ol>
-          <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>What each certificate includes</h3>
+          <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>{t.howFieldsTitle}</h3>
           <table style={{ width: '100%', maxWidth: 720, margin: '0 auto', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #2d3748' }}>
@@ -132,18 +142,18 @@ export default function App() {
 
       <section id="generator">
         <div className="container">
-          <h2>Generate a Certificate</h2>
-          <p className="subtitle">Fill in the details. The certificate updates live so you can see exactly what the client and inspector will receive.</p>
+          <h2>{t.genTitle}</h2>
+          <p className="subtitle">{t.genSub}</p>
           <div className="grid-2">
             <div className="card">
               <form aria-label="Certificate generation form">
 
                 <div className="field-group">
-                  <label htmlFor="template">Certificate Template</label>
+                  <label htmlFor="template">{t.labelTemplate}</label>
                   <select id="template" name="template" value={form.template} onChange={handleChange}>
-                    <option value="standard">Standard Sanitization</option>
-                    <option value="detailed">Detailed (with sanitizer & parts)</option>
-                    <option value="photo">With Photo Note</option>
+                    <option value="standard">{t.optStandard}</option>
+                    <option value="detailed">{t.optDetailed}</option>
+                    <option value="photo">{t.optPhoto}</option>
                   </select>
                 </div>
 
@@ -153,37 +163,37 @@ export default function App() {
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="client">Client Name</label>
+                  <label htmlFor="client">{t.labelClient}</label>
                   <input type="text" id="client" name="client" value={form.client} onChange={handleChange} required />
                   <p className="help-text">Business or company name</p>
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="location">Location</label>
+                  <label htmlFor="location">{t.labelLocation}</label>
                   <input type="text" id="location" name="location" value={form.location} onChange={handleChange} required />
                   <p className="help-text">Store, site, or specific location name</p>
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="machine">Machine / Asset ID</label>
+                  <label htmlFor="machine">{t.labelMachine}</label>
                   <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
                   <p className="help-text">Model and serial or internal asset number</p>
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="date">Date of Service</label>
+                  <label htmlFor="date">{t.labelDate}</label>
                   <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
                   <p className="help-text">MM/DD/YYYY</p>
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="nextdue">Next Due Date</label>
+                  <label htmlFor="nextdue">{t.labelNext}</label>
                   <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required />
                   <p className="help-text">MM/DD/YYYY — usually 21–28 days after service</p>
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor="tech">Technician Name</label>
+                  <label htmlFor="tech">{t.labelTech}</label>
                   <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
                 </div>
 
@@ -216,7 +226,7 @@ export default function App() {
                 )}
 
                 <div className="field-group">
-                  <label htmlFor="notes">Notes <span className="optional">(optional)</span></label>
+                  <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
                   <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
                 </div>
 
@@ -261,16 +271,16 @@ export default function App() {
           </div>
           <p style={{ textAlign: 'center', marginTop: 12, color: 'var(--muted)', fontSize: '0.9rem' }}>Demo certificate — sequential numbering, public QR verification, and mock on-chain badge.</p>
           <div style={{ textAlign: 'center', marginTop: 16, display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn" onClick={() => window.print()} aria-label="Print the certificate">Print Certificate</button>
-            <button className="btn btn-secondary" onClick={() => alert('Email send would open here (e.g. client email + PDF attachment).')} aria-label="Send certificate by email">Send to Email</button>
+            <button className="btn" onClick={() => window.print()} aria-label={t.btnPrint}>{t.btnPrint}</button>
+            <button className="btn btn-secondary" onClick={() => alert('Email send would open here.')} aria-label={t.btnEmail}>{t.btnEmail}</button>
           </div>
         </div>
       </section>
 
       <section id="pricing">
         <div className="container">
-          <h2>Simple Pricing</h2>
-          <p className="subtitle">Founding member pricing for the first 20 customers. Cancel anytime.</p>
+          <h2>{t.priceTitle}</h2>
+          <p className="subtitle">{t.priceSub}</p>
           <div className="pricing">
             <div className="price-card">
               <h3>Monthly</h3>
@@ -283,7 +293,7 @@ export default function App() {
                 <li>Certificate history</li>
                 <li>Your logo & branding</li>
               </ul>
-              <a href="#" className="btn">Start Free Trial</a>
+              <a href="#" className="btn">{t.btnTrial}</a>
             </div>
             <div className="price-card featured">
               <h3>Founding Member</h3>
@@ -294,7 +304,7 @@ export default function App() {
                 <li>Priority support</li>
                 <li>First 20 customers only</li>
               </ul>
-              <a href="#" className="btn">Claim Founding Spot</a>
+              <a href="#" className="btn">{t.btnClaim}</a>
             </div>
           </div>
         </div>
@@ -302,7 +312,7 @@ export default function App() {
 
       <section id="faq" aria-labelledby="faq-heading">
         <div className="container">
-          <h2 id="faq-heading">Frequently Asked Questions</h2>
+          <h2 id="faq-heading">{t.faqTitle}</h2>
           <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }} role="region" aria-label="Frequently asked questions">
             <details className="faq-item">
               <summary aria-expanded="false">What is SoftServeCert?</summary>
