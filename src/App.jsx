@@ -61,7 +61,19 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : lang
-  }, [lang])
+    document.title = t.metaTitle || t.heroTitle
+    const metaDesc = document.querySelector('meta[name="description"]')
+    if (metaDesc && t.metaDescription) metaDesc.setAttribute('content', t.metaDescription)
+    const ogTitle = document.querySelector('meta[property="og:title"]')
+    if (ogTitle) ogTitle.setAttribute('content', t.metaTitle || t.heroTitle)
+    const ogDesc = document.querySelector('meta[property="og:description"]')
+    if (ogDesc && t.metaDescription) ogDesc.setAttribute('content', t.metaDescription)
+    const canonical = document.querySelector('link[rel="canonical"]')
+    if (canonical) {
+      const base = 'https://softservecert.vercel.app'
+      canonical.setAttribute('href', lang === 'en' ? base + '/' : base + '/' + lang)
+    }
+  }, [lang, t])
 
   useEffect(() => {
     const onPop = () => setLang(getLangFromPath())
@@ -170,91 +182,97 @@ export default function App() {
           <div className="grid-2">
             <div className="card">
               <form aria-label="Certificate generation form">
+                <fieldset className="form-section">
+                  <legend>Template</legend>
+                  <div className="field-group">
+                    <label htmlFor="template">{t.labelTemplate}</label>
+                    <select id="template" name="template" value={form.template} onChange={handleChange}>
+                      <option value="standard">{t.optStandard}</option>
+                      <option value="detailed">{t.optDetailed}</option>
+                      <option value="photo">{t.optPhoto}</option>
+                    </select>
+                  </div>
+                </fieldset>
 
-                <div className="field-group">
-                  <label htmlFor="template">{t.labelTemplate}</label>
-                  <select id="template" name="template" value={form.template} onChange={handleChange}>
-                    <option value="standard">{t.optStandard}</option>
-                    <option value="detailed">{t.optDetailed}</option>
-                    <option value="photo">{t.optPhoto}</option>
-                  </select>
-                </div>
+                <fieldset className="form-section">
+                  <legend>Service details</legend>
+                  <div className="field-group">
+                    <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
+                    <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
+                  </div>
+                  <div className="field-group">
+                    <label htmlFor="client">{t.labelClient} <span className="req">*</span></label>
+                    <input type="text" id="client" name="client" value={form.client} onChange={handleChange} required />
+                    <p className="help-text">{t.helpClient}</p>
+                  </div>
+                  <div className="field-group">
+                    <label htmlFor="location">{t.labelLocation} <span className="req">*</span></label>
+                    <input type="text" id="location" name="location" value={form.location} onChange={handleChange} required />
+                    <p className="help-text">{t.helpLocation}</p>
+                  </div>
+                  <div className="field-group">
+                    <label htmlFor="machine">{t.labelMachine} <span className="req">*</span></label>
+                    <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
+                    <p className="help-text">{t.helpMachine}</p>
+                  </div>
+                  <div className="field-group">
+                    <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
+                    <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
+                  </div>
+                </fieldset>
 
-                <div className="field-group">
-                  <label htmlFor="business">Your Business Name</label>
-                  <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="client">{t.labelClient}</label>
-                  <input type="text" id="client" name="client" value={form.client} onChange={handleChange} required />
-                  <p className="help-text">Business or company name</p>
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="location">{t.labelLocation}</label>
-                  <input type="text" id="location" name="location" value={form.location} onChange={handleChange} required />
-                  <p className="help-text">Store, site, or specific location name</p>
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="machine">{t.labelMachine}</label>
-                  <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
-                  <p className="help-text">Model and serial or internal asset number</p>
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="date">{t.labelDate}</label>
-                  <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
-                  <p className="help-text">MM/DD/YYYY</p>
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="nextdue">{t.labelNext}</label>
-                  <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required />
-                  <p className="help-text">MM/DD/YYYY — usually 21–28 days after service</p>
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="tech">{t.labelTech}</label>
-                  <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
-                </div>
+                <fieldset className="form-section">
+                  <legend>Dates</legend>
+                  <div className="field-group">
+                    <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
+                    <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
+                    <p className="help-text">{t.helpDate}</p>
+                  </div>
+                  <div className="field-group">
+                    <label htmlFor="nextdue">{t.labelNext} <span className="req">*</span></label>
+                    <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required />
+                    <p className="help-text">{t.helpNext}</p>
+                  </div>
+                </fieldset>
 
                 {showOptional && (
-                  <div style={{ borderTop: '1px solid #2d3748', paddingTop: 16, marginTop: 8 }}>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--muted)', marginBottom: 12 }}>Optional fields for this template</p>
+                  <fieldset className="form-section optional-section">
+                    <legend>Optional details</legend>
                     {form.template === 'detailed' && (
                       <>
                         <div className="field-group">
-                          <label>Sanitizer Type <span className="optional">(optional)</span></label>
+                          <label>Sanitizer Type <span className="optional">{t.optional}</span></label>
                           <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder="e.g. Quat 200 ppm" />
                         </div>
                         <div className="field-group">
-                          <label>Temperature Check <span className="optional">(optional)</span></label>
+                          <label>Temperature Check <span className="optional">{t.optional}</span></label>
                           <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder="e.g. 38°F" />
                         </div>
                         <div className="field-group">
-                          <label>Parts Replaced <span className="optional">(optional)</span></label>
+                          <label>Parts Replaced <span className="optional">{t.optional}</span></label>
                           <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder="e.g. O-rings, scraper blade" />
                         </div>
                       </>
                     )}
                     {form.template === 'photo' && (
                       <div className="field-group">
-                        <label>Photo Note <span className="optional">(optional)</span></label>
+                        <label>Photo Note <span className="optional">{t.optional}</span></label>
                         <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder="e.g. Photo attached of clean machine" />
                       </div>
                     )}
-                  </div>
+                  </fieldset>
                 )}
 
-                <div className="field-group">
-                  <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
-                  <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
-                </div>
+                <fieldset className="form-section">
+                  <legend>Notes</legend>
+                  <div className="field-group">
+                    <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
+                    <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
+                  </div>
+                </fieldset>
 
-                <button type="button" className="btn">Save and Update</button>
-                <p className="help-text" style={{ marginTop: 12 }}>Changes appear immediately on the certificate preview.</p>
+                <button type="button" className="btn">{t.btnSave}</button>
+                <p className="help-text" style={{ marginTop: 12 }}>{t.helpLive}</p>
               </form>
             </div>
 
