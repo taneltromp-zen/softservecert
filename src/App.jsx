@@ -69,6 +69,35 @@ export default function App() {
         </div>
       </section>
 
+      <section id="how-it-works">
+        <div className="container">
+          <h2>How SoftServeCert Works</h2>
+          <p className="subtitle">Three steps to a professional certificate of service for soft-serve machines.</p>
+          <ol style={{ maxWidth: 720, margin: '0 auto 32px', lineHeight: 1.6 }}>
+            <li><strong>Fill the form</strong> — Enter client, location, machine ID, service date, and next due date. Optional fields cover sanitizer, temperature, and parts.</li>
+            <li><strong>Preview live</strong> — The certificate updates as you type so you see exactly what the client and inspector will receive.</li>
+            <li><strong>Print or send</strong> — Print the certificate or email it. The QR code opens a public verification page.</li>
+          </ol>
+          <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>What each certificate includes</h3>
+          <table style={{ width: '100%', maxWidth: 720, margin: '0 auto', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #2d3748' }}>
+                <th style={{ textAlign: 'left', padding: '8px 12px' }}>Field</th>
+                <th style={{ textAlign: 'left', padding: '8px 12px' }}>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style={{ padding: '8px 12px' }}>Certificate number</td><td style={{ padding: '8px 12px' }}>Sequential ID for tracking</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>Business & client</td><td style={{ padding: '8px 12px' }}>Who performed and who received the service</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>Machine / asset ID</td><td style={{ padding: '8px 12px' }}>Identifies the specific soft-serve unit</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>Service & next due dates</td><td style={{ padding: '8px 12px' }}>Keeps the cleaning schedule clear</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>QR verification</td><td style={{ padding: '8px 12px' }}>Public link for inspectors to confirm</td></tr>
+              <tr><td style={{ padding: '8px 12px' }}>On-chain badge</td><td style={{ padding: '8px 12px' }}>Hash stored on Base for offline proof</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="generator">
         <div className="container">
           <h2>Generate a Certificate</h2>
@@ -256,8 +285,16 @@ export default function App() {
               <p>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p>
             </div>
             <div className="faq-item" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Can I customize the certificate fields?</h3>
-              <p>Yes. Choose a template and add optional fields such as sanitizer type, temperature, parts replaced, or a photo note. Core fields stay consistent for inspectors.</p>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>What is the typical service interval for soft-serve machines?</h3>
+              <p>Most soft-serve machines are cleaned and sanitized every 21 to 28 days. SoftServeCert records the service date and next due date on every certificate so clients and inspectors can see the schedule.</p>
+            </div>
+            <div className="faq-item" style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Does the certificate work if the website is offline?</h3>
+              <p>Yes. The optional on-chain badge stores a hash of the certificate on a public blockchain. Inspectors can verify the record even if SoftServeCert is temporarily unavailable.</p>
+            </div>
+            <div className="faq-item" style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>How much does SoftServeCert cost?</h3>
+              <p>Founding members pay $29 per month. The regular monthly plan is $49. Both include unlimited certificates, QR verification, and the on-chain badge.</p>
             </div>
           </div>
         </div>
