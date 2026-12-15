@@ -298,6 +298,43 @@ input:focus, textarea:focus, select:focus {
 
 .cert-label { font-weight: 600; color: #374151; }
 
+.record-meta {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  color: #374151;
+}
+
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+
+.record-table th,
+.record-table td {
+  border: 1px solid #d1d5db;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.record-table th {
+  width: 28%;
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 650;
+}
+
+.cert-basis {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #6b7280;
+  margin: 0 0 8px;
+}
+
 .qr-box {
   text-align: center;
   margin-top: 32px;
