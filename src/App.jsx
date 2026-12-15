@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 
 function Logo() {
   return (
-    <img src="/logo.png" alt="SoftServeCert" width="36" height="36" style={{ borderRadius: 8 }} />
+    <img src="/logo.png" alt="SoftServeCert logo" width="36" height="36" style={{ borderRadius: 8 }} />
   )
 }
 
@@ -55,48 +55,49 @@ export default function App() {
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div className="logo">
             <Logo />
-            SoftServeCert
+            <span>SoftServeCert</span>
           </div>
-          <nav className="nav">
+          <nav className="nav" aria-label="Main navigation">
             <div className="nav-item">
-              <a href="#how-it-works">How it works</a>
-              <div className="submenu">
-                <a href="#how-it-works">Steps</a>
-                <a href="#how-it-works">Certificate fields</a>
+              <a href="#how-it-works" aria-haspopup="true" aria-expanded="false">How it works</a>
+              <div className="submenu" role="menu" aria-label="How it works submenu">
+                <a href="#how-it-works" role="menuitem">Steps</a>
+                <a href="#how-it-works" role="menuitem">Certificate fields</a>
               </div>
             </div>
             <div className="nav-item">
-              <a href="#generator">Generator</a>
-              <div className="submenu">
-                <a href="#generator">Create certificate</a>
-                <a href="#generator">Templates</a>
+              <a href="#generator" aria-haspopup="true" aria-expanded="false">Generator</a>
+              <div className="submenu" role="menu" aria-label="Generator submenu">
+                <a href="#generator" role="menuitem">Create certificate</a>
+                <a href="#generator" role="menuitem">Templates</a>
               </div>
             </div>
             <div className="nav-item">
-              <a href="#pricing">Pricing</a>
-              <div className="submenu">
-                <a href="#pricing">Monthly</a>
-                <a href="#pricing">Founding member</a>
+              <a href="#pricing" aria-haspopup="true" aria-expanded="false">Pricing</a>
+              <div className="submenu" role="menu" aria-label="Pricing submenu">
+                <a href="#pricing" role="menuitem">Monthly</a>
+                <a href="#pricing" role="menuitem">Founding member</a>
               </div>
             </div>
             <div className="nav-item">
-              <a href="#faq">FAQ</a>
-              <div className="submenu">
-                <a href="#faq">What is it?</a>
-                <a href="#faq">Verification</a>
-                <a href="#faq">Pricing</a>
+              <a href="#faq" aria-haspopup="true" aria-expanded="false">FAQ</a>
+              <div className="submenu" role="menu" aria-label="FAQ submenu">
+                <a href="#faq" role="menuitem">What is it?</a>
+                <a href="#faq" role="menuitem">Verification</a>
+                <a href="#faq" role="menuitem">Pricing</a>
               </div>
             </div>
           </nav>
         </div>
       </header>
 
-      <section className="hero">
+      <main>
+      <section className="hero" aria-labelledby="hero-heading">
         <div className="container">
-          <h1>Certificates of Service<br />for Soft-Serve Cleaners</h1>
+          <h1 id="hero-heading">Certificates of Service<br />for Soft-Serve Cleaners</h1>
           <p className="lead">Generate professional, sequential Certificates of Service with a public QR verification link. Keep clients on schedule and inspectors happy. Built for solo and small independent technicians.</p>
-          <a href="#generator" className="btn">Try the Generator</a>
-          <a href="#pricing" className="btn btn-secondary">See Pricing</a>
+          <a href="#generator" className="btn" aria-label="Try the certificate generator">Try the Generator</a>
+          <a href="#pricing" className="btn btn-secondary" aria-label="See pricing plans">See Pricing</a>
         </div>
       </section>
 
@@ -135,7 +136,7 @@ export default function App() {
           <p className="subtitle">Fill in the details. The certificate updates live so you can see exactly what the client and inspector will receive.</p>
           <div className="grid-2">
             <div className="card">
-              <form>
+              <form aria-label="Certificate generation form">
 
                 <div className="field-group">
                   <label htmlFor="template">Certificate Template</label>
@@ -260,8 +261,8 @@ export default function App() {
           </div>
           <p style={{ textAlign: 'center', marginTop: 12, color: 'var(--muted)', fontSize: '0.9rem' }}>Demo certificate — sequential numbering, public QR verification, and mock on-chain badge.</p>
           <div style={{ textAlign: 'center', marginTop: 16, display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn" onClick={() => window.print()}>Print Certificate</button>
-            <button className="btn btn-secondary" onClick={() => alert('Email send would open here (e.g. client email + PDF attachment).')}>Send to Email</button>
+            <button className="btn" onClick={() => window.print()} aria-label="Print the certificate">Print Certificate</button>
+            <button className="btn btn-secondary" onClick={() => alert('Email send would open here (e.g. client email + PDF attachment).')} aria-label="Send certificate by email">Send to Email</button>
           </div>
         </div>
       </section>
@@ -299,12 +300,12 @@ export default function App() {
         </div>
       </section>
 
-      <section id="faq">
+      <section id="faq" aria-labelledby="faq-heading">
         <div className="container">
-          <h2>Frequently Asked Questions</h2>
-          <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }}>
+          <h2 id="faq-heading">Frequently Asked Questions</h2>
+          <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }} role="region" aria-label="Frequently asked questions">
             <details className="faq-item">
-              <summary>What is SoftServeCert?</summary>
+              <summary aria-expanded="false">What is SoftServeCert?</summary>
               <div className="faq-content"><div><p>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p></div></div>
             </details>
             <details className="faq-item">
@@ -330,6 +331,7 @@ export default function App() {
           </div>
         </div>
       </section>
+      </main>
 
       <footer>
         <div className="container">
