@@ -98,6 +98,29 @@ header {
   color: var(--text);
 }
 
+.lang-switch {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.lang-switch button {
+  background: transparent;
+  border: 1px solid #4b5563;
+  color: var(--muted);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
 @media (max-width: 768px) {
   .nav { display: none; }
 }
