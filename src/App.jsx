@@ -7,25 +7,33 @@ function Logo() {
   )
 }
 
-function formatUSDate(isoDate) {
+function formatDate(isoDate, lang) {
   if (!isoDate) return ''
   const [y, m, d] = isoDate.split('-')
-  return `${m}/${d}/${y}`
+  if (lang === 'de') return `${d}.${m}.${y}`
+  if (lang === 'en') return `${m}/${d}/${y}`
+  return `${d}/${m}/${y}`
 }
 
 export default function App() {
   const [form, setForm] = useState({
     template: 'standard',
-    business: 'CleanSwirl Sanitation',
-    client: 'Sweet Scoops',
-    location: 'Ice Cream Shop – Main St',
-    machine: 'Taylor C709-12345',
-    date: new Date().toISOString().split('T')[0],
-    nextdue: new Date(Date.now() + 28 * 86400000).toISOString().split('T')[0],
-    tech: 'Alex Rivera',
-    notes: 'Full disassembly, brush clean, sanitizer cycle, O-rings inspected and lubricated. Machine returned to service.',
+    operation: 'clean',
+    business: '',
+    client: '',
+    location: '',
+    machine: '',
+    date: '',
+    nextdue: '',
+    tech: '',
+    notes: '',
     sanitizer: '',
+    concentration: '',
+    contact: '',
     temp: '',
+    visual: '',
+    corrective: '',
+    initials: '',
     parts: '',
     photo: '',
   })
@@ -66,6 +74,9 @@ export default function App() {
 
   const [lang, setLang] = useState(resolveLang)
   const t = translations[lang]
+  const eu = lang !== 'en'
+  const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[form.operation] || ''
+  const visualLabel = form.visual === 'ok' ? t.visOk : form.visual === 'fail' ? t.visFail : ''
 
   useEffect(() => {
     if (pathLang()) return
@@ -97,11 +108,6 @@ export default function App() {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-
-  useEffect(() => {
-    const samples = Object.values(translations).map((entry) => entry.sampleNotes)
-    setForm((prev) => (samples.includes(prev.notes) ? { ...prev, notes: translations[lang].sampleNotes } : prev))
-  }, [lang])
 
   const changeLang = (code) => {
     setLang(code)
@@ -204,17 +210,32 @@ export default function App() {
           <div className="grid-2">
             <div className="card">
               <form aria-label="Certificate generation form">
-                <fieldset className="form-section">
-                  <legend>{t.legendTemplate}</legend>
-                  <div className="field-group">
-                    <label htmlFor="template">{t.labelTemplate}</label>
-                    <select id="template" name="template" value={form.template} onChange={handleChange}>
-                      <option value="standard">{t.optStandard}</option>
-                      <option value="detailed">{t.optDetailed}</option>
-                      <option value="photo">{t.optPhoto}</option>
-                    </select>
-                  </div>
-                </fieldset>
+                {eu ? (
+                  <fieldset className="form-section">
+                    <legend>{t.labelOperation}</legend>
+                    <div className="field-group">
+                      <label htmlFor="operation">{t.labelOperation} <span className="req">*</span></label>
+                      <select id="operation" name="operation" value={form.operation} onChange={handleChange}>
+                        <option value="clean">{t.opClean}</option>
+                        <option value="disinfect">{t.opDisinfect}</option>
+                        <option value="full">{t.opFull}</option>
+                      </select>
+                    </div>
+                    <p className="help-text">{t.ruleNote}</p>
+                  </fieldset>
+                ) : (
+                  <fieldset className="form-section">
+                    <legend>{t.legendTemplate}</legend>
+                    <div className="field-group">
+                      <label htmlFor="template">{t.labelTemplate}</label>
+                      <select id="template" name="template" value={form.template} onChange={handleChange}>
+                        <option value="standard">{t.optStandard}</option>
+                        <option value="detailed">{t.optDetailed}</option>
+                        <option value="photo">{t.optPhoto}</option>
+                      </select>
+                    </div>
+                  </fieldset>
+                )}
 
                 <fieldset className="form-section">
                   <legend>{t.legendService}</legend>
@@ -251,13 +272,53 @@ export default function App() {
                     <p className="help-text">{t.helpDate}</p>
                   </div>
                   <div className="field-group">
-                    <label htmlFor="nextdue">{t.labelNext} <span className="req">*</span></label>
-                    <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required />
+                    <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
+                    <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required={!eu} />
                     <p className="help-text">{t.helpNext}</p>
                   </div>
                 </fieldset>
 
-                {showOptional && (
+                {eu ? (
+                  <fieldset className="form-section">
+                    <legend>{t.legendRecord}</legend>
+                    <div className="field-group">
+                      <label htmlFor="sanitizer">{t.labelSanitizer} <span className="req">*</span></label>
+                      <input type="text" id="sanitizer" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} required />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="concentration">{t.labelConcentration} <span className="req">*</span></label>
+                      <input type="text" id="concentration" name="concentration" value={form.concentration} onChange={handleChange} placeholder={t.phConcentration} required />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="contact">{t.labelContact} <span className="req">*</span></label>
+                      <input type="text" id="contact" name="contact" value={form.contact} onChange={handleChange} placeholder={t.phContact} required />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="temp">{t.labelTemp} <span className="req">*</span></label>
+                      <input type="text" id="temp" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} required />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="visual">{t.labelVisual} <span className="req">*</span></label>
+                      <select id="visual" name="visual" value={form.visual} onChange={handleChange} required>
+                        <option value="">{t.optional}</option>
+                        <option value="ok">{t.visOk}</option>
+                        <option value="fail">{t.visFail}</option>
+                      </select>
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="initials">{t.labelInitials} <span className="optional">{t.optional}</span></label>
+                      <input type="text" id="initials" name="initials" value={form.initials} onChange={handleChange} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="corrective">{t.labelCorrective} <span className="optional">{t.optional}</span></label>
+                      <input type="text" id="corrective" name="corrective" value={form.corrective} onChange={handleChange} placeholder={t.phCorrective} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="parts">{t.labelParts} <span className="optional">{t.optional}</span></label>
+                      <input type="text" id="parts" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
+                    </div>
+                  </fieldset>
+                ) : showOptional && (
                   <fieldset className="form-section optional-section">
                     <legend>{t.legendOptional}</legend>
                     {form.template === 'detailed' && (
@@ -304,16 +365,22 @@ export default function App() {
                 <h3>{t.certTitle}</h3>
                 <p className="cert-sub">{t.certSub}</p>
 
-                <div className="cert-row"><span className="cert-label">{t.certIssued}</span> {form.business}</div>
-                <div className="cert-row"><span className="cert-label">{t.certClient}</span> {form.client}</div>
-                <div className="cert-row"><span className="cert-label">{t.certLocation}</span> {form.location}</div>
-                <div className="cert-row"><span className="cert-label">{t.certMachine}</span> {form.machine}</div>
-                <div className="cert-row"><span className="cert-label">{t.certService}</span> {formatUSDate(form.date)}</div>
-                <div className="cert-row"><span className="cert-label">{t.certNext}</span> {formatUSDate(form.nextdue)}</div>
-                <div className="cert-row"><span className="cert-label">{t.certTech}</span> {form.tech}</div>
+                {form.business && <div className="cert-row"><span className="cert-label">{t.certIssued}</span> {form.business}</div>}
+                {form.client && <div className="cert-row"><span className="cert-label">{t.certClient}</span> {form.client}</div>}
+                {form.location && <div className="cert-row"><span className="cert-label">{t.certLocation}</span> {form.location}</div>}
+                {form.machine && <div className="cert-row"><span className="cert-label">{t.certMachine}</span> {form.machine}</div>}
+                {eu && opLabel && <div className="cert-row"><span className="cert-label">{t.labelOperation}:</span> {opLabel}</div>}
+                {form.date && <div className="cert-row"><span className="cert-label">{t.certService}</span> {formatDate(form.date, lang)}</div>}
+                {form.nextdue && <div className="cert-row"><span className="cert-label">{t.certNext}</span> {formatDate(form.nextdue, lang)}</div>}
+                {form.tech && <div className="cert-row"><span className="cert-label">{t.certTech}</span> {form.tech}</div>}
+                {form.initials && <div className="cert-row"><span className="cert-label">{t.labelInitials}:</span> {form.initials}</div>}
 
                 {form.sanitizer && <div className="cert-row"><span className="cert-label">{t.certSanitizer}</span> {form.sanitizer}</div>}
+                {form.concentration && <div className="cert-row"><span className="cert-label">{t.labelConcentration}:</span> {form.concentration}</div>}
+                {form.contact && <div className="cert-row"><span className="cert-label">{t.labelContact}:</span> {form.contact}</div>}
                 {form.temp && <div className="cert-row"><span className="cert-label">{t.certTemp}</span> {form.temp}</div>}
+                {visualLabel && <div className="cert-row"><span className="cert-label">{t.labelVisual}:</span> {visualLabel}</div>}
+                {form.corrective && <div className="cert-row"><span className="cert-label">{t.labelCorrective}:</span> {form.corrective}</div>}
                 {form.parts && <div className="cert-row"><span className="cert-label">{t.certParts}</span> {form.parts}</div>}
                 {form.photo && <div className="cert-row"><span className="cert-label">{t.certPhoto}</span> {form.photo}</div>}
 
