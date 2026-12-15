@@ -52,11 +52,42 @@ export default function App() {
   return (
     <>
       <header>
-        <div className="container">
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div className="logo">
             <Logo />
             SoftServeCert
           </div>
+          <nav className="nav">
+            <div className="nav-item">
+              <a href="#how-it-works">How it works</a>
+              <div className="submenu">
+                <a href="#how-it-works">Steps</a>
+                <a href="#how-it-works">Certificate fields</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="#generator">Generator</a>
+              <div className="submenu">
+                <a href="#generator">Create certificate</a>
+                <a href="#generator">Templates</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="#pricing">Pricing</a>
+              <div className="submenu">
+                <a href="#pricing">Monthly</a>
+                <a href="#pricing">Founding member</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="#faq">FAQ</a>
+              <div className="submenu">
+                <a href="#faq">What is it?</a>
+                <a href="#faq">Verification</a>
+                <a href="#faq">Pricing</a>
+              </div>
+            </div>
+          </nav>
         </div>
       </header>
 
