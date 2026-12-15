@@ -272,29 +272,29 @@ export default function App() {
         <div className="container">
           <h2>Frequently Asked Questions</h2>
           <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }}>
-            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
-              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>What is SoftServeCert?</summary>
-              <p style={{ padding: '0 16px 14px', margin: 0 }}>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p>
+            <details className="faq-item">
+              <summary>What is SoftServeCert?</summary>
+              <div className="faq-content"><div><p>SoftServeCert is a tool that lets soft-serve sanitation technicians generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.</p></div></div>
             </details>
-            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
-              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>Who is SoftServeCert for?</summary>
-              <p style={{ padding: '0 16px 14px', margin: 0 }}>SoftServeCert is built for solo and small independent soft-serve machine cleaners who need professional certificates for clients and inspectors.</p>
+            <details className="faq-item">
+              <summary>Who is SoftServeCert for?</summary>
+              <div className="faq-content"><div><p>SoftServeCert is built for solo and small independent soft-serve machine cleaners who need professional certificates for clients and inspectors.</p></div></div>
             </details>
-            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
-              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>How does certificate verification work?</summary>
-              <p style={{ padding: '0 16px 14px', margin: 0 }}>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p>
+            <details className="faq-item">
+              <summary>How does certificate verification work?</summary>
+              <div className="faq-content"><div><p>Each certificate includes a QR code that opens a public verification page. An optional on-chain badge stores a hash on a public blockchain so the certificate remains verifiable even if the site is offline.</p></div></div>
             </details>
-            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
-              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>What is the typical service interval for soft-serve machines?</summary>
-              <p style={{ padding: '0 16px 14px', margin: 0 }}>Most soft-serve machines are cleaned and sanitized every 21 to 28 days. SoftServeCert records the service date and next due date on every certificate so clients and inspectors can see the schedule.</p>
+            <details className="faq-item">
+              <summary>What is the typical service interval for soft-serve machines?</summary>
+              <div className="faq-content"><div><p>Most soft-serve machines are cleaned and sanitized every 21 to 28 days. SoftServeCert records the service date and next due date on every certificate so clients and inspectors can see the schedule.</p></div></div>
             </details>
-            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
-              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>Does the certificate work if the website is offline?</summary>
-              <p style={{ padding: '0 16px 14px', margin: 0 }}>Yes. The optional on-chain badge stores a hash of the certificate on a public blockchain. Inspectors can verify the record even if SoftServeCert is temporarily unavailable.</p>
+            <details className="faq-item">
+              <summary>Does the certificate work if the website is offline?</summary>
+              <div className="faq-content"><div><p>Yes. The optional on-chain badge stores a hash of the certificate on a public blockchain. Inspectors can verify the record even if SoftServeCert is temporarily unavailable.</p></div></div>
             </details>
-            <details className="faq-item" style={{ marginBottom: 12, border: '1px solid #2d3748', borderRadius: 8, overflow: 'hidden' }}>
-              <summary style={{ padding: '14px 16px', cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>How much does SoftServeCert cost?</summary>
-              <p style={{ padding: '0 16px 14px', margin: 0 }}>Founding members pay $29 per month. The regular monthly plan is $49. Both include unlimited certificates, QR verification, and the on-chain badge.</p>
+            <details className="faq-item">
+              <summary>How much does SoftServeCert cost?</summary>
+              <div className="faq-content"><div><p>Founding members pay $29 per month. The regular monthly plan is $49. Both include unlimited certificates, QR verification, and the on-chain badge.</p></div></div>
             </details>
           </div>
         </div>
