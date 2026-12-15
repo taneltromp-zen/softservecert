@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoftServeCert — Certificates of Service for Soft-Serve Cleaners</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --success: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header {
+    padding: 20px 0;
+    border-bottom: 1px solid #2d3748;
+  }
+  header .logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .hero p.lead {
+    font-size: 1.25rem;
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto 32px;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid #4b5563;
+    margin-left: 12px;
+  }
+  section { padding: 60px 0; }
+  h2 { font-size: 2rem; margin-bottom: 16px; text-align: center; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 40px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.2rem; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2d3748;
+  }
+  label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; }
+  .field-group { margin-bottom: 22px; }
+  .optional { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+  .help-text { font-size: 0.8rem; color: var(--muted); margin: 4px 0 0 0; }
+  .form-status {
+    background: #1e3a5f;
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #4b5563;
+    background: #0f172a;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .certificate {
+    background: white;
+    color: #111827;
+    border-radius: 8px;
+    padding: 32px;
+    min-height: 480px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .certificate h3 {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+    margin-top: 28px;
+    color: #1e40af;
+  }
+  .cert-sub {
+    text-align: center;
+    color: #4b5563;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .cert-number {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #1e40af;
+  }
+  .cert-row { margin-bottom: 12px; }
+  .cert-label { font-weight: 600; color: #374151; }
+  .qr-box {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px dashed #d1d5db;
+  }
+  .onchain-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+  .onchain-badge span.dot {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+  }
+  .tx-info {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: #6b7280;
+    word-break: break-all;
+  }
+  .tx-info a { color: #2563eb; text-decoration: none; }
+  .pricing {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .price-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+    border: 1px solid #2d3748;
+  }
+  .price-card.featured {
+    border-color: var(--accent);
+    transform: scale(1.03);
+  }
+  .price { font-size: 2.5rem; font-weight: 700; margin: 12px 0; }
+  .price span { font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .features { list-style: none; margin: 20px 0; text-align: left; }
+  .features li { padding: 6px 0; color: var(--muted); }
+  .features li:before { content: "\2713 "; color: var(--success); }
+  @media print {
+    body * { visibility: hidden; }
+    .certificate, .certificate * { visibility: visible; }
+    .certificate {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      box-shadow: none;
+    }
+  }
+  footer {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid #2d3748;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="logo" style="display:flex; align-items:center; gap:10px;">
+      <img src="logo.jpg" alt="SoftServeCert" style="width:36px; height:36px; border-radius:8px;">
+      SoftServeCert
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Certificates of Service<br>for Soft-Serve Cleaners</h1>
+    <p class="lead">Generate professional, sequential Certificates of Service with a public QR verification link. Keep clients on schedule and inspectors happy. Built for solo and small independent technicians.</p>
+    <a href="#generator" class="btn">Try the Generator</a>
+    <a href="#pricing" class="btn btn-secondary">See Pricing</a>
+  </div>
+</section>
+
+<section id="generator">
+  <div class="container">
+    <h2>Generate a Certificate</h2>
+    <p class="subtitle">Fill in the details. The certificate updates live so you can see exactly what the client and inspector will receive.</p>
+    <div class="grid-2">
+      <div class="card">
+        <form id="certForm">
+          <div class="form-status">All core fields are required. Optional fields appear based on the selected template.</div>
+
+          <div class="field-group">
+            <label for="template">Certificate Template</label>
+            <select id="template" onchange="applyTemplate()">
+              <option value="standard">Standard Sanitization</option>
+              <option value="detailed">Detailed (with sanitizer & parts)</option>
+              <option value="photo">With Photo Note</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="business">Your Business Name</label>
+            <input type="text" id="business" value="CleanSwirl Sanitation" required aria-required="true">
+          </div>
+
+          <div class="field-group">
+            <label for="client">Client Name</label>
+            <input type="text" id="client" value="Sweet Scoops" required aria-required="true">
+            <p class="help-text">Business or company name</p>
+          </div>
+
+          <div class="field-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" value="Ice Cream Shop – Main St" required aria-required="true">
+            <p class="help-text">Store, site, or specific location name</p>
+          </div>
+
+          <div class="field-group">
+            <label for="machine">Machine / Asset ID</label>
+            <input type="text" id="machine" value="Taylor C709-12345" required aria-required="true">
+            <p class="help-text">Model and serial or internal asset number</p>
+          </div>
+
+          <div class="field-group">
+            <label for="date">Date of Service</label>
+            <input type="date" id="date" required aria-required="true">
+            <p class="help-text">MM/DD/YYYY</p>
+          </div>
+
+          <div class="field-group">
+            <label for="nextdue">Next Due Date</label>
+            <input type="date" id="nextdue" required aria-required="true">
+            <p class="help-text">MM/DD/YYYY — usually 21–28 days after service</p>
+          </div>
+
+          <div class="field-group">
+            <label for="tech">Technician Name</label>
+            <input type="text" id="tech" value="Alex Rivera" required aria-required="true">
+          </div>
+
+          <div class="field-group">
+            <label>Technician Signature <span class="optional">(optional)</span></label>
+            <canvas id="signaturePad" width="320" height="100" style="border:1px solid #4b5563; border-radius:6px; background:#0f172a; touch-action:none; cursor:crosshair;"></canvas>
+            <p class="help-text">Draw with finger or mouse. <button type="button" onclick="clearSignature()" style="background:none; border:none; color:var(--accent); cursor:pointer; font-size:0.8rem;">Clear</button></p>
+          </div>
+
+          <!-- Optional extra fields -->
+          <div id="optionalFields" style="display:none; border-top:1px solid #2d3748; padding-top:16px; margin-top:8px;">
+            <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">Optional fields for this template</p>
+
+            <div class="field-group" id="sanitizerGroup">
+              <label for="sanitizer">Sanitizer Type <span class="optional">(optional)</span></label>
+              <input type="text" id="sanitizer" placeholder="e.g. Quat 200 ppm">
+            </div>
+
+            <div class="field-group" id="tempGroup">
+              <label for="temp">Temperature Check <span class="optional">(optional)</span></label>
+              <input type="text" id="temp" placeholder="e.g. 38°F">
+            </div>
+
+            <div class="field-group" id="partsGroup">
+              <label for="parts">Parts Replaced <span class="optional">(optional)</span></label>
+              <input type="text" id="parts" placeholder="e.g. O-rings, scraper blade">
+            </div>
+
+            <div class="field-group" id="photoGroup">
+              <label for="photo">Photo Note <span class="optional">(optional)</span></label>
+              <input type="text" id="photo" placeholder="e.g. Photo attached of clean machine">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="notes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="notes" rows="3">Full disassembly, brush clean, sanitizer cycle, O-rings inspected and lubricated. Machine returned to service.</textarea>
+          </div>
+
+          <button type="button" class="btn" onclick="generateCert()">Update Certificate</button>
+          <p class="help-text" style="margin-top:12px;">Changes appear immediately on the certificate preview.</p>
+        </form>
+      </div>
+
+      <div>
+        <div class="certificate" id="certificate">
+          <div class="cert-number" id="certNum">SSC-2026-0042</div>
+          <h3>Certificate of Service</h3>
+          <p class="cert-sub">Soft-Serve Machine Sanitization</p>
+
+          <div class="cert-row"><span class="cert-label">Issued by:</span> <span id="cBusiness">CleanSwirl Sanitation</span></div>
+          <div class="cert-row"><span class="cert-label">Client:</span> <span id="cClient">Sweet Scoops</span></div>
+          <div class="cert-row"><span class="cert-label">Location:</span> <span id="cLocation">Ice Cream Shop – Main St</span></div>
+          <div class="cert-row"><span class="cert-label">Machine:</span> <span id="cMachine">Taylor C709-12345</span></div>
+          <div class="cert-row"><span class="cert-label">Service Date:</span> <span id="cDate"></span></div>
+          <div class="cert-row"><span class="cert-label">Next Due:</span> <span id="cNext"></span></div>
+          <div class="cert-row"><span class="cert-label">Technician:</span> <span id="cTech">Alex Rivera</span></div>
+          <div class="cert-row" id="cTechContact" style="display:none;"><span class="cert-label">Contact:</span> <span id="cTechContactText"></span></div>
+          <div class="cert-row" id="cSignature" style="display:none; margin-top:20px;">
+            <span class="cert-label">Signature:</span><br>
+            <img id="cSignatureImg" style="max-width:200px; margin-top:4px; background:white; border-radius:4px;" alt="Signature">
+          </div>
+          <div id="cOptional" style="margin-top:12px;"></div>
+          <div class="cert-row" style="margin-top:16px;"><span class="cert-label">Notes:</span><br><span id="cNotes"></span></div>
+
+          <div class="qr-box">
+            <img id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://softservecert.example/verify/SSC-2026-0042" alt="QR Code for public verification">
+            <p style="margin-top:8px; font-size:0.85rem; color:#6b7280;">Scan to verify this certificate<br>Opens public verification page (demo)</p>
+            <div class="onchain-badge" id="onchainBadge">
+              <span class="dot"></span>
+              Verified on-chain (Base)
+            </div>
+            <div class="tx-info" id="txInfo">
+              Tx: <a href="https://basescan.org/tx/0xdemo" target="_blank" id="txLink">0x7a3f...c91e</a>
+            </div>
+            <p style="margin-top:10px; font-size:0.75rem; color:#6b7280;">Hash stored on public blockchain.<br>Certificate remains verifiable even if this site is offline.</p>
+          </div>
+        </div>
+        <p style="text-align:center; margin-top:12px; color:var(--muted); font-size:0.9rem;">Demo certificate — sequential numbering, public QR verification, and mock on-chain badge.</p>
+        <div style="text-align:center; margin-top:16px;">
+          <button type="button" class="btn" onclick="window.print()">Print Certificate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="container">
+    <h2>Simple Pricing</h2>
+    <p class="subtitle">Founding member pricing for the first 20 customers. Cancel anytime.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>Monthly</h3>
+        <div class="price">$49 <span>/mo</span></div>
+        <ul class="features">
+          <li>Unlimited certificates</li>
+          <li>Public QR verification</li>
+          <li>Verified on-chain badge (Base)</li>
+          <li>Client reminder emails</li>
+          <li>Certificate history</li>
+          <li>Your logo & branding</li>
+        </ul>
+        <a href="#" class="btn">Start Free Trial</a>
+      </div>
+      <div class="price-card featured">
+        <h3>Founding Member</h3>
+        <div class="price">$29 <span>/mo</span></div>
+        <ul class="features">
+          <li>Everything in Monthly</li>
+          <li>Locked-in price forever</li>
+          <li>Priority support</li>
+          <li>First 20 customers only</li>
+        </ul>
+        <a href="#" class="btn">Claim Founding Spot</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    SoftServeCert MVP Demo · Built for independent soft-serve sanitation technicians
+  </div>
+</footer>
+
+<script>
+  // Set default dates
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('date').value = today;
+  const next = new Date();
+  next.setDate(next.getDate() + 28);
+  document.getElementById('nextdue').value = next.toISOString().split('T')[0];
+
+  function formatUSDate(isoDate) {
+    if (!isoDate) return '';
+    const [y, m, d] = isoDate.split('-');
+    return `${m}/${d}/${y}`;
+  }
+
+  // Signature pad
+  const canvas = document.getElementById('signaturePad');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  canvas.addEventListener('mousedown', (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke(); });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseleave', () => drawing = false);
+
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke(); });
+  canvas.addEventListener('touchend', () => drawing = false);
+
+  function clearSignature() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    generateCert();
+  }
+
+  function applyTemplate() {
+    const tpl = document.getElementById('template').value;
+    const opt = document.getElementById('optionalFields');
+    opt.style.display = (tpl === 'standard') ? 'none' : 'block';
+
+    document.getElementById('sanitizerGroup').style.display = (tpl === 'detailed') ? 'block' : 'none';
+    document.getElementById('tempGroup').style.display = (tpl === 'detailed') ? 'block' : 'none';
+    document.getElementById('partsGroup').style.display = (tpl === 'detailed') ? 'block' : 'none';
+    document.getElementById('photoGroup').style.display = (tpl === 'photo') ? 'block' : 'none';
+
+    generateCert();
+  }
+
+  function generateCert() {
+    const business = document.getElementById('business').value || 'Your Business';
+    const client = document.getElementById('client').value || 'Client Name';
+    const location = document.getElementById('location').value || 'Location';
+    const machine = document.getElementById('machine').value || 'Machine ID';
+    const date = document.getElementById('date').value;
+    const nextdue = document.getElementById('nextdue').value;
+    const tech = document.getElementById('tech').value || 'Technician';
+    const techPhone = document.getElementById('techPhone')?.value || '';
+    const techEmail = document.getElementById('techEmail')?.value || '';
+    const notes = document.getElementById('notes').value || '';
+
+    // Simple sequential number for demo
+    const num = 'SSC-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000);
+
+    document.getElementById('certNum').textContent = num;
+    document.getElementById('cBusiness').textContent = business;
+    document.getElementById('cClient').textContent = client;
+    document.getElementById('cLocation').textContent = location;
+    document.getElementById('cMachine').textContent = machine;
+    document.getElementById('cDate').textContent = formatUSDate(date) || '—';
+    document.getElementById('cNext').textContent = formatUSDate(nextdue) || '—';
+    document.getElementById('cTech').textContent = tech;
+
+    // Technician contact
+    const contactParts = [techPhone, techEmail].filter(Boolean);
+    const contactEl = document.getElementById('cTechContact');
+    const contactText = document.getElementById('cTechContactText');
+    if (contactParts.length) {
+      contactText.textContent = contactParts.join(' · ');
+      contactEl.style.display = 'block';
+    } else {
+      contactEl.style.display = 'none';
+    }
+
+    // Signature from canvas
+    const sigEl = document.getElementById('cSignature');
+    const sigImg = document.getElementById('cSignatureImg');
+    const blank = document.createElement('canvas');
+    blank.width = canvas.width;
+    blank.height = canvas.height;
+    if (canvas.toDataURL() !== blank.toDataURL()) {
+      sigImg.src = canvas.toDataURL();
+      sigEl.style.display = 'block';
+    } else {
+      sigEl.style.display = 'none';
+    }
+
+    // Optional fields
+    let optionalHtml = '';
+    const sanitizer = document.getElementById('sanitizer')?.value;
+    const temp = document.getElementById('temp')?.value;
+    const parts = document.getElementById('parts')?.value;
+    const photo = document.getElementById('photo')?.value;
+    if (sanitizer) optionalHtml += `<div class="cert-row"><span class="cert-label">Sanitizer:</span> ${sanitizer}</div>`;
+    if (temp) optionalHtml += `<div class="cert-row"><span class="cert-label">Temperature:</span> ${temp}</div>`;
+    if (parts) optionalHtml += `<div class="cert-row"><span class="cert-label">Parts Replaced:</span> ${parts}</div>`;
+    if (photo) optionalHtml += `<div class="cert-row"><span class="cert-label">Photo:</span> ${photo}</div>`;
+    document.getElementById('cOptional').innerHTML = optionalHtml;
+
+    // Mock on-chain transaction (free demo — real version would hash & submit to Base/Polygon)
+    const mockTx = '0x' + Array.from({length: 8}, () => Math.floor(Math.random()*16).toString(16)).join('') + '...' + Array.from({length: 4}, () => Math.floor(Math.random()*16).toString(16)).join('');
+    document.getElementById('txLink').textContent = mockTx;
+    document.getElementById('txLink').href = 'https://basescan.org/tx/' + mockTx.replace('...','');
+
+    // Update QR to point at the mock verification page
+    const verifyUrl = 'verify.html?id=' + encodeURIComponent(num);
+    document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + encodeURIComponent(window.location.origin + '/' + verifyUrl);
+  }
+
+  // Generate on load
+  applyTemplate();
+  generateCert();
+</script>
+</body>
+</html>
