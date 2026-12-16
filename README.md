@@ -17,3 +17,8 @@ Simple static landing + certificate generator + public verification page.
 - `vercel.json` — basic config
 
 No build step required. Pure static HTML.
+## Regulatory basis (US)
+
+SoftServeCert produces cleaning **service records** for soft-serve machines. There is no government-issued soft-serve cleaning certificate in the US; the record supports the operator's duties under the state food code (based on the FDA Food Code § 4-602.11), state frozen-dessert rules and NSF/ANSI 6.
+
+Sources, state-by-state Food Code editions and the states with specific dispensing-freezer rules (OH, PA, CT, VT, MA, CA, NC and others): [docs/US-REGULATIONS.md](docs/US-REGULATIONS.md).
