@@ -858,3 +858,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 .cert-signature img { width: 100%; height: auto; border-bottom: 1px solid var(--ink); }
 .cert-signature span { font-size: 0.8em; color: var(--muted); }
+
+/* Notes and other text areas: start at a usable size and only grow */
+textarea {
+  min-height: 96px;
+  min-width: 100%;
+  resize: both;
+}
