@@ -1045,3 +1045,16 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .builder-saved { border-top: 1px dashed var(--rule); padding-top: 14px; }
 .save-box .preview-actions { margin-top: 4px; }
 .draft-print { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 2px; justify-items: start; }
+
+/* Pricing: what the trial buttons do */
+.price-note { text-align: center; margin-top: 16px; }
+
+/* Draft brought back from this browser */
+.draft-restored {
+  margin: 0 0 16px; padding: 10px 14px;
+  border-left: 3px solid var(--stamp); background: #eef0f8;
+  font-size: 0.92rem;
+}
+
+/* QR could not be drawn: show the link itself */
+.cert-qr-text { overflow-wrap: anywhere; font-size: 0.6em; }
