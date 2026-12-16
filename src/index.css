@@ -978,5 +978,70 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   font-size: 0.78rem;
   letter-spacing: 0.06em;
 }
+
+/* ---------- Build from scratch ---------- */
+.builder-help { margin: -4px 0 12px; }
+.builder-always {
+  font-size: 0.88rem;
+  background: var(--steel);
+  border-left: 3px solid var(--stamp);
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+.builder-list, .saved-list { list-style: none; margin: 0 0 18px; border-top: 1px solid var(--rule); }
+.builder-list li, .saved-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 6px 4px;
+  border-bottom: 1px solid var(--rule);
+  min-height: 48px;
+}
+.builder-list { counter-reset: field; }
+.builder-list li::before {
+  counter-increment: field;
+  content: counter(field);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.82rem;
+  width: 1.4em;
+  flex: none;
+}
+.builder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.builder-tag {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--stamp);
+  border: 1px solid var(--stamp);
+  border-radius: 3px;
+  padding: 0 5px;
+  vertical-align: 2px;
+}
+.builder-tools { display: flex; gap: 4px; flex: none; align-items: center; }
+.saved-list .builder-tools { gap: 16px; }
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) { border-color: var(--stamp); color: var(--stamp); }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+.icon-remove:hover:not(:disabled) { border-color: #b42318; color: #b42318; }
+.inline-add { display: flex; gap: 8px; }
+.inline-add > input, .inline-add > select { flex: 1; min-width: 0; }
+.inline-add .btn { flex: none; }
+.builder-empty { margin: 0 0 18px; }
+.builder-saved { border-top: 1px dashed var(--rule); padding-top: 14px; }
 .save-box .preview-actions { margin-top: 4px; }
 .draft-print { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 2px; justify-items: start; }

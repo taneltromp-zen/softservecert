@@ -274,6 +274,12 @@
         if (v === 'yes') v = 'Yes';
         if (v === 'no') v = 'No';
         rows.push([label, v]);
+        // "Build from scratch" certificates carry their own labels, in the technician's order.
+        if (key === 'business' && Array.isArray(f.custom)) {
+          for (const item of f.custom) {
+            if (Array.isArray(item) && item[1]) rows.push([String(item[0]), String(item[1])]);
+          }
+        }
       }
       const issued = new Date(rec.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
       renderFound(rec.number, rows, 'Record found', 'status-ok',
