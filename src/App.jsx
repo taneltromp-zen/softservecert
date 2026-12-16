@@ -739,6 +739,17 @@ export default function App() {
             <h2>{t.priceTitle}</h2>
             <p className="subtitle">{t.priceSub}</p>
             <div className="pricing">
+              <div className="price-card featured">
+                <h3>{t.priceFounding}</h3>
+                <p className="price">$29 <span>{t.pricePer}</span></p>
+                <ul className="features">
+                  <li>{t.featAll}</li>
+                  <li>{t.featLocked}</li>
+                  <li>{t.featFirst}</li>
+                  <li>{t.featSupport}</li>
+                </ul>
+                <a href="#" className="btn">{t.btnClaim}</a>
+              </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
                 <p className="price">$49 <span>{t.pricePer}</span></p>
@@ -751,17 +762,6 @@ export default function App() {
                   <li>{t.featBranding}</li>
                 </ul>
                 <a href="#" className="btn btn-quiet">{t.btnTrial}</a>
-              </div>
-              <div className="price-card featured">
-                <h3>{t.priceFounding}</h3>
-                <p className="price">$29 <span>{t.pricePer}</span></p>
-                <ul className="features">
-                  <li>{t.featAll}</li>
-                  <li>{t.featLocked}</li>
-                  <li>{t.featFirst}</li>
-                  <li>{t.featSupport}</li>
-                </ul>
-                <a href="#" className="btn">{t.btnClaim}</a>
               </div>
             </div>
           </div>
