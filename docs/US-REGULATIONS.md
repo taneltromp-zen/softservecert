@@ -79,3 +79,15 @@ Source: [FDA 2025 Food Code adoption report](https://www.fda.gov/media/195946/do
 - Not every state's dairy/agriculture code was searched line by line; states not in section 2 may still have frozen-dessert rules in their agriculture code. Worth a second pass for IL, MI, NJ, NY (Sanitary Code Part 14), FL, VA (2VAC5-510, site could not be fetched), WI (ATCP 75, site could not be fetched).
 - Local health departments (counties, NYC, Chicago, etc.) can set stricter rules.
 - A food-law attorney should review the certificate wording before marketing it as compliance evidence.
+
+## 5. Real-world records the certificate is modelled on
+
+There is no official soft-serve service certificate to copy, so the US certificate borrows its structure from the closest real records (fields only; no logos or form text copied).
+
+| Source | What it is | Fields taken from it |
+|---|---|---|
+| [Mass. hood-cleaning label requirements](https://www.mass.gov/doc/hood-cleaning-label-requirements/download) (527 CMR 1.00 § 50.5.6.13) | The closest US example of a regulated third-party *cleaning certificate*: a label left on the equipment after service | Servicing firm and phone, type of service, date performed, date of next service, technician ID and initials, separate "non-compliant" marking, sequential serial number with a log |
+| [Ohio Adm. Code 3717-1-08.1](https://codes.ohio.gov/ohio-administrative-code/rule-3717-1-08.1) | Heat-treatment freezer rule with a daily heat-cycle log kept 90 days | Last heat cycle, lockout, heat-cycle log on site, 14-day interval |
+| [City of Racine WI soft-serve cleaning procedure](https://cityofracinewi.gov/uploadedFiles/_MainSiteContent/Departments/Health/_Documents/Environmental_Health/Soft-Serve%20Machine%20Cleaning%20Procedure.pdf), [Eau Claire WI guidance](https://eauclairewi.gov/home/showpublisheddocument/31019/637185075526470000), [Fresno County CA milk-machine cleaning methods](https://www.fresnocountyca.gov/files/assets/county/v/1/public-health/environmental-health/recommended-milk-machine-cleaning-methods-2019.pdf) | Health-department cleaning procedures | Work steps: mix drained and discarded, taken apart and brushed, milkstone remover, gaskets/seals checked, sanitized without rinsing, reassembled; sanitizer, strength (e.g. 100 ppm chlorine) and contact time |
+| [Virginia Dept. of Health food-contact cleaning log](https://www.vdh.virginia.gov/content/uploads/sites/196/2024/05/2-Food-Contact-Surface-ManualCleaning-Log.pdf) | Health-department log template | Item, time, how, solution type, name |
+| [Taylor: how often to service a soft-serve machine](https://www.taylor-company.com/how-often-should-you-service-a-commercial-soft-serve-machine/), [Taylor C709 manual (lockouts)](https://www.manualslib.com/manual/2175358/Taylor-C709.html?page=24) | Manufacturer guidance | Daily cleaning by staff for standard machines; brush-clean timer and lockouts on heat-treatment machines; a certified technician cleaning heat-treatment units on a 28-day contract (Taylor "Brush Butler"), which is the service SoftServeCert documents |

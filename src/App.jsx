@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
-import { STATE_TEXT as st, ruleFor, stateName, addDays } from './stateRules'
+import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor } from './stateRules'
 import StatePicker from './StatePicker'
 
 function Logo() {
@@ -153,6 +153,9 @@ const SAMPLE = {
   heatCycle: '2026-12-15',
   lockout: 'yes',
   heatLog: 'yes',
+  steps: 'drained,brushed,inspected,sanitized,reassembled,brushTimer',
+  result: 'ok',
+  techId: 'TX-0193',
   date: '2026-12-15',
   nextdue: '2026-12-29',
   tech: 'Alex Rivera',
@@ -183,10 +186,15 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
     ] : []),
     [t.certService, formatDate(data.date, lang), true],
     [t.certNext, formatDate(data.nextdue, lang), true],
-    [t.certTech, data.tech],
+    [t.certTech, [data.tech, data.initials].filter(Boolean).join(' · ')],
+    ...(data.techId ? [[st.certTechId, data.techId]] : []),
+    ...(data.phone ? [[st.certPhone, data.phone]] : []),
+    ...(data.result ? [[st.certResult, data.result === 'deficient' ? st.resultDeficient.replace(' (see below)', '') : st.resultOk]] : []),
   ]
   const rule = data.usState ? ruleFor(data.usState, data.machineType) : null
   const yn = (v) => (v === 'yes' ? st.yes : v === 'no' ? st.no : '')
+  const stepSet = (data.steps || '').split(',')
+  const doneSteps = stepsFor(data.machineType).filter(([k]) => stepSet.includes(k))
   const usState = rule ? [
     rule.extra.heatCycle && [st.labelHeatCycle, formatDate(data.heatCycle, lang)],
     rule.extra.lockout && [st.labelLockout, yn(data.lockout)],
@@ -196,9 +204,10 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
   ].filter((r) => r && r[1]) : []
   const usExtra = [
     ...usState,
-    [t.certSanitizer, data.sanitizer],
+    [t.certSanitizer, [data.sanitizer, data.concentration, data.contact].filter(Boolean).join(' · ')],
     [t.certTemp, data.temp],
     [t.certParts, data.parts],
+    [st.labelDeficiency, data.result === 'deficient' ? data.corrective : ''],
     [t.certPhoto, data.photo],
     [t.certNotes, data.notes],
   ].filter(([, v]) => v && !compact)
@@ -215,6 +224,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
         </div>
       </header>
       <h3 className="cert-title">{t.certTitle}</h3>
+      {!eu && data.result === 'deficient' && <p className="cert-flag">{st.certDeficient}</p>}
       <p className="cert-sub">{t.certSub}</p>
 
       {eu ? (
@@ -256,6 +266,13 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
               ))}
             </dl>
           )}
+          {!compact && doneSteps.length > 0 && (
+            <div className="cert-work">
+              <p className="cert-work-title">{st.certWork}</p>
+              <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>
+            </div>
+          )}
+          {data.usState && data.machineType !== 'heat' && <p className="cert-rule">{st.certStaffDaily}</p>}
           {rule && <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>}
           <p className="cert-basis">{t.certBasis}</p>
         </>
@@ -301,7 +318,11 @@ export default function App({ initialLang } = {}) {
     location: '',
     machine: '',
     usState: '',
-    machineType: 'standard',
+    machineType: 'heat',
+    steps: '',
+    result: '',
+    techId: '',
+    phone: '',
     heatCycle: '',
     lockout: '',
     heatLog: '',
@@ -380,7 +401,7 @@ export default function App({ initialLang } = {}) {
       const next = { ...f, [name]: value }
       if (['date', 'usState', 'machineType'].includes(name) && !nextdueTouched.current) {
         const r = ruleFor(next.usState, next.machineType)
-        if (r && next.date) next.nextdue = addDays(next.date, r.days)
+        if (r && next.date) next.nextdue = r.days > 1 ? addDays(next.date, r.days) : ''
       }
       return next
     })
@@ -641,8 +662,8 @@ export default function App({ initialLang } = {}) {
                       <div className="field-group">
                         <label htmlFor="machineType">{st.labelMachineType}</label>
                         <select id="machineType" name="machineType" value={form.machineType} onChange={handleChange}>
-                          <option value="standard">{st.typeStandard}</option>
                           <option value="heat">{st.typeHeat}</option>
+                          <option value="standard">{st.typeStandard}</option>
                         </select>
                         <p className="help-text">{st.helpMachineType}</p>
                       </div>
@@ -650,6 +671,7 @@ export default function App({ initialLang } = {}) {
                         <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
                           <p className="rule-tag">{formRule.verified ? st.ruleVerified : st.ruleDefault} · {formRule.days === 1 ? st.intervalDaily : st.intervalDays(formRule.days)}</p>
                           <p>{formRule.text}</p>
+                          {formRule.days === 1 && <p>{st.staffDaily}</p>}
                           {formRule.note && <p className="rule-note">{formRule.note}</p>}
                           <p className="rule-src">{st.source}: <a href={formRule.url} target="_blank" rel="noopener noreferrer">{formRule.cite}</a></p>
                         </div>
@@ -701,6 +723,74 @@ export default function App({ initialLang } = {}) {
                           )}
                         </>
                       )}
+                    </fieldset>
+                  )}
+
+                  {!eu && (
+                    <fieldset className="form-section">
+                      <legend>{st.legendWork}</legend>
+                      <p className="help-text work-help">{st.helpWork}</p>
+                      <div className="checks">
+                        {stepsFor(form.machineType).map(([k, label]) => {
+                          const on = form.steps.split(',').includes(k)
+                          return (
+                            <label key={k} className="check">
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                onChange={() => {
+                                  const cur = form.steps.split(',').filter(Boolean)
+                                  const nextSteps = on ? cur.filter((x) => x !== k) : [...cur, k]
+                                  handleChange({ target: { name: 'steps', value: nextSteps.join(',') } })
+                                }}
+                              />
+                              <span>{label}</span>
+                            </label>
+                          )
+                        })}
+                      </div>
+                      <div className="field-row">
+                        <div className="field-group">
+                          <label htmlFor="sanitizerUs">{st.labelSanitizerUs}</label>
+                          <input type="text" id="sanitizerUs" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={st.phSanitizerUs} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="ppmUs">{st.labelPpm}</label>
+                          <input type="text" id="ppmUs" name="concentration" value={form.concentration} onChange={handleChange} placeholder={st.phPpm} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="contactUs">{st.labelContactUs}</label>
+                          <input type="text" id="contactUs" name="contact" value={form.contact} onChange={handleChange} placeholder={st.phContactUs} />
+                        </div>
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="result">{st.labelResult}</label>
+                        <select id="result" name="result" value={form.result} onChange={handleChange}>
+                          <option value="">—</option>
+                          <option value="ok">{st.resultOk}</option>
+                          <option value="deficient">{st.resultDeficient}</option>
+                        </select>
+                      </div>
+                      {form.result === 'deficient' && (
+                        <div className="field-group">
+                          <label htmlFor="correctiveUs">{st.labelDeficiency}</label>
+                          <input type="text" id="correctiveUs" name="corrective" value={form.corrective} onChange={handleChange} placeholder={st.phDeficiency} />
+                        </div>
+                      )}
+                      <div className="field-row">
+                        <div className="field-group">
+                          <label htmlFor="techId">{st.labelTechId}</label>
+                          <input type="text" id="techId" name="techId" value={form.techId} onChange={handleChange} placeholder={st.phTechId} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="initialsUs">{st.labelInitials}</label>
+                          <input type="text" id="initialsUs" name="initials" value={form.initials} onChange={handleChange} maxLength={4} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="phone">{st.labelPhone}</label>
+                          <input type="tel" id="phone" name="phone" value={form.phone} onChange={handleChange} autoComplete="tel" />
+                        </div>
+                      </div>
                     </fieldset>
                   )}
 
@@ -794,10 +884,6 @@ export default function App({ initialLang } = {}) {
                       <legend>{t.legendOptional}</legend>
                       {form.template === 'detailed' && (
                         <>
-                          <div className="field-group">
-                            <label>{t.labelSanitizer} <span className="optional">{t.optional}</span></label>
-                            <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} />
-                          </div>
                           <div className="field-group">
                             <label>{t.labelTemp} <span className="optional">{t.optional}</span></label>
                             <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
