@@ -697,3 +697,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   }
   .gen-preview { display: block !important; }
 }
+
+/* Pricing block is centred on the page */
+#pricing h2,
+#pricing .subtitle { text-align: center; margin-left: auto; margin-right: auto; }
+#pricing .pricing { margin: 0 auto; }
