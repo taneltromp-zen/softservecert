@@ -16,6 +16,38 @@ function formatDate(isoDate, lang) {
 }
 
 
+// Inline SVG flags: emoji flags show as plain letters on Windows.
+const FLAGS = {
+  en: (
+    <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 19 10" aria-hidden="true">
+      <rect width="19" height="10" fill="#b22234" />
+      {[1, 3, 5, 7, 9].map((y) => <rect key={y} y={(y * 10) / 13} width="19" height={10 / 13} fill="#fff" />)}
+      <rect y={(11 * 10) / 13} width="19" height={10 / 13} fill="#fff" />
+      <rect width="7.6" height={(7 * 10) / 13} fill="#3c3b6e" />
+    </svg>
+  ),
+  es: (
+    <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 3 2" aria-hidden="true">
+      <rect width="3" height="2" fill="#aa151b" />
+      <rect y="0.5" width="3" height="1" fill="#f1bf00" />
+    </svg>
+  ),
+  fr: (
+    <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 3 2" aria-hidden="true">
+      <rect width="1" height="2" fill="#002654" />
+      <rect x="1" width="1" height="2" fill="#fff" />
+      <rect x="2" width="1" height="2" fill="#ce1126" />
+    </svg>
+  ),
+  de: (
+    <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 5 3" aria-hidden="true">
+      <rect width="5" height="1" fill="#000" />
+      <rect y="1" width="5" height="1" fill="#dd0000" />
+      <rect y="2" width="5" height="1" fill="#ffce00" />
+    </svg>
+  ),
+}
+
 const SAMPLE = {
   template: 'detailed',
   operation: 'full',
@@ -277,7 +309,7 @@ export default function App() {
             <div className="lang-switch" role="group" aria-label="Language">
               {langs.map(([code, name]) => (
                 <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
-                  {code.toUpperCase()}<span className="sr-only">, {name}</span>
+                  <span className="flag">{FLAGS[code]}</span>{code.toUpperCase()}<span className="sr-only">, {name}</span>
                 </button>
               ))}
             </div>
