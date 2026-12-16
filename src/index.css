@@ -945,3 +945,36 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .combo-option[aria-selected="true"] { font-weight: 600; color: var(--stamp); }
 .combo-code { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.85em; }
 .combo-empty { padding: 10px 14px; color: var(--muted); }
+
+/* Work performed checklist (US form) */
+.work-help { margin: -4px 0 12px; }
+.checks { display: grid; gap: 8px; margin-bottom: 18px; }
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  margin: 0;
+  cursor: pointer;
+  min-height: 28px;
+}
+.check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--stamp); }
+.field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .field-row { grid-template-columns: 1fr; gap: 0; } }
+
+.cert-work { margin-top: 12px; font-size: 0.82rem; }
+.cert-work-title { font-weight: 600; margin: 0 0 4px; }
+.cert-work ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 18px; }
+.cert-work li { break-inside: avoid; padding-left: 18px; position: relative; margin-bottom: 3px; }
+.cert-work li::before { content: "✓"; position: absolute; left: 0; color: var(--pass); font-weight: 700; }
+@media (max-width: 520px) { .cert-work ul { columns: 1; } }
+.cert-flag {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 2px 8px;
+  border: 2px solid #b3261e;
+  color: #b3261e;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}

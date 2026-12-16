@@ -116,6 +116,20 @@ export function ruleFor(code, machineType) {
   }
 }
 
+// Work steps on the certificate, modelled on health-department cleaning procedures
+// (City of Racine WI, Eau Claire WI, Fresno County CA) and heat-treatment freezer
+// manuals (Taylor). Sources: docs/US-REGULATIONS.md, section 5.
+export const STEPS = [
+  ['drained', 'Old mix drained and thrown away'],
+  ['brushed', 'Taken apart; every part brushed in detergent'],
+  ['milkstone', 'Milkstone remover (acid cleaner) used'],
+  ['inspected', 'Gaskets, O-rings, seals and scraper blades checked'],
+  ['sanitized', 'Food-contact parts sanitized, not rinsed after'],
+  ['reassembled', 'Put back together and lubricated per the manual'],
+  ['brushTimer', 'Brush-clean timer reset on the control', 'heat'],
+]
+export const stepsFor = (machineType) => STEPS.filter(([, , only]) => !only || only === machineType)
+
 export function addDays(iso, days) {
   if (!iso) return ''
   const d = new Date(`${iso}T12:00:00Z`)
@@ -136,7 +150,31 @@ export const STATE_TEXT = {
   helpMachineType: 'Heat-treatment machines pasteurize the mix in the machine once a day, e.g. Taylor C709.',
   ruleVerified: 'State rule',
   ruleDefault: 'FDA default',
-  intervalDaily: 'Next due: the next day',
+  intervalDaily: 'Daily cleaning by your staff is still required',
+  staffDaily: "This machine must be taken apart and cleaned every day by the shop's own staff. Your certificate records your service; set its next-due date yourself.",
+  certStaffDaily: "Daily cleaning by the operator's staff is still required between services.",
+  legendWork: 'Work performed',
+  labelResult: 'Result',
+  resultOk: 'Machine left clean and in good order',
+  resultDeficient: 'Problems found (see below)',
+  labelDeficiency: 'Problems found and what was done',
+  phDeficiency: 'e.g. Worn scraper blade, replaced; told manager',
+  labelTechId: 'Technician ID',
+  phTechId: 'e.g. ServSafe no.',
+  labelInitials: 'Technician initials',
+  labelPhone: 'Your phone',
+  certResult: 'Result',
+  certDeficient: 'PROBLEMS FOUND',
+  certTechId: 'Technician ID',
+  certPhone: 'Phone',
+  helpWork: 'Tick what you did. These steps follow health-department cleaning procedures for soft-serve machines.',
+  certWork: 'Work performed',
+  labelSanitizerUs: 'Sanitizer used',
+  phSanitizerUs: 'e.g. Stera-Sheen, chlorine',
+  labelPpm: 'Strength (ppm)',
+  phPpm: 'e.g. 100 ppm chlorine',
+  labelContactUs: 'Contact time',
+  phContactUs: 'e.g. 2 min',
   intervalDays: (n) => `Next due: ${n} days after service`,
   source: 'Source',
   labelHeatCycle: 'Last heat cycle completed',
