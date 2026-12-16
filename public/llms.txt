@@ -1,18 +1,20 @@
 # SoftServeCert
 
-> Certificates of Service for soft-serve and frozen-yogurt sanitation technicians.
+> Certificates of Service for soft-serve and frozen-yogurt machine sanitation technicians.
 
-SoftServeCert lets solo and small independent soft-serve and frozen-yogurt cleaners generate Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.
+SoftServeCert lets solo and small independent soft-serve and frozen-yogurt cleaners generate Certificates of Service with sequential numbering and a public QR verification link. Pricing: $49 per month, or $29 per month for founding members. An on-chain badge is planned; the one shown on the sample certificate is a demo.
 
 ## Key pages
 
-- [Home / Generator](https://softservecert.vercel.app/)
-- [Verify a certificate](https://softservecert.vercel.app/verify)
+- [Home / Generator (English)](https://softservecert.vercel.app/)
+- [Español](https://softservecert.vercel.app/es)
+- [Français](https://softservecert.vercel.app/fr)
+- [Deutsch](https://softservecert.vercel.app/de)
 
 ## What it does
 
-- Generate sequential Certificates of Service
+- Generate sequentially numbered Certificates of Service
 - Public QR code verification page
-- Optional on-chain hash badge (Base)
 - Live certificate preview
 - Print or email certificates
+- Spanish, French and German versions produce an EU food-hygiene service record (Regulation (EC) No 852/2004)

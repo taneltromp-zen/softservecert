@@ -4,24 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SoftServeCert — Certificates of Service for Soft-Serve &amp; Frozen-Yogurt Machines</title>
-    <meta name="description" content="Generate Certificates of Service for soft-serve and frozen-yogurt machine sanitization, with sequential numbering, public QR verification and an optional on-chain badge. Built for solo technicians and small teams." />
+    <meta name="description" content="Generate Certificates of Service for soft-serve and frozen-yogurt machine sanitization, with sequential numbering and public QR verification. Built for solo technicians and small teams." />
     <link rel="canonical" href="https://softservecert.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://softservecert.vercel.app/" />
+    <link rel="alternate" hreflang="es" href="https://softservecert.vercel.app/es" />
+    <link rel="alternate" hreflang="fr" href="https://softservecert.vercel.app/fr" />
+    <link rel="alternate" hreflang="de" href="https://softservecert.vercel.app/de" />
+    <link rel="alternate" hreflang="x-default" href="https://softservecert.vercel.app/" />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/favicon.png" />
 
     <!-- Open Graph -->
     <meta property="og:title" content="SoftServeCert — Certificates of Service for Soft-Serve &amp; Frozen-Yogurt Machines" />
-    <meta property="og:description" content="Generate Certificates of Service with sequential numbering, public QR verification and an optional on-chain badge. Built for independent soft-serve technicians." />
-    <meta property="og:image" content="https://softservecert.vercel.app/logo.png" />
+    <meta property="og:description" content="Generate Certificates of Service with sequential numbering and public QR verification. Built for independent soft-serve technicians." />
+    <meta property="og:image" content="https://softservecert.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:url" content="https://softservecert.vercel.app/" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="SoftServeCert — Certificates of Service for Soft-Serve &amp; Frozen-Yogurt Machines" />
     <meta name="twitter:description" content="Generate Certificates of Service with QR verification for soft-serve and frozen-yogurt cleaners." />
-    <meta name="twitter:image" content="https://softservecert.vercel.app/logo.png" />
+    <meta name="twitter:image" content="https://softservecert.vercel.app/og-image.png" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -29,14 +37,23 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "SoftServeCert",
-      "description": "Generate Certificates of Service for soft-serve and frozen-yogurt machine sanitization with sequential numbering, public QR verification and an optional on-chain badge.",
+      "description": "Generate Certificates of Service for soft-serve and frozen-yogurt machine sanitization with sequential numbering and public QR verification.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "offers": {
-        "@type": "Offer",
-        "price": "29",
-        "priceCurrency": "USD"
-      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Monthly",
+          "price": "49",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Founding member",
+          "price": "29",
+          "priceCurrency": "USD"
+        }
+      ],
       "url": "https://softservecert.vercel.app/",
       "image": "https://softservecert.vercel.app/logo.png"
     }
@@ -51,48 +68,9 @@
       "description": "Certificates of Service for soft-serve and frozen-yogurt sanitation technicians."
     }
     </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "HowTo",
-      "name": "How to generate a SoftServeCert Certificate of Service",
-      "description": "Steps for soft-serve and frozen-yogurt technicians to create a certificate of service.",
-      "step": [
-        {
-          "@type": "HowToStep",
-          "name": "Fill the form",
-          "text": "Enter client name, location, machine ID, service date, and next due date. Add optional sanitizer, temperature, or parts if needed."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Preview the certificate",
-          "text": "The certificate updates live so you see exactly what the client and inspector will receive."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Print or email",
-          "text": "Print the certificate or send it by email. The QR code opens a public verification page."
-        }
-      ]
-    }
-    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>
-      <h1>Certificates of Service for Soft-Serve &amp; Frozen-Yogurt Machines</h1>
-      <p>SoftServeCert helps independent soft-serve and frozen-yogurt sanitation technicians generate Certificates of Service with sequential numbering, public QR verification, and an optional on-chain badge.</p>
-      <h2>How it works</h2>
-      <ol>
-        <li>Fill the form with client, location, machine ID, and dates.</li>
-        <li>Preview the certificate live.</li>
-        <li>Print or email the certificate. The QR code opens a public verification page.</li>
-      </ol>
-      <h2>Frequently asked questions</h2>
-      <p><strong>What is SoftServeCert?</strong> A tool for soft-serve and frozen-yogurt technicians to create certificates of service with QR verification.</p>
-      <p><strong>Who is it for?</strong> Solo and small independent soft-serve and frozen-yogurt machine cleaners.</p>
-      <p><strong>How does verification work?</strong> Each certificate has a QR code that opens a public page. An optional on-chain badge stores a hash on Base, which shows the record has not changed.</p>
-    </noscript>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
