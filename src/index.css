@@ -915,3 +915,33 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .rule-note, .rule-src { color: var(--muted); }
 .rule-src a { color: var(--stamp); overflow-wrap: anywhere; }
 .cert-rule { font-size: 0.78rem; color: var(--ink); margin: 10px 0 0; }
+
+/* Type-to-filter state field */
+.combo { position: relative; }
+.combo > label { display: block; }
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 264px;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(26, 32, 36, 0.14);
+}
+.combo-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.combo-option.is-active { background: var(--steel); }
+.combo-option[aria-selected="true"] { font-weight: 600; color: var(--stamp); }
+.combo-code { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.85em; }
+.combo-empty { padding: 10px 14px; color: var(--muted); }

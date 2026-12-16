@@ -127,6 +127,8 @@ export const STATE_TEXT = {
   legend: 'State and machine',
   labelState: 'State',
   choose: 'Choose a state',
+  typeState: 'Type a state, e.g. York or NY',
+  noMatch: 'No state matches',
   helpState: 'Sets the cleaning interval and adds any fields your state asks for.',
   labelMachineType: 'Machine type',
   typeStandard: 'Standard',

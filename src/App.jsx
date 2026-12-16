@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
-import { STATES, STATE_TEXT as st, ruleFor, stateName, addDays } from './stateRules'
+import { STATE_TEXT as st, ruleFor, stateName, addDays } from './stateRules'
+import StatePicker from './StatePicker'
 
 function Logo() {
   return (
@@ -628,12 +629,14 @@ export default function App({ initialLang } = {}) {
                     <fieldset className="form-section">
                       <legend>{st.legend}</legend>
                       <div className="field-group">
-                        <label htmlFor="usState">{st.labelState}</label>
-                        <select id="usState" name="usState" value={form.usState} onChange={handleChange}>
-                          <option value="">{st.choose}</option>
-                          {STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-                        </select>
-                        <p className="help-text">{st.helpState}</p>
+                        <StatePicker
+                          value={form.usState}
+                          onChange={(v) => handleChange({ target: { name: 'usState', value: v } })}
+                          label={st.labelState}
+                          placeholder={st.typeState}
+                          help={st.helpState}
+                          emptyText={st.noMatch}
+                        />
                       </div>
                       <div className="field-group">
                         <label htmlFor="machineType">{st.labelMachineType}</label>
