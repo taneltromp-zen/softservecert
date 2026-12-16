@@ -3,6 +3,8 @@ import { translations } from './translations'
 import { supabase } from './supabase'
 import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor } from './stateRules'
 import StatePicker from './StatePicker'
+import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
+import { BUILDER_TEXT } from './builderText'
 
 function Logo() {
   return (
@@ -170,8 +172,9 @@ const SAMPLE = {
   photo: '',
 }
 
-function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false }) {
+function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false, layout = [] }) {
   const eu = lang !== 'en'
+  const custom = data.template === 'custom'
   const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[data.operation] || ''
   const visualLabel = data.visual === 'ok' ? t.visOk : data.visual === 'fail' ? t.visFail : ''
   const show = (v) => v || <span className="cert-blank">—</span>
@@ -227,7 +230,24 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
       {!eu && data.result === 'deficient' && <p className="cert-flag">{st.certDeficient}</p>}
       <p className="cert-sub">{t.certSub}</p>
 
-      {eu ? (
+      {custom ? (
+        <>
+          <dl className="cert-fields">
+            {[
+              ['business', t.certIssued, data.business],
+              ...customRows(data, layout, t, BUILDER_TEXT[lang], formatDate, lang).map(([k, label, v, isNum]) => [k, label, v, isNum]),
+              ['date', t.certService, formatDate(data.date, lang), true],
+              ['tech', t.certTech, data.tech],
+            ].map(([k, label, value, isNum]) => (
+              <div key={k}>
+                <dt>{label}</dt>
+                <dd className={isNum ? 'num' : undefined}>{show(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="cert-basis">{t.certBasis}</p>
+        </>
+      ) : eu ? (
         <>
           <dl className="record-meta">
             <div><dt>{t.certIssued}</dt><dd>{show(data.business)}</dd></div>
@@ -345,6 +365,10 @@ export default function App({ initialLang } = {}) {
   })
 
   const [saved, setSaved] = useState(null) // { number, code } once stored
+  // Fields of the "Build from scratch" form, kept in this browser.
+  const [layout, setLayoutState] = useState(DEFAULT_LAYOUT)
+  useEffect(() => { setLayoutState(loadLayout()) }, [])
+  const setLayout = (next) => { if (saved) setSaved(null); setLayoutState(next) }
   const [session, setSession] = useState(null)
   const [email, setEmail] = useState('')
   const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
@@ -375,7 +399,17 @@ export default function App({ initialLang } = {}) {
     // Drop state fields that the chosen state and machine type don't use.
     const r = ruleFor(form.usState, form.machineType)
     const stateKeys = ['heatCycle', 'lockout', 'heatLog', 'labTest', 'nsf']
-    const fields = Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k]))))
+    const fields = template === 'custom'
+      ? {
+          template,
+          business: form.business,
+          date: form.date,
+          tech: form.tech,
+          ...(form.signature ? { signature: form.signature } : {}),
+          // Label and value in the technician's order, so the verify page can show fields it doesn't know.
+          custom: customRows(form, layout, t, BUILDER_TEXT[lang], formatDate, lang).filter(([, , v]) => v).map(([, label, v]) => [label, v]),
+        }
+      : Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k]))))
     const { data, error } = await supabase
       .from('certificates')
       .insert({ lang, fields })
@@ -408,7 +442,8 @@ export default function App({ initialLang } = {}) {
   }
   const formRule = ruleFor(form.usState, form.machineType)
 
-  const showOptional = form.template !== 'standard'
+  const custom = form.template === 'custom'
+  const showOptional = form.template !== 'standard' && !custom
 
   // Empty during pre-rendering and hydration, so the static HTML matches; filled in right after.
   const [origin, setOrigin] = useState('')
@@ -444,6 +479,7 @@ export default function App({ initialLang } = {}) {
   // initialLang is set only when pre-rendering a language page at build time
   const [lang, setLang] = useState(() => initialLang || resolveLang())
   const t = translations[lang]
+  const b = BUILDER_TEXT[lang]
   const eu = lang !== 'en'
 
   useEffect(() => {
@@ -621,7 +657,15 @@ export default function App({ initialLang } = {}) {
                 <form aria-label="Certificate generation form">
                   {eu ? (
                     <fieldset className="form-section">
-                      <legend>{t.labelOperation}</legend>
+                      <legend>{custom ? b.legendForm : t.labelOperation}</legend>
+                      <div className="field-group">
+                        <label htmlFor="template">{b.labelForm}</label>
+                        <select id="template" name="template" value={custom ? 'custom' : 'standard'} onChange={handleChange}>
+                          <option value="standard">{b.optEuRecord}</option>
+                          <option value="custom">{b.optCustom}</option>
+                        </select>
+                      </div>
+                      {!custom && <>
                       <div className="field-group">
                         <label htmlFor="operation">{t.labelOperation} <span className="req">*</span></label>
                         <select id="operation" name="operation" value={form.operation} onChange={handleChange}>
@@ -631,6 +675,7 @@ export default function App({ initialLang } = {}) {
                         </select>
                       </div>
                       <p className="help-text">{t.ruleNote}</p>
+                      </>}
                     </fieldset>
                   ) : (
                     <fieldset className="form-section">
@@ -641,11 +686,38 @@ export default function App({ initialLang } = {}) {
                           <option value="standard">{t.optStandard}</option>
                           <option value="detailed">{t.optDetailed}</option>
                           <option value="photo">{t.optPhoto}</option>
+                          <option value="custom">{b.optCustom}</option>
                         </select>
                       </div>
                     </fieldset>
                   )}
 
+                  {custom ? (
+                    <>
+                      <Builder layout={layout} setLayout={setLayout} t={t} lang={lang} />
+                      <fieldset className="form-section">
+                        <legend>{b.legendFill}</legend>
+                        <div className="field-group">
+                          <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
+                          <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
+                        </div>
+                        {layout.map((f) => <FieldInput key={f.key} f={f} form={form} onChange={handleChange} t={t} b={b} />)}
+                        <div className="field-group">
+                          <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
+                          <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
+                          <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
+                        </div>
+                        <div className="field-group">
+                          <span className="label">{t.labelSignature} <span className="req">*</span></span>
+                          <SignaturePad value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
+                        </div>
+                      </fieldset>
+                    </>
+                  ) : (
+                    <>
                   {!eu && (
                     <fieldset className="form-section">
                       <legend>{st.legend}</legend>
@@ -911,12 +983,15 @@ export default function App({ initialLang } = {}) {
                     </div>
                   </fieldset>
 
+                    </>
+                  )}
+
                   <p className="help-text form-live">{t.helpLive}</p>
                 </form>
               </div>
 
               <div className="gen-preview" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
-                <Certificate data={form} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
+                <Certificate data={form} layout={layout} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
                 <div className="save-box">
                   {!supabase ? (
                     <p className="demo-note">{t.demoNote}</p>
