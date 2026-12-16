@@ -270,7 +270,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
   )
 }
 
-export default function App() {
+export default function App({ initialLang } = {}) {
   const [form, setForm] = useState({
     template: 'standard',
     operation: 'clean',
@@ -346,7 +346,9 @@ export default function App() {
 
   const showOptional = form.template !== 'standard'
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  // Empty during pre-rendering and hydration, so the static HTML matches; filled in right after.
+  const [origin, setOrigin] = useState('')
+  useEffect(() => { setOrigin(window.location.origin) }, [])
   const verifyLink = (num, code) => `${origin}/verify?id=${encodeURIComponent(num)}${code ? `&code=${encodeURIComponent(code)}` : ''}`
   const certNum = saved ? saved.number : null
 
@@ -375,12 +377,18 @@ export default function App() {
 
   const resolveLang = () => pathLang() || storedLang() || browserLang()
 
-  const [lang, setLang] = useState(resolveLang)
+  // initialLang is set only when pre-rendering a language page at build time
+  const [lang, setLang] = useState(() => initialLang || resolveLang())
   const t = translations[lang]
   const eu = lang !== 'en'
 
   useEffect(() => {
-    if (pathLang()) return
+    const fromPath = pathLang()
+    if (fromPath) {
+      // The pre-rendered HTML can be in another language than the URL (e.g. a server without the /de rewrite)
+      if (fromPath !== lang) setLang(fromPath)
+      return
+    }
     const detected = storedLang() || browserLang()
     if (detected !== 'en') {
       window.history.replaceState({}, '', `/${detected}`)
@@ -748,7 +756,7 @@ export default function App() {
                   <li>{t.featFirst}</li>
                   <li>{t.featSupport}</li>
                 </ul>
-                <a href="#" className="btn">{t.btnClaim}</a>
+                <a href="#generator" className="btn">{t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -761,7 +769,7 @@ export default function App() {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href="#" className="btn btn-quiet">{t.btnTrial}</a>
+                <a href="#generator" className="btn btn-quiet">{t.btnTrial}</a>
               </div>
             </div>
           </div>

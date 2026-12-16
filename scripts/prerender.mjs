@@ -1,0 +1,56 @@
+// Writes static HTML for each language after `vite build`, so search engines and
+// AI crawlers that don't run JavaScript (GPTBot, ClaudeBot, PerplexityBot) see the
+// full page, and each language has its own URL, title, description and canonical.
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const dist = resolve(root, 'dist')
+const { render, translations } = await import(pathToFileURL(resolve(root, 'dist-ssr/entry-server.js')).href)
+
+const SITE = 'https://softservecert.vercel.app'
+const LOCALES = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', de: 'de_DE' }
+const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
+
+const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const json = (o) => JSON.stringify(o, null, 2).replace(/</g, '\\u003c')
+
+function setMeta(html, pattern, value) {
+  if (!pattern.test(html)) throw new Error(`prerender: ${pattern} not found in index.html`)
+  return html.replace(pattern, (_m, before) => `${before}${attr(value)}"`)
+}
+
+for (const lang of Object.keys(LOCALES)) {
+  const t = translations[lang]
+  const url = lang === 'en' ? `${SITE}/` : `${SITE}/${lang}`
+  const title = t.metaTitle || t.heroTitle
+  const desc = t.metaDescription
+
+  const faq = []
+  for (let i = 1; t[`faq${i}q`]; i++) {
+    faq.push({ '@type': 'Question', name: t[`faq${i}q`], acceptedAnswer: { '@type': 'Answer', text: t[`faq${i}a`] } })
+  }
+  const faqLd = `<script type="application/ld+json">\n${json({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq })}\n    </script>`
+
+  let html = template
+  html = html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`)
+  html = setMeta(html, /(<meta name="description" content=")[^"]*"/, desc)
+  html = setMeta(html, /(<link rel="canonical" href=")[^"]*"/, url)
+  html = setMeta(html, /(<meta property="og:title" content=")[^"]*"/, title)
+  html = setMeta(html, /(<meta property="og:description" content=")[^"]*"/, desc)
+  html = setMeta(html, /(<meta property="og:url" content=")[^"]*"/, url)
+  html = setMeta(html, /(<meta property="og:locale" content=")[^"]*"/, LOCALES[lang])
+  html = setMeta(html, /(<meta name="twitter:title" content=")[^"]*"/, title)
+  html = setMeta(html, /(<meta name="twitter:description" content=")[^"]*"/, desc)
+  html = html.replace('</head>', `    ${faqLd}\n  </head>`)
+  html = html.replace('<!--app-html-->', render(lang))
+
+  const out = lang === 'en' ? resolve(dist, 'index.html') : resolve(dist, lang, 'index.html')
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, html)
+  console.log(`prerendered /${lang === 'en' ? '' : lang} → ${out.replace(root + '/', '')}`)
+}
+
+rmSync(resolve(root, 'dist-ssr'), { recursive: true, force: true })
