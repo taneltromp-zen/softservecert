@@ -5,6 +5,14 @@
       "destination": "/verify.html"
     },
     {
+      "source": "/en",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/es",
       "destination": "/index.html"
     },

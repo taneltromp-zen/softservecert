@@ -101,7 +101,6 @@ a { color: var(--stamp); }
   display: flex;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  overflow: hidden;
   background: var(--paper);
 }
 
@@ -118,7 +117,22 @@ a { color: var(--stamp); }
   min-height: 32px;
 }
 
-.lang-switch button:first-child { border-left: 0; }
+.lang-switch button:first-child { border-left: 0; border-radius: var(--radius) 0 0 var(--radius); }
+.lang-switch button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.lang-switch button { position: relative; }
+.lang-switch button:focus-visible { z-index: 1; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .lang-switch button:hover { color: var(--ink); }
 
 .lang-switch button[aria-pressed="true"] {
@@ -527,6 +541,7 @@ section { padding: 88px 0; }
 .fields-table thead th { border-bottom: 2px solid var(--ink); font-weight: 600; }
 .fields-table tbody td { border-bottom: 1px solid var(--rule); }
 .fields-table tbody td:first-child { font-weight: 600; width: 42%; }
+.fields-table th, .fields-table td { overflow-wrap: anywhere; hyphens: auto; }
 
 /* ---------- Generator ---------- */
 .gen-grid {

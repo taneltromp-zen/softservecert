@@ -190,7 +190,18 @@ export default function App() {
     return ['es', 'fr', 'de'].includes(code) ? code : 'en'
   }
 
-  const resolveLang = () => pathLang() || browserLang()
+  // A language the visitor picked wins over browser detection, so EN sticks
+  // for someone whose browser is set to German, Spanish or French.
+  const storedLang = () => {
+    try {
+      const code = window.localStorage.getItem('ssc-lang')
+      return ['en', 'es', 'fr', 'de'].includes(code) ? code : null
+    } catch {
+      return null
+    }
+  }
+
+  const resolveLang = () => pathLang() || storedLang() || browserLang()
 
   const [lang, setLang] = useState(resolveLang)
   const t = translations[lang]
@@ -198,7 +209,7 @@ export default function App() {
 
   useEffect(() => {
     if (pathLang()) return
-    const detected = browserLang()
+    const detected = storedLang() || browserLang()
     if (detected !== 'en') {
       window.history.replaceState({}, '', `/${detected}`)
       setLang(detected)
@@ -229,6 +240,7 @@ export default function App() {
 
   const changeLang = (code) => {
     setLang(code)
+    try { window.localStorage.setItem('ssc-lang', code) } catch { /* storage blocked: choice lasts for this page only */ }
     const path = code === 'en' ? '/' : `/${code}`
     window.history.pushState({}, '', path)
     document.documentElement.lang = code === 'en' ? 'en' : code
@@ -264,8 +276,8 @@ export default function App() {
             </nav>
             <div className="lang-switch" role="group" aria-label="Language">
               {langs.map(([code, name]) => (
-                <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code} aria-label={name} title={name}>
-                  {code.toUpperCase()}
+                <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
+                  {code.toUpperCase()}<span className="sr-only">, {name}</span>
                 </button>
               ))}
             </div>
