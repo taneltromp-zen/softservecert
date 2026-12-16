@@ -147,7 +147,7 @@ const SAMPLE = {
   location: 'Main St 12',
   machine: 'Taylor C709 · SN 12345',
   date: '2026-12-15',
-  nextdue: '2027-01-12',
+  nextdue: '2026-12-29',
   tech: 'Alex Rivera',
   initials: 'AR',
   sanitizer: 'Stera-Sheen',
