@@ -895,3 +895,23 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   .account-signed { justify-content: space-between; width: 100%; }
   .signin-panel { position: static; width: auto; margin-top: 12px; box-shadow: none; }
 }
+
+/* State rule box in the US form */
+.rule-box {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--muted);
+  background: var(--steel);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.rule-box.is-verified { border-left-color: var(--stamp); }
+.rule-box p { margin: 0 0 6px; }
+.rule-box p:last-child { margin-bottom: 0; }
+.rule-tag { font-weight: 600; color: var(--ink); }
+.rule-box.is-verified .rule-tag { color: var(--stamp); }
+.rule-note, .rule-src { color: var(--muted); }
+.rule-src a { color: var(--stamp); overflow-wrap: anywhere; }
+.cert-rule { font-size: 0.78rem; color: var(--ink); margin: 10px 0 0; }

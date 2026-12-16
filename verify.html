@@ -157,6 +157,11 @@
     'Client': 'Sweet Scoops',
     'Location': 'Main St 12',
     'Machine': 'Taylor C709 · SN 12345',
+    'State': 'Ohio',
+    'Machine type': 'Heat-treatment',
+    'Last heat cycle': '12/15/2026',
+    'Lockout tested': 'Yes',
+    'Heat-cycle log on site': 'Yes',
     'Service date': '12/15/2026',
     'Next due': '12/29/2026',
     'Technician': 'Alex Rivera',
@@ -164,7 +169,7 @@
 
   const LABELS = [
     ['business', 'Issued by'], ['client', 'Client'], ['location', 'Location'],
-    ['machine', 'Machine'], ['operation', 'Type of work'], ['date', 'Service date'],
+    ['machine', 'Machine'], ['usState', 'State'], ['machineType', 'Machine type'], ['heatCycle', 'Last heat cycle'], ['lockout', 'Lockout tested'], ['heatLog', 'Heat-cycle log on site'], ['labTest', 'Last lab test'], ['nsf', 'NSF/ANSI 6 listed'], ['operation', 'Type of work'], ['date', 'Service date'],
     ['nextdue', 'Next due'], ['tech', 'Technician'], ['initials', 'Initials'],
     ['sanitizer', 'Sanitizer'], ['concentration', 'Concentration'], ['contact', 'Contact time'],
     ['temp', 'Temperature'], ['visual', 'Visual check'], ['parts', 'Parts replaced'],
@@ -254,7 +259,10 @@
         if (!v) continue;
         if (key === 'operation') v = OPS[v] || v;
         if (key === 'visual') v = VIS[v] || v;
-        if (key === 'date' || key === 'nextdue') v = usDate(v);
+        if (key === 'date' || key === 'nextdue' || key === 'heatCycle' || key === 'labTest') v = usDate(v);
+        if (key === 'machineType') v = v === 'heat' ? 'Heat-treatment' : 'Standard';
+        if (v === 'yes') v = 'Yes';
+        if (v === 'no') v = 'No';
         rows.push([label, v]);
       }
       const issued = new Date(rec.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
