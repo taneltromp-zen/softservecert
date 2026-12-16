@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
+import { STATES, STATE_TEXT as st, ruleFor, stateName, addDays } from './stateRules'
 
 function Logo() {
   return (
@@ -146,6 +147,11 @@ const SAMPLE = {
   client: 'Sweet Scoops',
   location: 'Main St 12',
   machine: 'Taylor C709 · SN 12345',
+  usState: 'OH',
+  machineType: 'heat',
+  heatCycle: '2026-12-15',
+  lockout: 'yes',
+  heatLog: 'yes',
   date: '2026-12-15',
   nextdue: '2026-12-29',
   tech: 'Alex Rivera',
@@ -170,11 +176,25 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
     [t.certClient, data.client],
     [t.certLocation, data.location],
     [t.certMachine, data.machine],
+    ...(data.usState ? [
+      [st.certState, stateName(data.usState)],
+      [st.certType, data.machineType === 'heat' ? st.shortHeat : st.shortStandard],
+    ] : []),
     [t.certService, formatDate(data.date, lang), true],
     [t.certNext, formatDate(data.nextdue, lang), true],
     [t.certTech, data.tech],
   ]
+  const rule = data.usState ? ruleFor(data.usState, data.machineType) : null
+  const yn = (v) => (v === 'yes' ? st.yes : v === 'no' ? st.no : '')
+  const usState = rule ? [
+    rule.extra.heatCycle && [st.labelHeatCycle, formatDate(data.heatCycle, lang)],
+    rule.extra.lockout && [st.labelLockout, yn(data.lockout)],
+    rule.extra.heatLog && [st.labelHeatLog, yn(data.heatLog)],
+    rule.extra.labTest && [st.labelLabTest, formatDate(data.labTest, lang)],
+    rule.extra.nsf && [st.labelNsf, yn(data.nsf)],
+  ].filter((r) => r && r[1]) : []
   const usExtra = [
+    ...usState,
     [t.certSanitizer, data.sanitizer],
     [t.certTemp, data.temp],
     [t.certParts, data.parts],
@@ -235,6 +255,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
               ))}
             </dl>
           )}
+          {rule && <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>}
           <p className="cert-basis">{t.certBasis}</p>
         </>
       )}
@@ -278,6 +299,13 @@ export default function App({ initialLang } = {}) {
     client: '',
     location: '',
     machine: '',
+    usState: '',
+    machineType: 'standard',
+    heatCycle: '',
+    lockout: '',
+    heatLog: '',
+    labTest: '',
+    nsf: '',
     date: '',
     nextdue: '',
     tech: '',
@@ -322,7 +350,10 @@ export default function App({ initialLang } = {}) {
   const saveCertificate = async () => {
     setSaveState('saving')
     const { template, ...rest } = form
-    const fields = Object.fromEntries(Object.entries({ template, ...rest }).filter(([, v]) => v))
+    // Drop state fields that the chosen state and machine type don't use.
+    const r = ruleFor(form.usState, form.machineType)
+    const stateKeys = ['heatCycle', 'lockout', 'heatLog', 'labTest', 'nsf']
+    const fields = Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k]))))
     const { data, error } = await supabase
       .from('certificates')
       .insert({ lang, fields })
@@ -338,11 +369,22 @@ export default function App({ initialLang } = {}) {
     setSaveState('idle')
   }
 
+  // The next-due date follows the state rule until the technician edits it by hand.
+  const nextdueTouched = useRef(false)
   const handleChange = (e) => {
     if (saved) setSaved(null)
     const { name, value } = e.target
-    setForm((f) => ({ ...f, [name]: value }))
+    if (name === 'nextdue') nextdueTouched.current = Boolean(value)
+    setForm((f) => {
+      const next = { ...f, [name]: value }
+      if (['date', 'usState', 'machineType'].includes(name) && !nextdueTouched.current) {
+        const r = ruleFor(next.usState, next.machineType)
+        if (r && next.date) next.nextdue = addDays(next.date, r.days)
+      }
+      return next
+    })
   }
+  const formRule = ruleFor(form.usState, form.machineType)
 
   const showOptional = form.template !== 'standard'
 
@@ -579,6 +621,83 @@ export default function App({ initialLang } = {}) {
                           <option value="photo">{t.optPhoto}</option>
                         </select>
                       </div>
+                    </fieldset>
+                  )}
+
+                  {!eu && (
+                    <fieldset className="form-section">
+                      <legend>{st.legend}</legend>
+                      <div className="field-group">
+                        <label htmlFor="usState">{st.labelState}</label>
+                        <select id="usState" name="usState" value={form.usState} onChange={handleChange}>
+                          <option value="">{st.choose}</option>
+                          {STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                        </select>
+                        <p className="help-text">{st.helpState}</p>
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="machineType">{st.labelMachineType}</label>
+                        <select id="machineType" name="machineType" value={form.machineType} onChange={handleChange}>
+                          <option value="standard">{st.typeStandard}</option>
+                          <option value="heat">{st.typeHeat}</option>
+                        </select>
+                        <p className="help-text">{st.helpMachineType}</p>
+                      </div>
+                      {formRule && (
+                        <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
+                          <p className="rule-tag">{formRule.verified ? st.ruleVerified : st.ruleDefault} · {formRule.days === 1 ? st.intervalDaily : st.intervalDays(formRule.days)}</p>
+                          <p>{formRule.text}</p>
+                          {formRule.note && <p className="rule-note">{formRule.note}</p>}
+                          <p className="rule-src">{st.source}: <a href={formRule.url} target="_blank" rel="noopener noreferrer">{formRule.cite}</a></p>
+                        </div>
+                      )}
+                      {formRule && formRule.extra.heatCycle && (
+                        <div className="field-group">
+                          <label htmlFor="heatCycle">{st.labelHeatCycle}</label>
+                          <input type="date" id="heatCycle" name="heatCycle" value={form.heatCycle} onChange={handleChange} />
+                          <p className="help-text">{st.helpHeatCycle}</p>
+                        </div>
+                      )}
+                      {formRule && (
+                        <>
+                      {formRule.extra.lockout && (
+                        <div className="field-group">
+                          <label htmlFor="lockout">{st.labelLockout}</label>
+                          <select id="lockout" name="lockout" value={form.lockout} onChange={handleChange}>
+                            <option value="">—</option>
+                            <option value="yes">{st.yes}</option>
+                            <option value="no">{st.no}</option>
+                          </select>
+                        </div>
+                      )}
+                      {formRule.extra.heatLog && (
+                        <div className="field-group">
+                          <label htmlFor="heatLog">{st.labelHeatLog}</label>
+                          <select id="heatLog" name="heatLog" value={form.heatLog} onChange={handleChange}>
+                            <option value="">—</option>
+                            <option value="yes">{st.yes}</option>
+                            <option value="no">{st.no}</option>
+                          </select>
+                        </div>
+                      )}
+                      {formRule.extra.nsf && (
+                        <div className="field-group">
+                          <label htmlFor="nsf">{st.labelNsf}</label>
+                          <select id="nsf" name="nsf" value={form.nsf} onChange={handleChange}>
+                            <option value="">—</option>
+                            <option value="yes">{st.yes}</option>
+                            <option value="no">{st.no}</option>
+                          </select>
+                        </div>
+                      )}
+                          {formRule.extra.labTest && (
+                            <div className="field-group">
+                              <label htmlFor="labTest">{st.labelLabTest}</label>
+                              <input type="date" id="labTest" name="labTest" value={form.labTest} onChange={handleChange} />
+                            </div>
+                          )}
+                        </>
+                      )}
                     </fieldset>
                   )}
 
