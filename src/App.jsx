@@ -426,7 +426,7 @@ export default function App() {
                     <span className="dot" />
                     {t.onchain}
                   </div>
-                  <div className="tx-info">Tx: <a href={`https://basescan.org/tx/${tx.replace('...', '')}`} target="_blank" rel="noreferrer">{tx}</a></div>
+                  <div className="tx-info">Tx: {tx}</div>
                   <p style={{ marginTop: 10, fontSize: '0.75rem', color: '#6b7280' }}>{t.onchainNote}</p>
                 </div>
               </div>
