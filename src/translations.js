@@ -1,5 +1,7 @@
 export const translations = {
   en: {
+    tabForm: "Form",
+    tabPreview: "Preview",
     navHow: "How it works",
     navHowSteps: "Steps",
     navHowFields: "Certificate fields",
@@ -156,6 +158,8 @@ export const translations = {
     footer: "SoftServeCert MVP Demo · Built for independent soft-serve sanitation technicians",
   },
   es: {
+    tabForm: "Formulario",
+    tabPreview: "Vista previa",
     navHow: "Cómo funciona",
     navHowSteps: "Pasos",
     navHowFields: "Campos del certificado",
@@ -312,6 +316,8 @@ export const translations = {
     footer: "Demostración de SoftServeCert · Para técnicos independientes de limpieza y desinfección de máquinas de helado suave",
   },
   fr: {
+    tabForm: "Formulaire",
+    tabPreview: "Aperçu",
     navHow: "Fonctionnement",
     navHowSteps: "Étapes",
     navHowFields: "Champs du certificat",
@@ -468,6 +474,8 @@ export const translations = {
     footer: "Démonstration SoftServeCert · Pour les techniciens indépendants de nettoyage et de désinfection des machines à glace à l’italienne",
   },
   de: {
+    tabForm: "Formular",
+    tabPreview: "Vorschau",
     navHow: "So funktioniert es",
     navHowSteps: "Schritte",
     navHowFields: "Felder des Zertifikats",

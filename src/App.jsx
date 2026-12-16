@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { translations } from './translations'
 
 function Logo() {
   return (
-    <img src="/logo.png" alt="SoftServeCert logo" width="36" height="36" style={{ borderRadius: 8 }} />
+    <img src="/logo.png" alt="" width="32" height="32" />
   )
 }
 
@@ -13,6 +13,126 @@ function formatDate(isoDate, lang) {
   if (lang === 'de') return `${d}.${m}.${y}`
   if (lang === 'en') return `${m}/${d}/${y}`
   return `${d}/${m}/${y}`
+}
+
+
+const SAMPLE = {
+  template: 'detailed',
+  operation: 'full',
+  business: 'CleanSwirl Sanitation',
+  client: 'Sweet Scoops',
+  location: 'Main St 12',
+  machine: 'Taylor C709 · SN 12345',
+  date: '2026-12-15',
+  nextdue: '2027-01-12',
+  tech: 'Alex Rivera',
+  initials: 'AR',
+  sanitizer: 'Stera-Sheen',
+  concentration: '100 ppm',
+  contact: '1 min',
+  temp: '4 °C',
+  visual: 'ok',
+  corrective: '',
+  parts: 'O-rings',
+  photo: '',
+}
+
+function Certificate({ data, t, lang, certNum, tx, verifyUrl, id, className = '', compact = false }) {
+  const eu = lang !== 'en'
+  const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[data.operation] || ''
+  const visualLabel = data.visual === 'ok' ? t.visOk : data.visual === 'fail' ? t.visFail : ''
+  const show = (v) => v || <span className="cert-blank">—</span>
+  const usRows = [
+    [t.certIssued, data.business],
+    [t.certClient, data.client],
+    [t.certLocation, data.location],
+    [t.certMachine, data.machine],
+    [t.certService, formatDate(data.date, lang), true],
+    [t.certNext, formatDate(data.nextdue, lang), true],
+    [t.certTech, data.tech],
+  ]
+  const usExtra = [
+    [t.certSanitizer, data.sanitizer],
+    [t.certTemp, data.temp],
+    [t.certParts, data.parts],
+    [t.certPhoto, data.photo],
+    [t.certNotes, data.notes],
+  ].filter(([, v]) => v && !compact)
+
+  return (
+    <article className={`certificate ${className}`} id={id} aria-label={t.certTitle}>
+      <header className="cert-head">
+        <div className="cert-brand">
+          <img src="/logo.png" alt="" width="28" height="28" />
+          <span>{data.business || 'SoftServeCert'}</span>
+        </div>
+        <div className="cert-number">
+          <span className="cert-number-label">{{ en: 'No.', es: 'N.º', fr: 'N°', de: 'Nr.' }[lang]}</span> {certNum}
+        </div>
+      </header>
+      <h3 className="cert-title">{t.certTitle}</h3>
+      <p className="cert-sub">{t.certSub}</p>
+
+      {eu ? (
+        <>
+          <dl className="record-meta">
+            <div><dt>{t.certIssued}</dt><dd>{show(data.business)}</dd></div>
+            <div><dt>{t.certClient}</dt><dd>{show(data.client)}</dd></div>
+            <div><dt>{t.certLocation}</dt><dd>{show(data.location)}</dd></div>
+          </dl>
+          <table className="record-table">
+            <tbody>
+              <tr><th scope="row">{t.colWhat}</th><td>{show([data.machine, opLabel].filter(Boolean).join(' — '))}</td></tr>
+              <tr><th scope="row">{t.colWhen}</th><td className="num">{show(formatDate(data.date, lang))}</td></tr>
+              <tr><th scope="row">{t.colHow}</th><td className="num">{show([data.sanitizer, data.concentration, data.contact, data.temp].filter(Boolean).join(' · '))}</td></tr>
+              <tr><th scope="row">{t.colWho}</th><td>{show([data.tech, data.initials].filter(Boolean).join(' · '))}</td></tr>
+              <tr><th scope="row">{t.colCheck}</th><td>{show(visualLabel)}</td></tr>
+              {data.parts && <tr><th scope="row">{t.certParts}</th><td>{data.parts}</td></tr>}
+              {data.corrective && <tr><th scope="row">{t.labelCorrective}</th><td>{data.corrective}</td></tr>}
+              {data.nextdue && <tr><th scope="row">{t.certNext}</th><td className="num">{formatDate(data.nextdue, lang)}</td></tr>}
+              {data.notes && !compact && <tr><th scope="row">{t.certNotes}</th><td>{data.notes}</td></tr>}
+            </tbody>
+          </table>
+          <p className="cert-basis">{t.certBasis}</p>
+        </>
+      ) : (
+        <>
+          <dl className="cert-fields">
+            {usRows.map(([label, value, isNum]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd className={isNum ? 'num' : undefined}>{show(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          {usExtra.length > 0 && (
+            <dl className="cert-fields cert-fields-extra">
+              {usExtra.map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+          )}
+          <p className="cert-basis">{t.certBasis}</p>
+        </>
+      )}
+
+      <footer className="cert-foot">
+        <img
+          className="cert-qr"
+          src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=${encodeURIComponent(verifyUrl)}`}
+          alt={t.altQr}
+          width="96"
+          height="96"
+        />
+        <div className="cert-verify">
+          <p className="cert-verify-title">{t.qrText}</p>
+          <p className="cert-verify-sub">{t.qrSub}</p>
+          <p className="cert-chain"><span className="dot" aria-hidden="true" />{t.onchain} <span className="num">{tx}</span></p>
+          {!compact && <p className="cert-chain-note">{t.onchainNote}</p>}
+        </div>
+      </footer>
+    </article>
+  )
 }
 
 export default function App() {
@@ -40,8 +160,7 @@ export default function App() {
 
   const [certNum, setCertNum] = useState('SSC-2026-0042')
   const [tx, setTx] = useState('0x7a3f...c91e')
-  const canvasRef = useRef(null)
-  const [hasSignature, setHasSignature] = useState(false)
+  const [pane, setPane] = useState('form')
 
   useEffect(() => {
     const num = 'SSC-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000)
@@ -75,8 +194,6 @@ export default function App() {
   const [lang, setLang] = useState(resolveLang)
   const t = translations[lang]
   const eu = lang !== 'en'
-  const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[form.operation] || ''
-  const visualLabel = form.visual === 'ok' ? t.visOk : form.visual === 'fail' ? t.visFail : ''
 
   useEffect(() => {
     if (pathLang()) return
@@ -116,397 +233,304 @@ export default function App() {
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
+  const sample = { ...SAMPLE, notes: t.sampleNotes }
+  const sampleNum = 'SSC-2026-0042'
+  const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
+
   return (
     <>
-      <header>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="logo">
+      <header className="site-header">
+        <div className="container header-inner">
+          <a className="logo" href="#top">
             <Logo />
             <span>SoftServeCert</span>
-          </div>
+          </a>
           <nav className="nav" aria-label="Main navigation">
-            <div className="nav-item">
-              <a href="#how-it-works" aria-haspopup="true" aria-expanded="false">{t.navHow}</a>
-              <div className="submenu" role="menu" aria-label="How it works submenu">
-                <a href="#how-it-works" role="menuitem">{t.navHowSteps}</a>
-                <a href="#how-it-works" role="menuitem">{t.navHowFields}</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a href="#generator" aria-haspopup="true" aria-expanded="false">{t.navGen}</a>
-              <div className="submenu" role="menu" aria-label="Generator submenu">
-                <a href="#generator" role="menuitem">{t.navGenCreate}</a>
-                <a href="#generator" role="menuitem">{t.navGenTemplates}</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a href="#pricing" aria-haspopup="true" aria-expanded="false">{t.navPricing}</a>
-              <div className="submenu" role="menu" aria-label="Pricing submenu">
-                <a href="#pricing" role="menuitem">{t.navPricingMonthly}</a>
-                <a href="#pricing" role="menuitem">{t.navPricingFounding}</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a href="#faq" aria-haspopup="true" aria-expanded="false">{t.navFaq}</a>
-              <div className="submenu" role="menu" aria-label="FAQ submenu">
-                <a href="#faq" role="menuitem">{t.navFaqWhat}</a>
-                <a href="#faq" role="menuitem">{t.navFaqVerify}</a>
-                <a href="#faq" role="menuitem">{t.navFaqPrice}</a>
-              </div>
-            </div>
-            <div className="lang-switch" role="group" aria-label="Language">
-              <button type="button" onClick={() => changeLang('en')} aria-pressed={lang === 'en'} aria-label="English" title="English">🇺🇸</button>
-              <button type="button" onClick={() => changeLang('es')} aria-pressed={lang === 'es'} aria-label="Español" title="Español">🇪🇸</button>
-              <button type="button" onClick={() => changeLang('fr')} aria-pressed={lang === 'fr'} aria-label="Français" title="Français">🇫🇷</button>
-              <button type="button" onClick={() => changeLang('de')} aria-pressed={lang === 'de'} aria-label="Deutsch" title="Deutsch">🇩🇪</button>
-            </div>
+            <a className="nav-link" href="#how-it-works">{t.navHow}</a>
+            <a className="nav-link" href="#generator">{t.navGen}</a>
+            <a className="nav-link" href="#pricing">{t.navPricing}</a>
+            <a className="nav-link" href="#faq">{t.navFaq}</a>
           </nav>
+          <div className="lang-switch" role="group" aria-label="Language">
+            {langs.map(([code, name]) => (
+              <button key={code} type="button" lang={code} onClick={() => changeLang(code)} aria-pressed={lang === code} aria-label={name} title={name}>
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
-      <main>
-      <section className="hero" aria-labelledby="hero-heading">
-        <div className="container">
-          <h1 id="hero-heading">{t.heroTitle}</h1>
-          <p className="lead">{t.heroLead}</p>
-          <a href="#generator" className="btn" aria-label={t.heroCtaGen}>{t.heroCtaGen}</a>
-          <a href="#pricing" className="btn btn-secondary" aria-label={t.heroCtaPrice}>{t.heroCtaPrice}</a>
-        </div>
-      </section>
-
-      <section id="how-it-works">
-        <div className="container">
-          <h2>{t.howTitle}</h2>
-          <p className="subtitle">{t.howSub}</p>
-          <ol style={{ maxWidth: 720, margin: '0 auto 32px', lineHeight: 1.6 }}>
-            <li>{t.howStep1}</li>
-            <li>{t.howStep2}</li>
-            <li>{t.howStep3}</li>
-          </ol>
-          <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>{t.howFieldsTitle}</h3>
-          <table style={{ width: '100%', maxWidth: 720, margin: '0 auto', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid #2d3748' }}>
-                <th style={{ textAlign: 'left', padding: '8px 12px' }}>{t.colField}</th>
-                <th style={{ textAlign: 'left', padding: '8px 12px' }}>{t.colPurpose}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style={{ padding: '8px 12px' }}>{t.rowCert}</td><td style={{ padding: '8px 12px' }}>{t.rowCertP}</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>{t.rowWho}</td><td style={{ padding: '8px 12px' }}>{t.rowWhoP}</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>{t.rowAsset}</td><td style={{ padding: '8px 12px' }}>{t.rowAssetP}</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>{t.rowDates}</td><td style={{ padding: '8px 12px' }}>{t.rowDatesP}</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>{t.rowQr}</td><td style={{ padding: '8px 12px' }}>{t.rowQrP}</td></tr>
-              <tr><td style={{ padding: '8px 12px' }}>{t.rowChain}</td><td style={{ padding: '8px 12px' }}>{t.rowChainP}</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="generator">
-        <div className="container">
-          <h2>{t.genTitle}</h2>
-          <p className="subtitle">{t.genSub}</p>
-          <div className="grid-2">
-            <div className="card">
-              <form aria-label="Certificate generation form">
-                {eu ? (
-                  <fieldset className="form-section">
-                    <legend>{t.labelOperation}</legend>
-                    <div className="field-group">
-                      <label htmlFor="operation">{t.labelOperation} <span className="req">*</span></label>
-                      <select id="operation" name="operation" value={form.operation} onChange={handleChange}>
-                        <option value="clean">{t.opClean}</option>
-                        <option value="disinfect">{t.opDisinfect}</option>
-                        <option value="full">{t.opFull}</option>
-                      </select>
-                    </div>
-                    <p className="help-text">{t.ruleNote}</p>
-                  </fieldset>
-                ) : (
-                  <fieldset className="form-section">
-                    <legend>{t.legendTemplate}</legend>
-                    <div className="field-group">
-                      <label htmlFor="template">{t.labelTemplate}</label>
-                      <select id="template" name="template" value={form.template} onChange={handleChange}>
-                        <option value="standard">{t.optStandard}</option>
-                        <option value="detailed">{t.optDetailed}</option>
-                        <option value="photo">{t.optPhoto}</option>
-                      </select>
-                    </div>
-                  </fieldset>
-                )}
-
-                <fieldset className="form-section">
-                  <legend>{t.legendService}</legend>
-                  <div className="field-group">
-                    <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
-                    <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
-                  </div>
-                  <div className="field-group">
-                    <label htmlFor="client">{t.labelClient} <span className="req">*</span></label>
-                    <input type="text" id="client" name="client" value={form.client} onChange={handleChange} required />
-                    <p className="help-text">{t.helpClient}</p>
-                  </div>
-                  <div className="field-group">
-                    <label htmlFor="location">{t.labelLocation} <span className="req">*</span></label>
-                    <input type="text" id="location" name="location" value={form.location} onChange={handleChange} required />
-                    <p className="help-text">{t.helpLocation}</p>
-                  </div>
-                  <div className="field-group">
-                    <label htmlFor="machine">{t.labelMachine} <span className="req">*</span></label>
-                    <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
-                    <p className="help-text">{t.helpMachine}</p>
-                  </div>
-                  <div className="field-group">
-                    <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
-                    <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
-                  </div>
-                </fieldset>
-
-                <fieldset className="form-section">
-                  <legend>{t.legendDates}</legend>
-                  <div className="field-group">
-                    <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
-                    <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
-                    <p className="help-text">{t.helpDate}</p>
-                  </div>
-                  <div className="field-group">
-                    <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
-                    <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required={!eu} />
-                    <p className="help-text">{t.helpNext}</p>
-                  </div>
-                </fieldset>
-
-                {eu ? (
-                  <fieldset className="form-section">
-                    <legend>{t.legendRecord}</legend>
-                    <div className="field-group">
-                      <label htmlFor="sanitizer">{t.labelSanitizer} <span className="req">*</span></label>
-                      <input type="text" id="sanitizer" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} required />
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="concentration">{t.labelConcentration} <span className="req">*</span></label>
-                      <input type="text" id="concentration" name="concentration" value={form.concentration} onChange={handleChange} placeholder={t.phConcentration} required />
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="contact">{t.labelContact} <span className="req">*</span></label>
-                      <input type="text" id="contact" name="contact" value={form.contact} onChange={handleChange} placeholder={t.phContact} required />
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="temp">{t.labelTemp} <span className="req">*</span></label>
-                      <input type="text" id="temp" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} required />
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="visual">{t.labelVisual} <span className="req">*</span></label>
-                      <select id="visual" name="visual" value={form.visual} onChange={handleChange} required>
-                        <option value="">{t.optional}</option>
-                        <option value="ok">{t.visOk}</option>
-                        <option value="fail">{t.visFail}</option>
-                      </select>
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="initials">{t.labelInitials} <span className="optional">{t.optional}</span></label>
-                      <input type="text" id="initials" name="initials" value={form.initials} onChange={handleChange} />
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="corrective">{t.labelCorrective} <span className="optional">{t.optional}</span></label>
-                      <input type="text" id="corrective" name="corrective" value={form.corrective} onChange={handleChange} placeholder={t.phCorrective} />
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="parts">{t.labelParts} <span className="optional">{t.optional}</span></label>
-                      <input type="text" id="parts" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
-                    </div>
-                  </fieldset>
-                ) : showOptional && (
-                  <fieldset className="form-section optional-section">
-                    <legend>{t.legendOptional}</legend>
-                    {form.template === 'detailed' && (
-                      <>
-                        <div className="field-group">
-                          <label>{t.labelSanitizer} <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} />
-                        </div>
-                        <div className="field-group">
-                          <label>{t.labelTemp} <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
-                        </div>
-                        <div className="field-group">
-                          <label>{t.labelParts} <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
-                        </div>
-                      </>
-                    )}
-                    {form.template === 'photo' && (
-                      <div className="field-group">
-                        <label>{t.labelPhoto} <span className="optional">{t.optional}</span></label>
-                        <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
-                      </div>
-                    )}
-                  </fieldset>
-                )}
-
-                <fieldset className="form-section">
-                  <legend>{t.legendNotes}</legend>
-                  <div className="field-group">
-                    <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
-                    <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
-                  </div>
-                </fieldset>
-
-                <button type="button" className="btn">{t.btnSave}</button>
-                <p className="help-text" style={{ marginTop: 12 }}>{t.helpLive}</p>
-              </form>
+      <main id="top">
+        <section className="hero" aria-labelledby="hero-heading">
+          <div className="container hero-grid">
+            <div className="hero-copy">
+              <h1 id="hero-heading">{t.heroTitle.replace(/-/g, '\u2011')}</h1>
+              <p className="lead">{t.heroLead}</p>
+              <div className="hero-actions">
+                <a href="#generator" className="btn">{t.heroCtaGen}</a>
+                <a href="#pricing" className="btn btn-quiet">{t.heroCtaPrice}</a>
+              </div>
             </div>
-
-            <div className="certificate-wrapper">
-              <div className="certificate">
-                <div className="cert-number">{certNum}</div>
-                <h3>{t.certTitle}</h3>
-                <p className="cert-sub">{t.certSub}</p>
-
-                {eu ? (
-                  <>
-                    <div className="record-meta">
-                      <div><span className="cert-label">{t.certIssued}</span> {form.business || '—'}</div>
-                      <div><span className="cert-label">{t.certClient}</span> {form.client || '—'}</div>
-                      <div><span className="cert-label">{t.certLocation}</span> {form.location || '—'}</div>
-                    </div>
-                    <table className="record-table">
-                      <tbody>
-                        <tr>
-                          <th>{t.colWhat}</th>
-                          <td>{[form.machine, opLabel].filter(Boolean).join(' — ') || '—'}</td>
-                        </tr>
-                        <tr>
-                          <th>{t.colWhen}</th>
-                          <td>{formatDate(form.date, lang) || '—'}</td>
-                        </tr>
-                        <tr>
-                          <th>{t.colHow}</th>
-                          <td>{[form.sanitizer, form.concentration, form.contact, form.temp].filter(Boolean).join(' · ') || '—'}</td>
-                        </tr>
-                        <tr>
-                          <th>{t.colWho}</th>
-                          <td>{[form.tech, form.initials].filter(Boolean).join(' · ') || '—'}</td>
-                        </tr>
-                        <tr>
-                          <th>{t.colCheck}</th>
-                          <td>{visualLabel || '—'}</td>
-                        </tr>
-                        {form.parts && <tr><th>{t.certParts}</th><td>{form.parts}</td></tr>}
-                        {form.corrective && <tr><th>{t.labelCorrective}</th><td>{form.corrective}</td></tr>}
-                        {form.nextdue && <tr><th>{t.certNext}</th><td>{formatDate(form.nextdue, lang)}</td></tr>}
-                        {form.notes && <tr><th>{t.certNotes}</th><td>{form.notes}</td></tr>}
-                      </tbody>
-                    </table>
-                    <p className="cert-basis">{t.certBasis}</p>
-                  </>
-                ) : (
-                  <>
-                    {form.business && <div className="cert-row"><span className="cert-label">{t.certIssued}</span> {form.business}</div>}
-                    {form.client && <div className="cert-row"><span className="cert-label">{t.certClient}</span> {form.client}</div>}
-                    {form.location && <div className="cert-row"><span className="cert-label">{t.certLocation}</span> {form.location}</div>}
-                    {form.machine && <div className="cert-row"><span className="cert-label">{t.certMachine}</span> {form.machine}</div>}
-                    {form.date && <div className="cert-row"><span className="cert-label">{t.certService}</span> {formatDate(form.date, lang)}</div>}
-                    {form.nextdue && <div className="cert-row"><span className="cert-label">{t.certNext}</span> {formatDate(form.nextdue, lang)}</div>}
-                    {form.tech && <div className="cert-row"><span className="cert-label">{t.certTech}</span> {form.tech}</div>}
-                    {form.sanitizer && <div className="cert-row"><span className="cert-label">{t.certSanitizer}</span> {form.sanitizer}</div>}
-                    {form.temp && <div className="cert-row"><span className="cert-label">{t.certTemp}</span> {form.temp}</div>}
-                    {form.parts && <div className="cert-row"><span className="cert-label">{t.certParts}</span> {form.parts}</div>}
-                    {form.photo && <div className="cert-row"><span className="cert-label">{t.certPhoto}</span> {form.photo}</div>}
-                    {form.notes && <div className="cert-row" style={{ marginTop: 16 }}><span className="cert-label">{t.certNotes}</span><br />{form.notes}</div>}
-                  </>
-                )}
-
-                <div className="qr-box">
-                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyUrl)}`} alt={t.altQr} style={{ width: 160, height: 160 }} />
-                  <p style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>{t.qrText}<br />{t.qrSub}</p>
-                  <div className="onchain-badge">
-                    <span className="dot" />
-                    {t.onchain}
-                  </div>
-                  <div className="tx-info">Tx: {tx}</div>
-                  <p style={{ marginTop: 10, fontSize: '0.75rem', color: '#6b7280' }}>{t.onchainNote}</p>
+            <div className="hero-board" aria-hidden="true">
+              <div className="clipboard">
+                <div className="clip" />
+                <div className="paper-wrap">
+                  <Certificate data={sample} t={t} lang={lang} certNum={sampleNum} tx="0x7a3f…c91e" verifyUrl={verifyUrl.replace(certNum, sampleNum)} compact />
                 </div>
               </div>
             </div>
           </div>
-          <p style={{ textAlign: 'center', marginTop: 12, color: 'var(--muted)', fontSize: '0.9rem' }}>{t.demoNote}</p>
-          <div style={{ textAlign: 'center', marginTop: 16, display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn" onClick={() => window.print()} aria-label={t.btnPrint}>{t.btnPrint}</button>
-            <button className="btn btn-secondary" onClick={() => alert(t.emailSoon)} aria-label={t.btnEmail}>{t.btnEmail}</button>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="pricing">
-        <div className="container">
-          <h2>{t.priceTitle}</h2>
-          <p className="subtitle">{t.priceSub}</p>
-          <div className="pricing">
-            <div className="price-card">
-              <h3>{t.priceMonthly}</h3>
-              <div className="price">$49 <span>{t.pricePer}</span></div>
-              <ul className="features">
-                <li>{t.featUnlimited}</li>
-                <li>{t.featQr}</li>
-                <li>{t.featOnchain}</li>
-                <li>{t.featReminders}</li>
-                <li>{t.featHistory}</li>
-                <li>{t.featBranding}</li>
-              </ul>
-              <a href="#" className="btn">{t.btnTrial}</a>
-            </div>
-            <div className="price-card featured">
-              <h3>{t.priceFounding}</h3>
-              <div className="price">$29 <span>{t.pricePer}</span></div>
-              <ul className="features">
-                <li>{t.featAll}</li>
-                <li>{t.featLocked}</li>
-                <li>{t.featSupport}</li>
-                <li>{t.featFirst}</li>
-              </ul>
-              <a href="#" className="btn">{t.btnClaim}</a>
-            </div>
+        <section id="how-it-works" className="band">
+          <div className="container narrow">
+            <h2>{t.howTitle}</h2>
+            <p className="subtitle">{t.howSub}</p>
+            <ol className="steps">
+              <li>{t.howStep1}</li>
+              <li>{t.howStep2}</li>
+              <li>{t.howStep3}</li>
+            </ol>
+            <h3 className="h3">{t.howFieldsTitle}</h3>
+            <table className="fields-table">
+              <thead>
+                <tr><th scope="col">{t.colField}</th><th scope="col">{t.colPurpose}</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>{t.rowCert}</td><td>{t.rowCertP}</td></tr>
+                <tr><td>{t.rowWho}</td><td>{t.rowWhoP}</td></tr>
+                <tr><td>{t.rowAsset}</td><td>{t.rowAssetP}</td></tr>
+                <tr><td>{t.rowDates}</td><td>{t.rowDatesP}</td></tr>
+                <tr><td>{t.rowQr}</td><td>{t.rowQrP}</td></tr>
+                <tr><td>{t.rowChain}</td><td>{t.rowChainP}</td></tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="faq" aria-labelledby="faq-heading">
-        <div className="container">
-          <h2 id="faq-heading">{t.faqTitle}</h2>
-          <div className="faq-list" style={{ maxWidth: 720, margin: '0 auto' }} role="region" aria-label={t.faqTitle}>
-            <details className="faq-item">
-              <summary aria-expanded="false">{t.faq1q}</summary>
-              <div className="faq-content"><div><p>{t.faq1a}</p></div></div>
-            </details>
-            <details className="faq-item">
-              <summary>{t.faq2q}</summary>
-              <div className="faq-content"><div><p>{t.faq2a}</p></div></div>
-            </details>
-            <details className="faq-item">
-              <summary>{t.faq3q}</summary>
-              <div className="faq-content"><div><p>{t.faq3a}</p></div></div>
-            </details>
-            <details className="faq-item">
-              <summary>{t.faq4q}</summary>
-              <div className="faq-content"><div><p>{t.faq4a}</p></div></div>
-            </details>
-            <details className="faq-item">
-              <summary>{t.faq5q}</summary>
-              <div className="faq-content"><div><p>{t.faq5a}</p></div></div>
-            </details>
-            <details className="faq-item">
-              <summary>{t.faq6q}</summary>
-              <div className="faq-content"><div><p>{t.faq6a}</p></div></div>
-            </details>
+        <section id="generator" className="generator">
+          <div className="container">
+            <h2>{t.genTitle}</h2>
+            <p className="subtitle">{t.genSub}</p>
+
+            <div className="pane-tabs" role="tablist" aria-label={t.genTitle}>
+              <button type="button" role="tab" id="tab-form" aria-controls="pane-form" aria-selected={pane === 'form'} onClick={() => setPane('form')}>{t.tabForm}</button>
+              <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected={pane === 'preview'} onClick={() => setPane('preview')}>{t.tabPreview}</button>
+            </div>
+
+            <div className={`gen-grid show-${pane}`}>
+              <div className="gen-form" id="pane-form" role="tabpanel" aria-labelledby="tab-form">
+                <form aria-label="Certificate generation form">
+                  {eu ? (
+                    <fieldset className="form-section">
+                      <legend>{t.labelOperation}</legend>
+                      <div className="field-group">
+                        <label htmlFor="operation">{t.labelOperation} <span className="req">*</span></label>
+                        <select id="operation" name="operation" value={form.operation} onChange={handleChange}>
+                          <option value="clean">{t.opClean}</option>
+                          <option value="disinfect">{t.opDisinfect}</option>
+                          <option value="full">{t.opFull}</option>
+                        </select>
+                      </div>
+                      <p className="help-text">{t.ruleNote}</p>
+                    </fieldset>
+                  ) : (
+                    <fieldset className="form-section">
+                      <legend>{t.legendTemplate}</legend>
+                      <div className="field-group">
+                        <label htmlFor="template">{t.labelTemplate}</label>
+                        <select id="template" name="template" value={form.template} onChange={handleChange}>
+                          <option value="standard">{t.optStandard}</option>
+                          <option value="detailed">{t.optDetailed}</option>
+                          <option value="photo">{t.optPhoto}</option>
+                        </select>
+                      </div>
+                    </fieldset>
+                  )}
+
+                  <fieldset className="form-section">
+                    <legend>{t.legendService}</legend>
+                    <div className="field-group">
+                      <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
+                      <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="client">{t.labelClient} <span className="req">*</span></label>
+                      <input type="text" id="client" name="client" value={form.client} onChange={handleChange} required />
+                      <p className="help-text">{t.helpClient}</p>
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="location">{t.labelLocation} <span className="req">*</span></label>
+                      <input type="text" id="location" name="location" value={form.location} onChange={handleChange} required />
+                      <p className="help-text">{t.helpLocation}</p>
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="machine">{t.labelMachine} <span className="req">*</span></label>
+                      <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
+                      <p className="help-text">{t.helpMachine}</p>
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
+                      <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="form-section">
+                    <legend>{t.legendDates}</legend>
+                    <div className="field-group">
+                      <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
+                      <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
+                      <p className="help-text">{t.helpDate}</p>
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
+                      <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required={!eu} />
+                      <p className="help-text">{t.helpNext}</p>
+                    </div>
+                  </fieldset>
+
+                  {eu ? (
+                    <fieldset className="form-section">
+                      <legend>{t.legendRecord}</legend>
+                      <div className="field-group">
+                        <label htmlFor="sanitizer">{t.labelSanitizer} <span className="req">*</span></label>
+                        <input type="text" id="sanitizer" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} required />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="concentration">{t.labelConcentration} <span className="req">*</span></label>
+                        <input type="text" id="concentration" name="concentration" value={form.concentration} onChange={handleChange} placeholder={t.phConcentration} required />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="contact">{t.labelContact} <span className="req">*</span></label>
+                        <input type="text" id="contact" name="contact" value={form.contact} onChange={handleChange} placeholder={t.phContact} required />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="temp">{t.labelTemp} <span className="req">*</span></label>
+                        <input type="text" id="temp" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} required />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="visual">{t.labelVisual} <span className="req">*</span></label>
+                        <select id="visual" name="visual" value={form.visual} onChange={handleChange} required>
+                          <option value="">{t.optional}</option>
+                          <option value="ok">{t.visOk}</option>
+                          <option value="fail">{t.visFail}</option>
+                        </select>
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="initials">{t.labelInitials} <span className="optional">{t.optional}</span></label>
+                        <input type="text" id="initials" name="initials" value={form.initials} onChange={handleChange} />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="corrective">{t.labelCorrective} <span className="optional">{t.optional}</span></label>
+                        <input type="text" id="corrective" name="corrective" value={form.corrective} onChange={handleChange} placeholder={t.phCorrective} />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="parts">{t.labelParts} <span className="optional">{t.optional}</span></label>
+                        <input type="text" id="parts" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
+                      </div>
+                    </fieldset>
+                  ) : showOptional && (
+                    <fieldset className="form-section optional-section">
+                      <legend>{t.legendOptional}</legend>
+                      {form.template === 'detailed' && (
+                        <>
+                          <div className="field-group">
+                            <label>{t.labelSanitizer} <span className="optional">{t.optional}</span></label>
+                            <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} />
+                          </div>
+                          <div className="field-group">
+                            <label>{t.labelTemp} <span className="optional">{t.optional}</span></label>
+                            <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
+                          </div>
+                          <div className="field-group">
+                            <label>{t.labelParts} <span className="optional">{t.optional}</span></label>
+                            <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
+                          </div>
+                        </>
+                      )}
+                      {form.template === 'photo' && (
+                        <div className="field-group">
+                          <label>{t.labelPhoto} <span className="optional">{t.optional}</span></label>
+                          <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
+                        </div>
+                      )}
+                    </fieldset>
+                  )}
+
+                  <fieldset className="form-section">
+                    <legend>{t.legendNotes}</legend>
+                    <div className="field-group">
+                      <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
+                      <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
+                    </div>
+                  </fieldset>
+
+                  <p className="help-text form-live">{t.helpLive}</p>
+                </form>
+              </div>
+
+              <div className="gen-preview" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
+                <Certificate data={form} t={t} lang={lang} certNum={certNum} tx={tx} verifyUrl={verifyUrl} id="print-certificate" className="is-print" />
+                <p className="demo-note">{t.demoNote}</p>
+                <div className="preview-actions">
+                  <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
+                  <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section id="pricing" className="band">
+          <div className="container">
+            <h2>{t.priceTitle}</h2>
+            <p className="subtitle">{t.priceSub}</p>
+            <div className="pricing">
+              <div className="price-card">
+                <h3>{t.priceMonthly}</h3>
+                <p className="price">$49 <span>{t.pricePer}</span></p>
+                <ul className="features">
+                  <li>{t.featUnlimited}</li>
+                  <li>{t.featQr}</li>
+                  <li>{t.featOnchain}</li>
+                  <li>{t.featReminders}</li>
+                  <li>{t.featHistory}</li>
+                  <li>{t.featBranding}</li>
+                </ul>
+                <a href="#" className="btn btn-quiet">{t.btnTrial}</a>
+              </div>
+              <div className="price-card featured">
+                <h3>{t.priceFounding}</h3>
+                <p className="price">$29 <span>{t.pricePer}</span></p>
+                <ul className="features">
+                  <li>{t.featAll}</li>
+                  <li>{t.featLocked}</li>
+                  <li>{t.featSupport}</li>
+                  <li>{t.featFirst}</li>
+                </ul>
+                <a href="#" className="btn">{t.btnClaim}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-heading">
+          <div className="container narrow">
+            <h2 id="faq-heading">{t.faqTitle}</h2>
+            <div className="faq-list">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <details className="faq-item" key={n}>
+                  <summary>{t[`faq${n}q`]}</summary>
+                  <div className="faq-content"><div><p>{t[`faq${n}a`]}</p></div></div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer>
+      <footer className="site-footer">
         <div className="container">
           {t.footer}
         </div>
