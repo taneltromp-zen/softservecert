@@ -300,6 +300,7 @@ export default function App() {
   const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [signInOpen, setSignInOpen] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -452,6 +453,35 @@ export default function App() {
                 </button>
               ))}
             </div>
+            {supabase && (
+              <div className="account">
+                {session ? (
+                  <span className="account-signed">
+                    <span className="account-email">{session.user.email}</span>
+                    <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button>
+                  </span>
+                ) : (
+                  <button type="button" className="btn btn-quiet btn-small" aria-expanded={signInOpen} aria-controls="signin-panel" onClick={() => setSignInOpen((o) => !o)}>
+                    {t.btnSignIn}
+                  </button>
+                )}
+                {!session && signInOpen && (
+                  <div className="signin-panel" id="signin-panel">
+                    {saveState === 'sent' ? (
+                      <p className="save-status">{t.linkSent} {email}</p>
+                    ) : (
+                      <form className="signin" onSubmit={sendLink}>
+                        <label htmlFor="signin-email">{t.signInLabel}</label>
+                        <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{t.btnSendLink}</button>
+                        <p className="help-text">{t.signInHelp}</p>
+                        {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -460,7 +490,7 @@ export default function App() {
         <section className="hero" aria-labelledby="hero-heading">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <h1 id="hero-heading">{t.heroTitle.replace(/-/g, '\u2011')}</h1>
+              <h1 id="hero-heading">{t.heroTitle.replace(/\S+/g, (w) => { const parts = w.split('-'); return parts.length < 3 ? parts.join('\u2011') : parts.slice(0, -1).join('\u2011') + '-' + parts[parts.length - 1] })}</h1>
               <p className="lead">{t.heroLead}</p>
               <div className="hero-actions">
                 <a href="#generator" className="btn">{t.heroCtaGen}</a>
@@ -682,23 +712,16 @@ export default function App() {
                     </>
                   ) : session ? (
                     <>
-                      <p className="help-text">{t.signedInAs} {session.user.email} · <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button></p>
                       <button type="button" className="btn" onClick={saveCertificate} disabled={saveState === 'saving'}>
                         {saveState === 'saving' ? t.saving : t.btnSaveCert}
                       </button>
                       <p className="help-text">{t.saveHelp}</p>
                     </>
-                  ) : saveState === 'sent' ? (
-                    <p className="save-status">{t.linkSent} {email}</p>
                   ) : (
-                    <form className="signin" onSubmit={sendLink}>
-                      <label htmlFor="signin-email">{t.signInLabel}</label>
-                      <div className="signin-row">
-                        <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{t.btnSendLink}</button>
-                      </div>
+                    <>
+                      <button type="button" className="btn" onClick={() => { setSignInOpen(true); if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t.btnSignInToSave}</button>
                       <p className="help-text">{t.signInHelp}</p>
-                    </form>
+                    </>
                   )}
                   {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                 </div>
