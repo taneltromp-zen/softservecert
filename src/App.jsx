@@ -758,8 +758,8 @@ export default function App() {
                 <ul className="features">
                   <li>{t.featAll}</li>
                   <li>{t.featLocked}</li>
-                  <li>{t.featSupport}</li>
                   <li>{t.featFirst}</li>
+                  <li>{t.featSupport}</li>
                 </ul>
                 <a href="#" className="btn">{t.btnClaim}</a>
               </div>
