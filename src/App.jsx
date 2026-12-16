@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
 
 function Logo() {
   return (
-    <img src="/logo.png" alt="" width="32" height="32" />
+    <img src="/logo.svg" alt="" width="32" height="32" />
   )
 }
 
@@ -47,6 +47,96 @@ const FLAGS = {
       <rect y="2" width="5" height="1" fill="#ffce00" />
     </svg>
   ),
+}
+
+// Signature pad: pointer events cover mouse, pen and touch.
+function SignaturePad({ value, onChange, t }) {
+  const canvasRef = useRef(null)
+  const drawing = useRef(false)
+  const last = useRef(null)
+
+  const setup = () => {
+    const canvas = canvasRef.current
+    const ratio = window.devicePixelRatio || 1
+    const { width, height } = canvas.getBoundingClientRect()
+    canvas.width = Math.round(width * ratio)
+    canvas.height = Math.round(height * ratio)
+    const ctx = canvas.getContext('2d')
+    ctx.scale(ratio, ratio)
+    ctx.lineWidth = 2.2
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = '#1a2024'
+    if (value) {
+      const img = new Image()
+      img.onload = () => ctx.drawImage(img, 0, 0, width, height)
+      img.src = value
+    }
+  }
+
+  useEffect(() => {
+    setup()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const point = (e) => {
+    const r = canvasRef.current.getBoundingClientRect()
+    return { x: e.clientX - r.left, y: e.clientY - r.top }
+  }
+
+  const start = (e) => {
+    e.preventDefault()
+    canvasRef.current.setPointerCapture(e.pointerId)
+    drawing.current = true
+    last.current = point(e)
+    const ctx = canvasRef.current.getContext('2d')
+    ctx.beginPath()
+    ctx.arc(last.current.x, last.current.y, 1.1, 0, Math.PI * 2)
+    ctx.fillStyle = '#1a2024'
+    ctx.fill()
+  }
+
+  const move = (e) => {
+    if (!drawing.current) return
+    const p = point(e)
+    const ctx = canvasRef.current.getContext('2d')
+    ctx.beginPath()
+    ctx.moveTo(last.current.x, last.current.y)
+    ctx.lineTo(p.x, p.y)
+    ctx.stroke()
+    last.current = p
+  }
+
+  const end = () => {
+    if (!drawing.current) return
+    drawing.current = false
+    onChange(canvasRef.current.toDataURL('image/png'))
+  }
+
+  const clear = () => {
+    const canvas = canvasRef.current
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+    onChange('')
+  }
+
+  return (
+    <div className="sig">
+      <canvas
+        ref={canvasRef}
+        className="sig-canvas"
+        aria-label={t.labelSignature}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onPointerLeave={end}
+      />
+      <div className="sig-foot">
+        <span className="help-text">{t.helpSignature}</span>
+        <button type="button" className="link-btn" onClick={clear} disabled={!value}>{t.btnClearSignature}</button>
+      </div>
+    </div>
+  )
 }
 
 const SAMPLE = {
@@ -96,7 +186,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
     <article className={`certificate ${className}`} id={id} aria-label={t.certTitle}>
       <header className="cert-head">
         <div className="cert-brand">
-          <img src="/logo.png" alt="" width="28" height="28" />
+          <img src="/logo.svg" alt="" width="28" height="28" />
           <span>{data.business || 'SoftServeCert'}</span>
         </div>
         <div className="cert-number">
@@ -149,6 +239,13 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
         </>
       )}
 
+      {data.signature && (
+        <div className="cert-signature">
+          <img src={data.signature} alt={t.certSignatureAlt} />
+          <span>{t.certSignature} {data.tech}</span>
+        </div>
+      )}
+
       <footer className="cert-foot">
         {verifyUrl ? (
           <img
@@ -194,6 +291,7 @@ export default function App() {
     initials: '',
     parts: '',
     photo: '',
+    signature: '',
   })
 
   const [saved, setSaved] = useState(null) // { number, code } once stored
@@ -241,7 +339,8 @@ export default function App() {
 
   const handleChange = (e) => {
     if (saved) setSaved(null)
-    setForm({ ...form, [e.target.name]: e.target.value })
+    const { name, value } = e.target
+    setForm((f) => ({ ...f, [name]: value }))
   }
 
   const showOptional = form.template !== 'standard'
@@ -469,6 +568,10 @@ export default function App() {
                     <div className="field-group">
                       <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
                       <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
+                    </div>
+                    <div className="field-group">
+                      <span className="label">{t.labelSignature} <span className="optional">{t.optional}</span></span>
+                      <SignaturePad value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
                     </div>
                   </fieldset>
 

@@ -1,5 +1,10 @@
 export const translations = {
   en: {
+    labelSignature: "Technician signature",
+    helpSignature: "Sign with your finger or mouse.",
+    btnClearSignature: "Clear",
+    certSignature: "Signed:",
+    certSignatureAlt: "Technician signature",
     certCode: "Verification code:",
     draftNumber: "Draft",
     qrDraft: "QR code after saving",
@@ -177,6 +182,11 @@ export const translations = {
     footer: "SoftServeCert MVP Demo · Built for independent soft-serve sanitation technicians",
   },
   es: {
+    labelSignature: "Firma del técnico",
+    helpSignature: "Firme con el dedo o el ratón.",
+    btnClearSignature: "Borrar",
+    certSignature: "Firmado:",
+    certSignatureAlt: "Firma del técnico",
     certCode: "Código de verificación:",
     draftNumber: "Borrador",
     qrDraft: "Código QR al guardar",
@@ -354,6 +364,11 @@ export const translations = {
     footer: "Demostración de SoftServeCert · Para técnicos independientes de limpieza y desinfección de máquinas de helado suave",
   },
   fr: {
+    labelSignature: "Signature du technicien",
+    helpSignature: "Signez avec le doigt ou la souris.",
+    btnClearSignature: "Effacer",
+    certSignature: "Signé :",
+    certSignatureAlt: "Signature du technicien",
     certCode: "Code de vérification :",
     draftNumber: "Brouillon",
     qrDraft: "Code QR après enregistrement",
@@ -531,6 +546,11 @@ export const translations = {
     footer: "Démonstration SoftServeCert · Pour les techniciens indépendants de nettoyage et de désinfection des machines à glace à l’italienne",
   },
   de: {
+    labelSignature: "Unterschrift des Technikers",
+    helpSignature: "Mit dem Finger oder der Maus unterschreiben.",
+    btnClearSignature: "Löschen",
+    certSignature: "Unterschrieben:",
+    certSignatureAlt: "Unterschrift des Technikers",
     certCode: "Prüfcode:",
     draftNumber: "Entwurf",
     qrDraft: "QR-Code nach dem Speichern",

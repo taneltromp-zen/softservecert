@@ -7,6 +7,7 @@
 <meta name="sb-url" content="%VITE_SUPABASE_URL%">
 <meta name="sb-key" content="%VITE_SUPABASE_PUBLISHABLE_KEY%">
 <title>Check a certificate — SoftServeCert</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap">
 <style>
@@ -72,6 +73,7 @@
   }
   dt { color: var(--muted); font-weight: 500; }
   dd { font-weight: 600; overflow-wrap: anywhere; }
+  dd img.sig { display: block; width: 100%; max-width: 220px; height: auto; border-bottom: 1px solid var(--ink); }
   .note { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
   form { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--rule); }
   label { display: block; font-weight: 600; margin-bottom: 6px; }
@@ -99,7 +101,7 @@
 </head>
 <body>
 <main class="wrap">
-  <a class="brand" href="/"><img src="/logo.png" alt="">SoftServeCert</a>
+  <a class="brand" href="/"><img src="/logo.svg" alt="">SoftServeCert</a>
 
   <div class="sheet">
     <!-- Shown when the number matches a record -->
@@ -190,7 +192,7 @@
     return m ? `${m[2]}/${m[3]}/${m[1]}` : iso;
   };
 
-  function renderFound(number, rows, status, statusClass, lead) {
+  function renderFound(number, rows, status, statusClass, lead, signature) {
     const st = document.getElementById('foundStatus');
     st.textContent = status;
     st.className = `status ${statusClass}`;
@@ -204,6 +206,19 @@
       dt.textContent = label;
       dd.textContent = value;
       if (/\d/.test(value)) dd.className = 'num';
+      row.append(dt, dd);
+      dl.append(row);
+    }
+    if (signature && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature)) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      const img = document.createElement('img');
+      dt.textContent = 'Signature';
+      img.src = signature;
+      img.alt = 'Technician signature';
+      img.className = 'sig';
+      dd.append(img);
       row.append(dt, dd);
       dl.append(row);
     }
@@ -244,7 +259,7 @@
       }
       const issued = new Date(rec.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
       renderFound(rec.number, rows, 'Record found', 'status-ok',
-        `This certificate was saved in SoftServeCert on ${issued} and has not been changed since.`);
+        `This certificate was saved in SoftServeCert on ${issued} and has not been changed since.`, f.signature);
     } catch {
       show('error');
     }
