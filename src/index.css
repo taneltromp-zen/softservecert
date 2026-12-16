@@ -48,7 +48,7 @@ a { color: var(--stamp); }
 }
 
 .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
-.container.narrow { max-width: 780px; }
+.container.narrow > * { max-width: 732px; }
 
 /* ---------- Header ---------- */
 .site-header {
@@ -294,9 +294,11 @@ section { padding: 88px 0; }
   font-weight: 700;
   margin-bottom: 22px;
   max-width: 16ch;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
 }
+/* Long German compounds: smaller and wider instead of breaking mid-word */
+.hero h1:lang(de) { font-size: clamp(2rem, 4.2vw, 3.4rem); max-width: none; hyphens: manual; }
+@media (max-width: 600px) { .hero h1 { hyphens: auto; } }
 
 .hero .lead {
   font-size: 1.15rem;
@@ -695,7 +697,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .price-card {
-  background: var(--steel);
+  background: var(--paper);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   padding: 28px;
@@ -802,10 +804,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .gen-preview { display: block !important; }
 }
 
-/* Pricing block is centred on the page */
-#pricing h2,
-#pricing .subtitle { text-align: center; margin-left: auto; margin-right: auto; }
-#pricing .pricing { margin: 0 auto; }
 
 /* ---------- Saving certificates ---------- */
 .save-box { margin-top: 14px; display: grid; gap: 8px; justify-items: start; }
@@ -960,6 +958,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--stamp); }
 .field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+.field-row.field-row-2 { grid-template-columns: 1fr 1fr; }
 @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; gap: 0; } }
 
 .cert-work { margin-top: 12px; font-size: 0.82rem; }
@@ -1044,4 +1043,13 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .builder-empty { margin: 0 0 18px; }
 .builder-saved { border-top: 1px dashed var(--rule); padding-top: 14px; }
 .save-box .preview-actions { margin-top: 4px; }
-.draft-print { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 2px; justify-items: start; }
+.draft-print { justify-self: stretch; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 2px; justify-items: start; }
+
+/* Phones: the form ends with a step to the preview, where the certificate is issued */
+.form-next { display: none; }
+@media (max-width: 860px) {
+  .form-live { display: none; }
+  .form-next { display: inline-flex; width: 100%; justify-content: center; margin-top: 16px; }
+  .sig-clear { min-height: 44px; }
+}
+.sig-clear:disabled { cursor: default; opacity: 0.5; }
