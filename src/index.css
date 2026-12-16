@@ -978,3 +978,5 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   font-size: 0.78rem;
   letter-spacing: 0.06em;
 }
+.save-box .preview-actions { margin-top: 4px; }
+.draft-print { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 2px; justify-items: start; }

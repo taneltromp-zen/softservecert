@@ -919,11 +919,21 @@ export default function App({ initialLang } = {}) {
                 <Certificate data={form} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
                 <div className="save-box">
                   {!supabase ? (
-                    <p className="demo-note">{t.demoNote}</p>
+                    <>
+                      <p className="demo-note">{t.demoNote}</p>
+                      <div className="preview-actions">
+                        <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
+                        <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
+                      </div>
+                    </>
                   ) : saved ? (
                     <>
                       <p className="save-status">{t.savedAs} <strong className="num">{saved.number}</strong></p>
                       <p className="help-text">{t.savedHelp}</p>
+                      <div className="preview-actions">
+                        <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
+                        <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
+                      </div>
                       <button type="button" className="link-btn" onClick={startNew}>{t.btnNew}</button>
                     </>
                   ) : session ? (
@@ -937,13 +947,13 @@ export default function App({ initialLang } = {}) {
                     <>
                       <button type="button" className="btn" onClick={() => { setSignInOpen(true); if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t.btnSignInToSave}</button>
                       <p className="help-text">{t.signInHelp}</p>
+                      <p className="draft-print">
+                        <button type="button" className="link-btn" onClick={() => window.print()}>{t.btnPrintDraft}</button>
+                        <span className="help-text">{t.printDraftNote}</span>
+                      </p>
                     </>
                   )}
                   {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
-                </div>
-                <div className="preview-actions">
-                  <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
-                  <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
                 </div>
               </div>
             </div>
