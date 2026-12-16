@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { translations } from './translations'
+import { supabase } from './supabase'
 
 function Logo() {
   return (
@@ -69,7 +70,7 @@ const SAMPLE = {
   photo: '',
 }
 
-function Certificate({ data, t, lang, certNum, tx, verifyUrl, id, className = '', compact = false }) {
+function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false }) {
   const eu = lang !== 'en'
   const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[data.operation] || ''
   const visualLabel = data.visual === 'ok' ? t.visOk : data.visual === 'fail' ? t.visFail : ''
@@ -149,18 +150,23 @@ function Certificate({ data, t, lang, certNum, tx, verifyUrl, id, className = ''
       )}
 
       <footer className="cert-foot">
-        <img
-          className="cert-qr"
-          src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=${encodeURIComponent(verifyUrl)}`}
-          alt={t.altQr}
-          width="96"
-          height="96"
-        />
+        {verifyUrl ? (
+          <img
+            className="cert-qr"
+            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=${encodeURIComponent(verifyUrl)}`}
+            alt={t.altQr}
+            width="96"
+            height="96"
+          />
+        ) : (
+          <div className="cert-qr cert-qr-empty">{t.qrDraft}</div>
+        )}
         <div className="cert-verify">
-          <p className="cert-verify-title">{t.qrText}</p>
-          <p className="cert-verify-sub">{t.qrSub}</p>
-          <p className="cert-chain"><span className="dot" aria-hidden="true" />{t.onchain} <span className="num">{tx}</span></p>
-          {!compact && <p className="cert-chain-note">{t.onchainNote}</p>}
+          <p className="cert-verify-title">{verifyUrl ? t.qrText : t.draftTitle}</p>
+          <p className="cert-verify-sub">{verifyUrl ? t.qrSub : t.draftSub}</p>
+          {code && <p className="cert-code">{t.certCode} <strong className="num">{code}</strong></p>}
+          {tx && <p className="cert-chain"><span className="dot" aria-hidden="true" />{t.onchain} <span className="num">{tx}</span></p>}
+          {tx && !compact && <p className="cert-chain-note">{t.onchainNote}</p>}
         </div>
       </footer>
     </article>
@@ -190,25 +196,59 @@ export default function App() {
     photo: '',
   })
 
-  const [certNum, setCertNum] = useState('SSC-2026-0042')
-  const [tx, setTx] = useState('0x7a3f...c91e')
+  const [saved, setSaved] = useState(null) // { number, code } once stored
+  const [session, setSession] = useState(null)
+  const [email, setEmail] = useState('')
+  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const num = 'SSC-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000)
-    setCertNum(num)
-    const mockTx = '0x' + Array.from({ length: 8 }, () => Math.floor(Math.random() * 16).toString(16)).join('') + '...' + Array.from({ length: 4 }, () => Math.floor(Math.random() * 16).toString(16)).join('')
-    setTx(mockTx)
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    return () => sub.subscription.unsubscribe()
   }, [])
 
+  const sendLink = async (e) => {
+    e.preventDefault()
+    setSaveState('sending')
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}#generator` },
+    })
+    setSaveState(error ? 'error' : 'sent')
+  }
+
+  const saveCertificate = async () => {
+    setSaveState('saving')
+    const { template, ...rest } = form
+    const fields = Object.fromEntries(Object.entries({ template, ...rest }).filter(([, v]) => v))
+    const { data, error } = await supabase
+      .from('certificates')
+      .insert({ lang, fields })
+      .select('number, code')
+      .single()
+    if (error) { setSaveState('error'); return }
+    setSaved(data)
+    setSaveState('idle')
+  }
+
+  const startNew = () => {
+    setSaved(null)
+    setSaveState('idle')
+  }
+
   const handleChange = (e) => {
+    if (saved) setSaved(null)
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
   const showOptional = form.template !== 'standard'
 
-  const verifyUrl = typeof window !== 'undefined' ? `${window.location.origin}/verify?id=${certNum}` : ''
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const verifyLink = (num, code) => `${origin}/verify?id=${encodeURIComponent(num)}${code ? `&code=${encodeURIComponent(code)}` : ''}`
+  const certNum = saved ? saved.number : null
 
   const pathLang = () => {
     if (typeof window === 'undefined') return null
@@ -279,7 +319,7 @@ export default function App() {
   }
 
   const sample = { ...SAMPLE, notes: t.sampleNotes }
-  const sampleNum = 'SSC-2026-0042'
+  const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
 
   return (
@@ -332,7 +372,7 @@ export default function App() {
               <div className="clipboard">
                 <div className="clip" />
                 <div className="paper-wrap">
-                  <Certificate data={sample} t={t} lang={lang} certNum={sampleNum} tx="0x7a3f…c91e" verifyUrl={verifyUrl.replace(certNum, sampleNum)} compact />
+                  <Certificate data={sample} t={t} lang={lang} certNum={sampleNum} tx="0x7a3f…c91e" verifyUrl={verifyLink(sampleNum)} compact />
                 </div>
               </div>
             </div>
@@ -527,8 +567,38 @@ export default function App() {
               </div>
 
               <div className="gen-preview" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
-                <Certificate data={form} t={t} lang={lang} certNum={certNum} tx={tx} verifyUrl={verifyUrl} id="print-certificate" className="is-print" />
-                <p className="demo-note">{t.demoNote}</p>
+                <Certificate data={form} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
+                <div className="save-box">
+                  {!supabase ? (
+                    <p className="demo-note">{t.demoNote}</p>
+                  ) : saved ? (
+                    <>
+                      <p className="save-status">{t.savedAs} <strong className="num">{saved.number}</strong></p>
+                      <p className="help-text">{t.savedHelp}</p>
+                      <button type="button" className="link-btn" onClick={startNew}>{t.btnNew}</button>
+                    </>
+                  ) : session ? (
+                    <>
+                      <p className="help-text">{t.signedInAs} {session.user.email} · <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button></p>
+                      <button type="button" className="btn" onClick={saveCertificate} disabled={saveState === 'saving'}>
+                        {saveState === 'saving' ? t.saving : t.btnSaveCert}
+                      </button>
+                      <p className="help-text">{t.saveHelp}</p>
+                    </>
+                  ) : saveState === 'sent' ? (
+                    <p className="save-status">{t.linkSent} {email}</p>
+                  ) : (
+                    <form className="signin" onSubmit={sendLink}>
+                      <label htmlFor="signin-email">{t.signInLabel}</label>
+                      <div className="signin-row">
+                        <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{t.btnSendLink}</button>
+                      </div>
+                      <p className="help-text">{t.signInHelp}</p>
+                    </form>
+                  )}
+                  {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
+                </div>
                 <div className="preview-actions">
                   <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
                   <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>

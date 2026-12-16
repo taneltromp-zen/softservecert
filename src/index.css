@@ -806,3 +806,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 #pricing h2,
 #pricing .subtitle { text-align: center; margin-left: auto; margin-right: auto; }
 #pricing .pricing { margin: 0 auto; }
+
+/* ---------- Saving certificates ---------- */
+.save-box { margin-top: 14px; display: grid; gap: 8px; justify-items: start; }
+.save-status { font-weight: 600; }
+.save-error { color: #b42318; font-weight: 600; }
+.signin { width: 100%; }
+.signin-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.signin-row input { flex: 1 1 220px; }
+.link-btn {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--stamp); font: inherit; text-decoration: underline; text-underline-offset: 3px;
+}
+.cert-code { font-size: 0.85em; margin-bottom: 4px; }
+.cert-qr-empty {
+  display: grid; place-items: center; text-align: center;
+  font-size: 0.72em; color: var(--muted); padding: 8px;
+  border: 1px dashed var(--rule); background: #f7f9f9;
+}
+.is-draft .cert-number { color: var(--muted); border-color: var(--rule); border-style: dashed; }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+.preview-actions { margin-top: 14px; }

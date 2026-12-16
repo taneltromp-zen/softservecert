@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
+<meta name="sb-url" content="%VITE_SUPABASE_URL%">
+<meta name="sb-key" content="%VITE_SUPABASE_PUBLISHABLE_KEY%">
 <title>Check a certificate — SoftServeCert</title>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap">
@@ -56,6 +58,7 @@
     margin-bottom: 16px;
   }
   .status-demo { color: var(--stamp); }
+  .status-ok { color: #1d6a46; background: #e8f3ee; }
   .status-none { color: var(--warn); background: var(--warn-bg); }
   .cert-number {
     font-weight: 700; color: var(--stamp);
@@ -73,6 +76,8 @@
   form { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--rule); }
   label { display: block; font-weight: 600; margin-bottom: 6px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .label-gap { margin-top: 12px; }
+  form > input { width: 100%; }
   input {
     flex: 1 1 220px; min-height: 46px; padding: 10px 12px;
     border: 1px solid #a9b4ba; border-radius: 4px;
@@ -99,9 +104,9 @@
   <div class="sheet">
     <!-- Shown when the number matches a record -->
     <section id="found" hidden>
-      <p class="status status-demo">Sample record</p>
+      <p class="status" id="foundStatus"></p>
       <h1>Certificate of Service</h1>
-      <p class="lead">This is the sample certificate shown on the SoftServeCert home page. It is not a real service visit.</p>
+      <p class="lead" id="foundLead"></p>
       <span class="cert-number num" id="foundNum"></span>
       <dl id="fields"></dl>
       <p class="note">Compare the number above with the number printed on the paper certificate. Every field should match.</p>
@@ -111,21 +116,29 @@
     <section id="missing" hidden>
       <p class="status status-none">No record found</p>
       <h1>We can't confirm this certificate</h1>
-      <p class="lead">There is no certificate with the number <strong class="num" id="missingNum"></strong> in SoftServeCert's records.</p>
-      <p class="note">Check the number on the paper certificate for typing mistakes. If it still isn't found, ask the technician who issued it for a copy of their service record.</p>
+      <p class="lead">There is no certificate with the number <strong class="num" id="missingNum"></strong> and this verification code in SoftServeCert's records.</p>
+      <p class="note">Check both on the paper certificate for typing mistakes. If it still isn't found, ask the technician who issued it for a copy of their service record.</p>
     </section>
 
     <!-- Shown when no number was given -->
     <section id="empty" hidden>
       <h1>Check a certificate</h1>
-      <p class="lead">Scan the QR code on a SoftServeCert certificate, or type the number printed in its top corner.</p>
+      <p class="lead">Scan the QR code on a SoftServeCert certificate, or type its number and the verification code printed next to the QR code.</p>
+    </section>
+
+    <section id="error" hidden>
+      <p class="status status-none">Check unavailable</p>
+      <h1>We couldn't check this right now</h1>
+      <p class="lead">The record service didn't respond. Try again in a minute.</p>
     </section>
 
     <form method="get" action="/verify">
       <label for="id">Certificate number</label>
+      <input id="id" name="id" placeholder="SSC-2026-0001" autocomplete="off" spellcheck="false" required>
+      <label for="code" class="label-gap">Verification code</label>
       <div class="row">
-        <input id="id" name="id" placeholder="SSC-2026-0042" autocomplete="off" spellcheck="false" required>
-        <button type="submit">Check number</button>
+        <input id="code" name="code" placeholder="8 letters and numbers" autocomplete="off" spellcheck="false">
+        <button type="submit">Check certificate</button>
       </div>
     </form>
   </div>
@@ -134,32 +147,57 @@
 </main>
 
 <script>
-  // Records SoftServeCert can confirm. Until certificates are saved to a
-  // database, the only record is the sample from the home page.
-  const RECORDS = {
-    'SSC-2026-0042': [
-      ['Issued by', 'CleanSwirl Sanitation'],
-      ['Client', 'Sweet Scoops'],
-      ['Location', 'Main St 12'],
-      ['Machine', 'Taylor C709 · SN 12345'],
-      ['Service date', '12/15/2026'],
-      ['Next due', '01/12/2027'],
-      ['Technician', 'Alex Rivera'],
-    ],
+  // The home-page sample is shown without a lookup. Real certificates are
+  // looked up in Supabase and need both the number and the verification code.
+  const SAMPLE_NUMBER = 'SSC-DEMO-0042';
+  const SAMPLE = {
+    'Issued by': 'CleanSwirl Sanitation',
+    'Client': 'Sweet Scoops',
+    'Location': 'Main St 12',
+    'Machine': 'Taylor C709 · SN 12345',
+    'Service date': '12/15/2026',
+    'Next due': '01/12/2027',
+    'Technician': 'Alex Rivera',
   };
 
-  const raw = new URLSearchParams(location.search).get('id') || '';
-  const id = raw.trim().toUpperCase();
-  const input = document.getElementById('id');
-  input.value = id;
+  const LABELS = [
+    ['business', 'Issued by'], ['client', 'Client'], ['location', 'Location'],
+    ['machine', 'Machine'], ['operation', 'Type of work'], ['date', 'Service date'],
+    ['nextdue', 'Next due'], ['tech', 'Technician'], ['initials', 'Initials'],
+    ['sanitizer', 'Sanitizer'], ['concentration', 'Concentration'], ['contact', 'Contact time'],
+    ['temp', 'Temperature'], ['visual', 'Visual check'], ['parts', 'Parts replaced'],
+    ['corrective', 'Corrective action'], ['photo', 'Photo'], ['notes', 'Notes'],
+  ];
+  const OPS = { clean: 'Cleaning', disinfect: 'Sanitizing', full: 'Full strip-down' };
+  const VIS = { ok: 'Visually clean', fail: 'Not acceptable' };
 
-  if (!id) {
-    document.getElementById('empty').hidden = false;
-  } else if (RECORDS[id]) {
-    document.getElementById('found').hidden = false;
-    document.getElementById('foundNum').textContent = id;
+  const meta = (n) => {
+    const v = document.querySelector(`meta[name="${n}"]`)?.content || '';
+    return v.startsWith('%') ? '' : v;
+  };
+  const SB_URL = meta('sb-url');
+  const SB_KEY = meta('sb-key');
+
+  const params = new URLSearchParams(location.search);
+  const id = (params.get('id') || '').trim().toUpperCase();
+  const code = (params.get('code') || '').trim().toUpperCase();
+  document.getElementById('id').value = id;
+  document.getElementById('code').value = code;
+
+  const show = (section) => { document.getElementById(section).hidden = false; };
+  const usDate = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? `${m[2]}/${m[3]}/${m[1]}` : iso;
+  };
+
+  function renderFound(number, rows, status, statusClass, lead) {
+    const st = document.getElementById('foundStatus');
+    st.textContent = status;
+    st.className = `status ${statusClass}`;
+    document.getElementById('foundLead').textContent = lead;
+    document.getElementById('foundNum').textContent = number;
     const dl = document.getElementById('fields');
-    for (const [label, value] of RECORDS[id]) {
+    for (const [label, value] of rows) {
       const row = document.createElement('div');
       const dt = document.createElement('dt');
       const dd = document.createElement('dd');
@@ -169,10 +207,49 @@
       row.append(dt, dd);
       dl.append(row);
     }
-  } else {
-    document.getElementById('missing').hidden = false;
-    document.getElementById('missingNum').textContent = id;
+    show('found');
   }
+
+  async function lookup() {
+    if (!id) return show('empty');
+    if (id === SAMPLE_NUMBER) {
+      return renderFound(id, Object.entries(SAMPLE), 'Sample record', 'status-demo',
+        'This is the sample certificate shown on the SoftServeCert home page. It is not a real service visit.');
+    }
+    if (!code || !SB_URL || !SB_KEY) {
+      document.getElementById('missingNum').textContent = id;
+      return show('missing');
+    }
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/rpc/verify_certificate`, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_number: id, p_code: code }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const [rec] = await res.json();
+      if (!rec) {
+        document.getElementById('missingNum').textContent = id;
+        return show('missing');
+      }
+      const f = rec.fields || {};
+      const rows = [];
+      for (const [key, label] of LABELS) {
+        let v = f[key];
+        if (!v) continue;
+        if (key === 'operation') v = OPS[v] || v;
+        if (key === 'visual') v = VIS[v] || v;
+        if (key === 'date' || key === 'nextdue') v = usDate(v);
+        rows.push([label, v]);
+      }
+      const issued = new Date(rec.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      renderFound(rec.number, rows, 'Record found', 'status-ok',
+        `This certificate was saved in SoftServeCert on ${issued} and has not been changed since.`);
+    } catch {
+      show('error');
+    }
+  }
+  lookup();
 </script>
 </body>
 </html>

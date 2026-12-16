@@ -1,8 +1,8 @@
 # SoftServeCert
 
-> Certificates of Service for soft-serve sanitation technicians.
+> Certificates of Service for soft-serve and frozen-yogurt sanitation technicians.
 
-SoftServeCert lets solo and small independent soft-serve cleaners generate Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.
+SoftServeCert lets solo and small independent soft-serve and frozen-yogurt cleaners generate Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.
 
 ## Key pages
 
