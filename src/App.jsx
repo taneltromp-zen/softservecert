@@ -161,6 +161,7 @@ export default function App() {
   const [certNum, setCertNum] = useState('SSC-2026-0042')
   const [tx, setTx] = useState('0x7a3f...c91e')
   const [pane, setPane] = useState('form')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const num = 'SSC-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000)
@@ -245,18 +246,29 @@ export default function App() {
             <Logo />
             <span>SoftServeCert</span>
           </a>
-          <nav className="nav" aria-label="Main navigation">
-            <a className="nav-link" href="#how-it-works">{t.navHow}</a>
-            <a className="nav-link" href="#generator">{t.navGen}</a>
-            <a className="nav-link" href="#pricing">{t.navPricing}</a>
-            <a className="nav-link" href="#faq">{t.navFaq}</a>
-          </nav>
-          <div className="lang-switch" role="group" aria-label="Language">
-            {langs.map(([code, name]) => (
-              <button key={code} type="button" lang={code} onClick={() => changeLang(code)} aria-pressed={lang === code} aria-label={name} title={name}>
-                {code.toUpperCase()}
-              </button>
-            ))}
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="menu-icon" aria-hidden="true" />
+            {t.menu}
+          </button>
+          <div className={`site-menu${menuOpen ? ' is-open' : ''}`} id="site-menu">
+            <nav className="nav" aria-label="Main navigation">
+              {[['#how-it-works', t.navHow], ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
+                <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
+              ))}
+            </nav>
+            <div className="lang-switch" role="group" aria-label="Language">
+              {langs.map(([code, name]) => (
+                <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code} aria-label={name} title={name}>
+                  {code.toUpperCase()}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </header>

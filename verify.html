@@ -3,114 +3,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verify Certificate — SoftServeCert</title>
+<meta name="robots" content="noindex">
+<title>Check a certificate — SoftServeCert</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap">
 <style>
+  :root {
+    --steel: #e7ebed;
+    --paper: #ffffff;
+    --ink: #1a2024;
+    --muted: #55626a;
+    --rule: #c3ccd1;
+    --stamp: #2b3a8c;
+    --stamp-deep: #1f2b6e;
+    --warn: #8a3b12;
+    --warn-bg: #fbeee6;
+    --serif: 'Zilla Slab', Rockwell, Georgia, serif;
+    --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f8fafc;
-    color: #111827;
-    margin: 0;
-    padding: 20px;
-    line-height: 1.5;
+    font-family: var(--sans);
+    background: var(--steel);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 32px 20px 48px;
   }
-  .container { max-width: 520px; margin: 40px auto; }
-  .card {
-    background: white;
-    border-radius: 12px;
-    padding: 28px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-    border: 1px solid #e5e7eb;
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--serif); font-weight: 700; font-size: 1.2rem;
+    color: var(--ink); text-decoration: none; margin-bottom: 24px;
   }
-  .header-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
+  .brand img { width: 30px; height: 30px; border-radius: 4px; }
+  .sheet {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 16px 32px -20px rgba(26,32,36,0.45);
+  }
+  h1 { font-family: var(--serif); font-size: 1.9rem; line-height: 1.15; margin-bottom: 6px; }
+  .lead { color: var(--muted); margin-bottom: 20px; }
+  .status {
+    display: inline-block;
     font-weight: 700;
-    color: #1e40af;
-    font-size: 1.1rem;
-  }
-  .header-logo img {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-  }
-  .verified {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-weight: 600;
     font-size: 0.9rem;
-    width: fit-content;
-    margin-bottom: 20px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1.5px solid currentColor;
+    margin-bottom: 16px;
   }
-  .verified .dot {
-    width: 10px;
-    height: 10px;
-    background: #10b981;
-    border-radius: 50%;
+  .status-demo { color: var(--stamp); }
+  .status-none { color: var(--warn); background: var(--warn-bg); }
+  .cert-number {
+    font-weight: 700; color: var(--stamp);
+    border: 1.5px solid var(--stamp); border-radius: 3px;
+    padding: 2px 8px; display: inline-block;
   }
-  h1 { font-size: 1.4rem; margin: 0 0 4px; color: #1e40af; }
-  .cert-num { font-family: monospace; font-weight: 700; color: #1e40af; margin-bottom: 20px; }
-  .row { margin-bottom: 12px; }
-  .label { font-weight: 600; color: #374151; }
-  .domain-note {
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px dashed #d1d5db;
-    font-size: 0.85rem;
-    color: #6b7280;
-    text-align: center;
+  dl { margin: 18px 0 6px; border-top: 2px solid var(--ink); }
+  dl > div {
+    display: grid; grid-template-columns: 9em 1fr; gap: 12px;
+    padding: 8px 0; border-bottom: 1px solid #e3e7e9;
   }
-  .onchain {
-    margin-top: 12px;
-    font-size: 0.8rem;
-    color: #065f46;
+  dt { color: var(--muted); font-weight: 500; }
+  dd { font-weight: 600; overflow-wrap: anywhere; }
+  .note { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
+  form { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--rule); }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input {
+    flex: 1 1 220px; min-height: 46px; padding: 10px 12px;
+    border: 1px solid #a9b4ba; border-radius: 4px;
+    font: inherit; font-variant-numeric: tabular-nums; text-transform: uppercase;
+  }
+  button {
+    min-height: 46px; padding: 0 20px; border: 0; border-radius: 4px;
+    background: var(--stamp); color: #fff; font: 600 1rem var(--sans); cursor: pointer;
+  }
+  button:hover { background: var(--stamp-deep); }
+  :focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
+  .domain { margin-top: 20px; font-size: 0.85rem; color: var(--muted); }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    .sheet { padding: 22px 18px 20px; }
+    dl > div { grid-template-columns: 7.5em 1fr; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="card">
-    <div class="header-logo">
-      <img src="/logo.png" alt="SoftServeCert">
-      SoftServeCert
-    </div>
-    <div class="verified">
-      <span class="dot"></span>
-      Demo record
-    </div>
-    <h1>Certificate of Service</h1>
-    <div class="cert-num" id="certNum">SSC-2026-1732</div>
+<main class="wrap">
+  <a class="brand" href="/"><img src="/logo.png" alt="">SoftServeCert</a>
 
-    <div class="row"><span class="label">Issued by:</span> CleanSwirl Sanitation</div>
-    <div class="row"><span class="label">Client:</span> Sweet Scoops</div>
-    <div class="row"><span class="label">Location:</span> Ice Cream Shop – Main St</div>
-    <div class="row"><span class="label">Machine:</span> Taylor C709-12345</div>
-    <div class="row"><span class="label">Service Date:</span> 12/15/2026</div>
-    <div class="row"><span class="label">Next Due:</span> 01/12/2027</div>
-    <div class="row"><span class="label">Technician:</span> Alex Rivera</div>
-    <div class="row"><span class="label">Contact:</span> (555) 123-4567 · alex@cleanswirl.com</div>
-    <div class="row" style="margin-top:16px;"><span class="label">Notes:</span><br>Full disassembly, brush clean, sanitizer cycle, O-rings inspected and lubricated. Machine returned to service.</div>
+  <div class="sheet">
+    <!-- Shown when the number matches a record -->
+    <section id="found" hidden>
+      <p class="status status-demo">Sample record</p>
+      <h1>Certificate of Service</h1>
+      <p class="lead">This is the sample certificate shown on the SoftServeCert home page. It is not a real service visit.</p>
+      <span class="cert-number num" id="foundNum"></span>
+      <dl id="fields"></dl>
+      <p class="note">Compare the number above with the number printed on the paper certificate. Every field should match.</p>
+    </section>
 
-    <div class="onchain">Hash recorded on Base (demo) · Tx: 0x7a3f...c91e</div>
-    <p style="margin-top:8px; font-size:0.8rem; color:#065f46;">This is sample data. On a live certificate, the hash stored on a public blockchain shows the record has not changed since it was issued.</p>
+    <!-- Shown when the number is not in the records -->
+    <section id="missing" hidden>
+      <p class="status status-none">No record found</p>
+      <h1>We can't confirm this certificate</h1>
+      <p class="lead">There is no certificate with the number <strong class="num" id="missingNum"></strong> in SoftServeCert's records.</p>
+      <p class="note">Check the number on the paper certificate for typing mistakes. If it still isn't found, ask the technician who issued it for a copy of their service record.</p>
+    </section>
 
-    <div class="domain-note">
-      Check that this page is served from <strong>softservecert.vercel.app</strong>.<br>
-      Compare the certificate number above with the number printed on the paper certificate.
-    </div>
+    <!-- Shown when no number was given -->
+    <section id="empty" hidden>
+      <h1>Check a certificate</h1>
+      <p class="lead">Scan the QR code on a SoftServeCert certificate, or type the number printed in its top corner.</p>
+    </section>
+
+    <form method="get" action="/verify">
+      <label for="id">Certificate number</label>
+      <div class="row">
+        <input id="id" name="id" placeholder="SSC-2026-0042" autocomplete="off" spellcheck="false" required>
+        <button type="submit">Check number</button>
+      </div>
+    </form>
   </div>
-</div>
+
+  <p class="domain">Only trust this page if your browser's address bar shows <strong>softservecert.vercel.app</strong>.</p>
+</main>
+
 <script>
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get('id');
-  if (id) document.getElementById('certNum').textContent = id;
+  // Records SoftServeCert can confirm. Until certificates are saved to a
+  // database, the only record is the sample from the home page.
+  const RECORDS = {
+    'SSC-2026-0042': [
+      ['Issued by', 'CleanSwirl Sanitation'],
+      ['Client', 'Sweet Scoops'],
+      ['Location', 'Main St 12'],
+      ['Machine', 'Taylor C709 · SN 12345'],
+      ['Service date', '12/15/2026'],
+      ['Next due', '01/12/2027'],
+      ['Technician', 'Alex Rivera'],
+    ],
+  };
+
+  const raw = new URLSearchParams(location.search).get('id') || '';
+  const id = raw.trim().toUpperCase();
+  const input = document.getElementById('id');
+  input.value = id;
+
+  if (!id) {
+    document.getElementById('empty').hidden = false;
+  } else if (RECORDS[id]) {
+    document.getElementById('found').hidden = false;
+    document.getElementById('foundNum').textContent = id;
+    const dl = document.getElementById('fields');
+    for (const [label, value] of RECORDS[id]) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = label;
+      dd.textContent = value;
+      if (/\d/.test(value)) dd.className = 'num';
+      row.append(dt, dd);
+      dl.append(row);
+    }
+  } else {
+    document.getElementById('missing').hidden = false;
+    document.getElementById('missingNum').textContent = id;
+  }
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 export const translations = {
   en: {
+    menu: "Menu",
     tabForm: "Form",
     tabPreview: "Preview",
     navHow: "How it works",
@@ -158,6 +159,7 @@ export const translations = {
     footer: "SoftServeCert MVP Demo · Built for independent soft-serve sanitation technicians",
   },
   es: {
+    menu: "Menú",
     tabForm: "Formulario",
     tabPreview: "Vista previa",
     navHow: "Cómo funciona",
@@ -316,6 +318,7 @@ export const translations = {
     footer: "Demostración de SoftServeCert · Para técnicos independientes de limpieza y desinfección de máquinas de helado suave",
   },
   fr: {
+    menu: "Menu",
     tabForm: "Formulaire",
     tabPreview: "Aperçu",
     navHow: "Fonctionnement",
@@ -474,6 +477,7 @@ export const translations = {
     footer: "Démonstration SoftServeCert · Pour les techniciens indépendants de nettoyage et de désinfection des machines à glace à l’italienne",
   },
   de: {
+    menu: "Menü",
     tabForm: "Formular",
     tabPreview: "Vorschau",
     navHow: "So funktioniert es",

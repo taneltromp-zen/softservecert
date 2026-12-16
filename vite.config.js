@@ -1,6 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      // Build the public verification page alongside the app, so /verify exists in dist/
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        verify: resolve(__dirname, 'verify.html'),
+      },
+    },
+  },
 })
