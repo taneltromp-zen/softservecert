@@ -1,20 +1,21 @@
 # SoftServeCert
 
-> Certificates of Service for soft-serve and frozen-yogurt machine sanitation technicians.
+> Certificates of Service for soft-serve and frozen-yogurt machine sanitation technicians, with US state cleaning rules built in.
 
-SoftServeCert lets solo and small independent soft-serve and frozen-yogurt cleaners generate Certificates of Service with sequential numbering and a public QR verification link. Pricing: $49 per month, or $29 per month for founding members. An on-chain badge is planned; the one shown on the sample certificate is a demo.
+SoftServeCert lets solo and small independent soft-serve and frozen-yogurt cleaners generate sequentially numbered Certificates of Service with a public QR verification link. The form sets the next due date from the client's US state and machine type (daily for standard machines, up to 14 days for heat-treatment machines) and lists the cleaning steps health departments expect. Spanish, French and German versions produce an EU food-hygiene record under Regulation (EC) No 852/2004.
 
-## Key pages
+Pricing: $49 per month, or $29 per month for the first 200 businesses (founding members). Both plans have the same features. An on-chain badge is planned; the one on the sample certificate is a demo.
 
-- [Home / Generator (English)](https://softservecert.vercel.app/)
+## Key facts
+
+- No US federal or state agency issues or licenses a soft-serve cleaning certificate. The food business holds the duty to clean; a certificate of service is the technician's record of the work.
+- FDA Food Code § 4-602.11: food-contact equipment is cleaned at least every 4 hours, or every 24 hours when held at 41°F (5°C) or below.
+- Heat-treatment freezers: full cleaning at least every 14 days in Ohio (Ohio Adm. Code 3717-1-08.1) and Pennsylvania (7 Pa. Code § 39.54); longer only with NSF/ANSI 6 certification for that interval or written health-department approval.
+
+## Pages
+
+- [Home and certificate generator (English)](https://softservecert.vercel.app/)
+- [Soft-serve machine cleaning rules by US state, with sources](https://softservecert.vercel.app/soft-serve-cleaning-rules)
 - [Español](https://softservecert.vercel.app/es)
 - [Français](https://softservecert.vercel.app/fr)
 - [Deutsch](https://softservecert.vercel.app/de)
-
-## What it does
-
-- Generate sequentially numbered Certificates of Service
-- Public QR code verification page
-- Live certificate preview
-- Print or email certificates
-- Spanish, French and German versions produce an EU food-hygiene service record (Regulation (EC) No 852/2004)

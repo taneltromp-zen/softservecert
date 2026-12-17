@@ -1,11 +1,33 @@
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
+import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor } from './stateRules'
+import StatePicker from './StatePicker'
+import QRCode from 'qrcode'
+import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
+import { BUILDER_TEXT } from './builderText'
 
 function Logo() {
   return (
     <img src="/logo.svg" alt="" width="32" height="32" />
   )
+}
+
+// QR code drawn in the browser, so it never depends on an outside image service.
+function QrCode({ url, alt }) {
+  const [src, setSrc] = useState('')
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let live = true
+    setFailed(false)
+    QRCode.toDataURL(url, { margin: 0, width: 200, errorCorrectionLevel: 'M' })
+      .then((data) => { if (live) setSrc(data) })
+      .catch(() => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [url])
+  if (failed) return <div className="cert-qr cert-qr-empty cert-qr-text">{url}</div>
+  if (!src) return <div className="cert-qr cert-qr-empty" role="img" aria-label={alt} />
+  return <img className="cert-qr" src={src} alt={alt} width="96" height="96" />
 }
 
 function formatDate(isoDate, lang) {
@@ -133,11 +155,13 @@ function SignaturePad({ value, onChange, t }) {
       />
       <div className="sig-foot">
         <span className="help-text">{t.helpSignature}</span>
-        <button type="button" className="link-btn" onClick={clear} disabled={!value}>{t.btnClearSignature}</button>
+        <button type="button" className="btn btn-quiet btn-small sig-clear" onClick={clear} disabled={!value}>{t.btnClearSignature}</button>
       </div>
     </div>
   )
 }
+
+const DRAFT_KEY = 'ssc-draft'
 
 const SAMPLE = {
   template: 'detailed',
@@ -146,6 +170,14 @@ const SAMPLE = {
   client: 'Sweet Scoops',
   location: 'Main St 12',
   machine: 'Taylor C709 · SN 12345',
+  usState: 'OH',
+  machineType: 'heat',
+  heatCycle: '2026-12-15',
+  lockout: 'yes',
+  heatLog: 'yes',
+  steps: 'drained,brushed,inspected,sanitized,reassembled,brushTimer',
+  result: 'ok',
+  techId: 'TX-0193',
   date: '2026-12-15',
   nextdue: '2026-12-29',
   tech: 'Alex Rivera',
@@ -160,8 +192,9 @@ const SAMPLE = {
   photo: '',
 }
 
-function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false }) {
+function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false, layout = [] }) {
   const eu = lang !== 'en'
+  const custom = data.template === 'custom'
   const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[data.operation] || ''
   const visualLabel = data.visual === 'ok' ? t.visOk : data.visual === 'fail' ? t.visFail : ''
   const show = (v) => v || <span className="cert-blank">—</span>
@@ -170,14 +203,34 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
     [t.certClient, data.client],
     [t.certLocation, data.location],
     [t.certMachine, data.machine],
+    ...(data.usState ? [
+      [st.certState, stateName(data.usState)],
+      [st.certType, data.machineType === 'heat' ? st.shortHeat : st.shortStandard],
+    ] : []),
     [t.certService, formatDate(data.date, lang), true],
     [t.certNext, formatDate(data.nextdue, lang), true],
-    [t.certTech, data.tech],
+    [t.certTech, [data.tech, data.initials].filter(Boolean).join(' · ')],
+    ...(data.techId ? [[st.certTechId, data.techId]] : []),
+    ...(data.phone ? [[st.certPhone, data.phone]] : []),
+    ...(data.result ? [[st.certResult, data.result === 'deficient' ? st.resultDeficient.replace(' (see below)', '') : st.resultOk]] : []),
   ]
+  const rule = data.usState ? ruleFor(data.usState, data.machineType) : null
+  const yn = (v) => (v === 'yes' ? st.yes : v === 'no' ? st.no : '')
+  const stepSet = (data.steps || '').split(',')
+  const doneSteps = stepsFor(data.machineType).filter(([k]) => stepSet.includes(k))
+  const usState = rule ? [
+    rule.extra.heatCycle && [st.labelHeatCycle, formatDate(data.heatCycle, lang)],
+    rule.extra.lockout && [st.labelLockout, yn(data.lockout)],
+    rule.extra.heatLog && [st.labelHeatLog, yn(data.heatLog)],
+    rule.extra.labTest && [st.labelLabTest, formatDate(data.labTest, lang)],
+    rule.extra.nsf && [st.labelNsf, yn(data.nsf)],
+  ].filter((r) => r && r[1]) : []
   const usExtra = [
-    [t.certSanitizer, data.sanitizer],
+    ...usState,
+    [t.certSanitizer, [data.sanitizer, data.concentration, data.contact].filter(Boolean).join(' · ')],
     [t.certTemp, data.temp],
     [t.certParts, data.parts],
+    [st.labelDeficiency, data.result === 'deficient' ? data.corrective : ''],
     [t.certPhoto, data.photo],
     [t.certNotes, data.notes],
   ].filter(([, v]) => v && !compact)
@@ -194,9 +247,27 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
         </div>
       </header>
       <h3 className="cert-title">{t.certTitle}</h3>
+      {!eu && data.result === 'deficient' && <p className="cert-flag">{st.certDeficient}</p>}
       <p className="cert-sub">{t.certSub}</p>
 
-      {eu ? (
+      {custom ? (
+        <>
+          <dl className="cert-fields">
+            {[
+              ['business', t.certIssued, data.business],
+              ...customRows(data, layout, t, BUILDER_TEXT[lang], formatDate, lang).map(([k, label, v, isNum]) => [k, label, v, isNum]),
+              ['date', t.certService, formatDate(data.date, lang), true],
+              ['tech', t.certTech, data.tech],
+            ].map(([k, label, value, isNum]) => (
+              <div key={k}>
+                <dt>{label}</dt>
+                <dd className={isNum ? 'num' : undefined}>{show(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="cert-basis">{t.certBasis}</p>
+        </>
+      ) : eu ? (
         <>
           <dl className="record-meta">
             <div><dt>{t.certIssued}</dt><dd>{show(data.business)}</dd></div>
@@ -235,6 +306,14 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
               ))}
             </dl>
           )}
+          {!compact && doneSteps.length > 0 && (
+            <div className="cert-work">
+              <p className="cert-work-title">{st.certWork}</p>
+              <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>
+            </div>
+          )}
+          {data.usState && data.machineType !== 'heat' && <p className="cert-rule">{st.certStaffDaily}</p>}
+          {rule && <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>}
           <p className="cert-basis">{t.certBasis}</p>
         </>
       )}
@@ -248,13 +327,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
 
       <footer className="cert-foot">
         {verifyUrl ? (
-          <img
-            className="cert-qr"
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=${encodeURIComponent(verifyUrl)}`}
-            alt={t.altQr}
-            width="96"
-            height="96"
-          />
+          <QrCode url={verifyUrl} alt={t.altQr} />
         ) : (
           <div className="cert-qr cert-qr-empty">{t.qrDraft}</div>
         )}
@@ -278,6 +351,17 @@ export default function App({ initialLang } = {}) {
     client: '',
     location: '',
     machine: '',
+    usState: '',
+    machineType: 'heat',
+    steps: '',
+    result: '',
+    techId: '',
+    phone: '',
+    heatCycle: '',
+    lockout: '',
+    heatLog: '',
+    labTest: '',
+    nsf: '',
     date: '',
     nextdue: '',
     tech: '',
@@ -295,6 +379,43 @@ export default function App({ initialLang } = {}) {
   })
 
   const [saved, setSaved] = useState(null) // { number, code } once stored
+  // Fields of the "Build from scratch" form, kept in this browser.
+  const [layout, setLayoutState] = useState(DEFAULT_LAYOUT)
+  useEffect(() => { setLayoutState(loadLayout()) }, [])
+  const setLayout = (next) => { if (saved) setSaved(null); setLayoutState(next) }
+  // Keep the draft in this browser: the sign-in email link opens a fresh page,
+  // and the technician should find the certificate they were filling in.
+  const [draftRestored, setDraftRestored] = useState(false)
+  const [sigKey, setSigKey] = useState(0)
+  const draftReady = useRef(false)
+  const emptyForm = useRef(null)
+  useEffect(() => {
+    try {
+      const d = JSON.parse(window.localStorage.getItem(DRAFT_KEY))
+      if (d && typeof d === 'object') {
+        setForm((f) => {
+          const keep = Object.fromEntries(Object.entries(d).filter(([k, v]) => k in f && typeof v === 'string'))
+          const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k])
+          if (anything) { setDraftRestored(true); setSigKey((k) => k + 1) }
+          return { ...f, ...keep }
+        })
+      }
+    } catch { /* no draft or storage blocked */ }
+    draftReady.current = true
+  }, [])
+  useEffect(() => {
+    if (!emptyForm.current) emptyForm.current = form
+    if (!draftReady.current) return
+    try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(form)) } catch { /* storage blocked: draft lasts for this page only */ }
+  }, [form])
+  const clearForm = () => {
+    setForm(emptyForm.current)
+    nextdueTouched.current = false
+    setSaved(null)
+    setDraftRestored(false)
+    setSigKey((k) => k + 1)
+    try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
+  }
   const [session, setSession] = useState(null)
   const [email, setEmail] = useState('')
   const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
@@ -322,15 +443,44 @@ export default function App({ initialLang } = {}) {
   const saveCertificate = async () => {
     setSaveState('saving')
     const { template, ...rest } = form
-    const fields = Object.fromEntries(Object.entries({ template, ...rest }).filter(([, v]) => v))
+    // Drop state fields that the chosen state and machine type don't use.
+    const r = ruleFor(form.usState, form.machineType)
+    const stateKeys = ['heatCycle', 'lockout', 'heatLog', 'labTest', 'nsf']
+    const fields = template === 'custom'
+      ? {
+          template,
+          business: form.business,
+          date: form.date,
+          tech: form.tech,
+          ...(form.signature ? { signature: form.signature } : {}),
+          // Label and value in the technician's order, so the verify page can show fields it doesn't know.
+          custom: customRows(form, layout, t, BUILDER_TEXT[lang], formatDate, lang).filter(([, , v]) => v).map(([, label, v]) => [label, v]),
+        }
+      : Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k]))))
     const { data, error } = await supabase
       .from('certificates')
       .insert({ lang, fields })
       .select('number, code')
       .single()
     if (error) { setSaveState('error'); return }
+    // Issued: the draft is done, so a reload doesn't offer it again as unsaved.
+    try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
+    setDraftRestored(false)
     setSaved(data)
     setSaveState('idle')
+  }
+
+  const openSignIn = () => {
+    setSignInOpen(true)
+    if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // Pricing: the trial starts with an account, so the buttons open sign-in.
+  const startTrial = (e) => {
+    if (!supabase || session) return // no accounts here, or already signed in: go to the generator
+    e.preventDefault()
+    openSignIn()
   }
 
   const startNew = () => {
@@ -338,13 +488,25 @@ export default function App({ initialLang } = {}) {
     setSaveState('idle')
   }
 
+  // The next-due date follows the state rule until the technician edits it by hand.
+  const nextdueTouched = useRef(false)
   const handleChange = (e) => {
     if (saved) setSaved(null)
     const { name, value } = e.target
-    setForm((f) => ({ ...f, [name]: value }))
+    if (name === 'nextdue') nextdueTouched.current = Boolean(value)
+    setForm((f) => {
+      const next = { ...f, [name]: value }
+      if (['date', 'usState', 'machineType'].includes(name) && !nextdueTouched.current) {
+        const r = ruleFor(next.usState, next.machineType)
+        if (r && next.date) next.nextdue = r.days > 1 ? addDays(next.date, r.days) : ''
+      }
+      return next
+    })
   }
+  const formRule = ruleFor(form.usState, form.machineType)
 
-  const showOptional = form.template !== 'standard'
+  const custom = form.template === 'custom'
+  const showOptional = form.template !== 'standard' && !custom
 
   // Empty during pre-rendering and hydration, so the static HTML matches; filled in right after.
   const [origin, setOrigin] = useState('')
@@ -380,6 +542,7 @@ export default function App({ initialLang } = {}) {
   // initialLang is set only when pre-rendering a language page at build time
   const [lang, setLang] = useState(() => initialLang || resolveLang())
   const t = translations[lang]
+  const b = BUILDER_TEXT[lang]
   const eu = lang !== 'en'
 
   useEffect(() => {
@@ -413,7 +576,8 @@ export default function App({ initialLang } = {}) {
   }, [lang, t])
 
   useEffect(() => {
-    const onPop = () => setLang(resolveLang())
+    // A path without a language is the English page, whatever was picked before.
+    const onPop = () => setLang(pathLang() || 'en')
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -426,7 +590,7 @@ export default function App({ initialLang } = {}) {
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
-  const sample = { ...SAMPLE, notes: t.sampleNotes }
+  const sample = { ...SAMPLE, notes: t.sampleNotes, parts: t.sampleParts || SAMPLE.parts }
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
 
@@ -499,7 +663,7 @@ export default function App({ initialLang } = {}) {
           <div className="container hero-grid">
             <div className="hero-copy">
               <p className="eyebrow">{t.heroEyebrow}</p>
-              <h1 id="hero-heading">{t.heroTitle.replace(/\S+/g, (w) => { const parts = w.split('-'); return parts.length < 3 ? parts.join('\u2011') : parts.slice(0, -1).join('\u2011') + '-' + parts[parts.length - 1] })}</h1>
+              <h1 id="hero-heading">{(t.heroTitleBreak || t.heroTitle).replace(/\S+/g, (w) => { const parts = w.split('-'); return parts.length < 3 ? parts.join('\u2011') : parts.slice(0, -1).join('\u2011') + '-' + parts[parts.length - 1] })}</h1>
               <p className="lead">{t.heroLead}</p>
               <div className="hero-actions">
                 <a href="#generator" className="btn">{t.heroCtaGen}</a>
@@ -573,10 +737,24 @@ export default function App({ initialLang } = {}) {
 
             <div className={`gen-grid show-${pane}`}>
               <div className="gen-form" id="pane-form" role="tabpanel" aria-labelledby="tab-form">
+                {draftRestored && (
+                  <p className="draft-restored" role="status">
+                    {t.draftRestored}{' '}
+                    <button type="button" className="link-btn" onClick={clearForm}>{t.btnClearForm}</button>
+                  </p>
+                )}
                 <form aria-label="Certificate generation form">
                   {eu ? (
                     <fieldset className="form-section">
-                      <legend>{t.labelOperation}</legend>
+                      <legend>{custom ? b.legendForm : t.labelOperation}</legend>
+                      <div className="field-group">
+                        <label htmlFor="template">{b.labelForm}</label>
+                        <select id="template" name="template" value={custom ? 'custom' : 'standard'} onChange={handleChange}>
+                          <option value="standard">{b.optEuRecord}</option>
+                          <option value="custom">{b.optCustom}</option>
+                        </select>
+                      </div>
+                      {!custom && <>
                       <div className="field-group">
                         <label htmlFor="operation">{t.labelOperation} <span className="req">*</span></label>
                         <select id="operation" name="operation" value={form.operation} onChange={handleChange}>
@@ -586,6 +764,7 @@ export default function App({ initialLang } = {}) {
                         </select>
                       </div>
                       <p className="help-text">{t.ruleNote}</p>
+                      </>}
                     </fieldset>
                   ) : (
                     <fieldset className="form-section">
@@ -596,7 +775,182 @@ export default function App({ initialLang } = {}) {
                           <option value="standard">{t.optStandard}</option>
                           <option value="detailed">{t.optDetailed}</option>
                           <option value="photo">{t.optPhoto}</option>
+                          <option value="custom">{b.optCustom}</option>
                         </select>
+                      </div>
+                    </fieldset>
+                  )}
+
+                  {custom ? (
+                    <>
+                      <Builder layout={layout} setLayout={setLayout} t={t} lang={lang} />
+                      <fieldset className="form-section">
+                        <legend>{b.legendFill}</legend>
+                        <div className="field-group">
+                          <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
+                          <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
+                        </div>
+                        {layout.map((f) => <FieldInput key={f.key} f={f} form={form} onChange={handleChange} t={t} b={b} />)}
+                        <div className="field-group">
+                          <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
+                          <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
+                          <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
+                        </div>
+                        <div className="field-group">
+                          <span className="label">{t.labelSignature} <span className="req">*</span></span>
+                          <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
+                        </div>
+                      </fieldset>
+                    </>
+                  ) : (
+                    <>
+                  {!eu && (
+                    <fieldset className="form-section">
+                      <legend>{st.legend}</legend>
+                      <div className="field-group">
+                        <StatePicker
+                          value={form.usState}
+                          onChange={(v) => handleChange({ target: { name: 'usState', value: v } })}
+                          label={st.labelState}
+                          placeholder={st.typeState}
+                          help={st.helpState}
+                          emptyText={st.noMatch}
+                        />
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="machineType">{st.labelMachineType}</label>
+                        <select id="machineType" name="machineType" value={form.machineType} onChange={handleChange}>
+                          <option value="heat">{st.typeHeat}</option>
+                          <option value="standard">{st.typeStandard}</option>
+                        </select>
+                        <p className="help-text">{st.helpMachineType}</p>
+                      </div>
+                      {formRule && (
+                        <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
+                          <p className="rule-tag">{formRule.verified ? st.ruleVerified : st.ruleDefault} · {formRule.days === 1 ? st.intervalDaily : st.intervalDays(formRule.days)}</p>
+                          <p>{formRule.text}</p>
+                          {formRule.days === 1 && <p>{st.staffDaily}</p>}
+                          {formRule.note && <p className="rule-note">{formRule.note}</p>}
+                          <p className="rule-src">{st.source}: <a href={formRule.url} target="_blank" rel="noopener noreferrer">{formRule.cite}</a></p>
+                        </div>
+                      )}
+                      {formRule && formRule.extra.heatCycle && (
+                        <div className="field-group">
+                          <label htmlFor="heatCycle">{st.labelHeatCycle}</label>
+                          <input type="date" id="heatCycle" name="heatCycle" value={form.heatCycle} onChange={handleChange} />
+                          <p className="help-text">{st.helpHeatCycle}</p>
+                        </div>
+                      )}
+                      {formRule && (
+                        <>
+                      {formRule.extra.lockout && (
+                        <div className="field-group">
+                          <label htmlFor="lockout">{st.labelLockout}</label>
+                          <select id="lockout" name="lockout" value={form.lockout} onChange={handleChange}>
+                            <option value="">—</option>
+                            <option value="yes">{st.yes}</option>
+                            <option value="no">{st.no}</option>
+                          </select>
+                        </div>
+                      )}
+                      {formRule.extra.heatLog && (
+                        <div className="field-group">
+                          <label htmlFor="heatLog">{st.labelHeatLog}</label>
+                          <select id="heatLog" name="heatLog" value={form.heatLog} onChange={handleChange}>
+                            <option value="">—</option>
+                            <option value="yes">{st.yes}</option>
+                            <option value="no">{st.no}</option>
+                          </select>
+                        </div>
+                      )}
+                      {formRule.extra.nsf && (
+                        <div className="field-group">
+                          <label htmlFor="nsf">{st.labelNsf}</label>
+                          <select id="nsf" name="nsf" value={form.nsf} onChange={handleChange}>
+                            <option value="">—</option>
+                            <option value="yes">{st.yes}</option>
+                            <option value="no">{st.no}</option>
+                          </select>
+                        </div>
+                      )}
+                          {formRule.extra.labTest && (
+                            <div className="field-group">
+                              <label htmlFor="labTest">{st.labelLabTest}</label>
+                              <input type="date" id="labTest" name="labTest" value={form.labTest} onChange={handleChange} />
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </fieldset>
+                  )}
+
+                  {!eu && (
+                    <fieldset className="form-section">
+                      <legend>{st.legendWork}</legend>
+                      <p className="help-text work-help">{st.helpWork}</p>
+                      <div className="checks">
+                        {stepsFor(form.machineType).map(([k, label]) => {
+                          const on = form.steps.split(',').includes(k)
+                          return (
+                            <label key={k} className="check">
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                onChange={() => {
+                                  const cur = form.steps.split(',').filter(Boolean)
+                                  const nextSteps = on ? cur.filter((x) => x !== k) : [...cur, k]
+                                  handleChange({ target: { name: 'steps', value: nextSteps.join(',') } })
+                                }}
+                              />
+                              <span>{label}</span>
+                            </label>
+                          )
+                        })}
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="sanitizerUs">{st.labelSanitizerUs}</label>
+                        <input type="text" id="sanitizerUs" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={st.phSanitizerUs} />
+                      </div>
+                      <div className="field-row field-row-2">
+                        <div className="field-group">
+                          <label htmlFor="ppmUs">{st.labelPpm}</label>
+                          <input type="text" id="ppmUs" name="concentration" value={form.concentration} onChange={handleChange} placeholder={st.phPpm} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="contactUs">{st.labelContactUs}</label>
+                          <input type="text" id="contactUs" name="contact" value={form.contact} onChange={handleChange} placeholder={st.phContactUs} />
+                        </div>
+                      </div>
+                      <div className="field-group">
+                        <label htmlFor="result">{st.labelResult}</label>
+                        <select id="result" name="result" value={form.result} onChange={handleChange}>
+                          <option value="">—</option>
+                          <option value="ok">{st.resultOk}</option>
+                          <option value="deficient">{st.resultDeficient}</option>
+                        </select>
+                      </div>
+                      {form.result === 'deficient' && (
+                        <div className="field-group">
+                          <label htmlFor="correctiveUs">{st.labelDeficiency}</label>
+                          <input type="text" id="correctiveUs" name="corrective" value={form.corrective} onChange={handleChange} placeholder={st.phDeficiency} />
+                        </div>
+                      )}
+                      <div className="field-row">
+                        <div className="field-group">
+                          <label htmlFor="techId">{st.labelTechId}</label>
+                          <input type="text" id="techId" name="techId" value={form.techId} onChange={handleChange} placeholder={st.phTechId} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="initialsUs">{st.labelInitials}</label>
+                          <input type="text" id="initialsUs" name="initials" value={form.initials} onChange={handleChange} maxLength={4} />
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor="phone">{st.labelPhone}</label>
+                          <input type="tel" id="phone" name="phone" value={form.phone} onChange={handleChange} autoComplete="tel" />
+                        </div>
                       </div>
                     </fieldset>
                   )}
@@ -628,7 +982,7 @@ export default function App({ initialLang } = {}) {
                     </div>
                     <div className="field-group">
                       <span className="label">{t.labelSignature} <span className="optional">{t.optional}</span></span>
-                      <SignaturePad value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
+                      <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
                     </div>
                   </fieldset>
 
@@ -637,7 +991,7 @@ export default function App({ initialLang } = {}) {
                     <div className="field-group">
                       <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
                       <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
-                      <p className="help-text">{t.helpDate}</p>
+                      {t.helpDate && <p className="help-text">{t.helpDate}</p>}
                     </div>
                     <div className="field-group">
                       <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
@@ -692,23 +1046,19 @@ export default function App({ initialLang } = {}) {
                       {form.template === 'detailed' && (
                         <>
                           <div className="field-group">
-                            <label>{t.labelSanitizer} <span className="optional">{t.optional}</span></label>
-                            <input type="text" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} />
+                            <label htmlFor="tempOpt">{t.labelTemp} <span className="optional">{t.optional}</span></label>
+                            <input type="text" id="tempOpt" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
                           </div>
                           <div className="field-group">
-                            <label>{t.labelTemp} <span className="optional">{t.optional}</span></label>
-                            <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
-                          </div>
-                          <div className="field-group">
-                            <label>{t.labelParts} <span className="optional">{t.optional}</span></label>
-                            <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
+                            <label htmlFor="partsOpt">{t.labelParts} <span className="optional">{t.optional}</span></label>
+                            <input type="text" id="partsOpt" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
                           </div>
                         </>
                       )}
                       {form.template === 'photo' && (
                         <div className="field-group">
-                          <label>{t.labelPhoto} <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
+                          <label htmlFor="photoOpt">{t.labelPhoto} <span className="optional">{t.optional}</span></label>
+                          <input type="text" id="photoOpt" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
                         </div>
                       )}
                     </fieldset>
@@ -722,19 +1072,33 @@ export default function App({ initialLang } = {}) {
                     </div>
                   </fieldset>
 
+                    </>
+                  )}
+
                   <p className="help-text form-live">{t.helpLive}</p>
+                  <button type="button" className="btn form-next" onClick={() => { setPane('preview'); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }) }}>{t.btnToPreview}</button>
                 </form>
               </div>
 
               <div className="gen-preview" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
-                <Certificate data={form} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
+                <Certificate data={form} layout={layout} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
                 <div className="save-box">
                   {!supabase ? (
-                    <p className="demo-note">{t.demoNote}</p>
+                    <>
+                      <p className="demo-note">{t.demoNote}</p>
+                      <div className="preview-actions">
+                        <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
+                        <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
+                      </div>
+                    </>
                   ) : saved ? (
                     <>
                       <p className="save-status">{t.savedAs} <strong className="num">{saved.number}</strong></p>
                       <p className="help-text">{t.savedHelp}</p>
+                      <div className="preview-actions">
+                        <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
+                        <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
+                      </div>
                       <button type="button" className="link-btn" onClick={startNew}>{t.btnNew}</button>
                     </>
                   ) : session ? (
@@ -746,15 +1110,15 @@ export default function App({ initialLang } = {}) {
                     </>
                   ) : (
                     <>
-                      <button type="button" className="btn" onClick={() => { setSignInOpen(true); if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t.btnSignInToSave}</button>
+                      <button type="button" className="btn" onClick={openSignIn}>{t.btnSignInToSave}</button>
                       <p className="help-text">{t.signInHelp}</p>
+                      <p className="draft-print">
+                        <button type="button" className="link-btn" onClick={() => window.print()}>{t.btnPrintDraft}</button>
+                        <span className="help-text">{t.printDraftNote}</span>
+                      </p>
                     </>
                   )}
                   {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
-                </div>
-                <div className="preview-actions">
-                  <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
-                  <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
                 </div>
               </div>
             </div>
@@ -775,7 +1139,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featFirst}</li>
                   <li>{t.featSupport}</li>
                 </ul>
-                <a href="#generator" className="btn">{t.btnClaim}</a>
+                <a href="#generator" className="btn" onClick={startTrial}>{t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -788,10 +1152,10 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href="#generator" className="btn btn-quiet">{t.btnTrial}</a>
+                <a href="#generator" className="btn btn-quiet" onClick={startTrial}>{t.btnTrial}</a>
               </div>
             </div>
-            <p className="trial-note">{t.trialNote}</p>
+            <p className="help-text price-note">{session ? t.trialNoteSignedIn : t.trialNote}</p>
           </div>
         </section>
 
@@ -799,13 +1163,14 @@ export default function App({ initialLang } = {}) {
           <div className="container narrow">
             <h2 id="faq-heading">{t.faqTitle}</h2>
             <div className="faq-list">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <details className="faq-item" key={n}>
                   <summary>{t[`faq${n}q`]}</summary>
                   <div className="faq-content"><div><p>{t[`faq${n}a`]}</p></div></div>
                 </details>
               ))}
             </div>
+            {t.guideLink && <p className="faq-more"><a href="/soft-serve-cleaning-rules">{t.guideLink} →</a></p>}
           </div>
         </section>
       </main>
@@ -813,6 +1178,7 @@ export default function App({ initialLang } = {}) {
       <footer className="site-footer">
         <div className="container">
           {t.footer}
+          {t.guideLink && <> · <a href="/soft-serve-cleaning-rules">{t.guideLink}</a></>}
         </div>
       </footer>
     </>
