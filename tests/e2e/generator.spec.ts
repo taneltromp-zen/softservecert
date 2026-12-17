@@ -1,0 +1,84 @@
+import { test, expect, isoDays } from './support/fixtures'
+import { Generator, OHIO_VISIT } from './support/app'
+
+test.describe('certificate generator (signed out)', () => {
+  test('the preview follows the form as it is filled in', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill(OHIO_VISIT)
+    for (const value of [OHIO_VISIT.business, OHIO_VISIT.client, OHIO_VISIT.machine, OHIO_VISIT.tech]) {
+      await expect(gen.certificate).toContainText(value)
+    }
+    // Not issued yet: it says draft and has no QR code.
+    await expect(gen.certificate).toContainText('Draft')
+    await expect(gen.certificate.locator('img.cert-qr')).toHaveCount(0)
+  })
+
+  test('the service date starts at today', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    await expect(new Generator(page).field(/^Date of service/)).toHaveValue(isoDays(0))
+  })
+
+  test('Ohio heat-treatment machines get a 14-day next due date and the cited rule', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.chooseState('Ohio')
+    await expect(gen.form.getByRole('status')).toContainText('14')
+    await expect(gen.field(/^Next due/)).toHaveValue(isoDays(14))
+
+    // A date typed by hand is kept when the state changes.
+    await gen.field(/^Next due/).fill(isoDays(10))
+    await gen.chooseState('Pennsylvania')
+    await expect(gen.field(/^Next due/)).toHaveValue(isoDays(10))
+  })
+
+  test('a deficient result asks what was wrong', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await expect(gen.form.locator('#correctiveUs')).toHaveCount(0)
+    await gen.form.locator('#result').selectOption('deficient')
+    await expect(gen.form.locator('#correctiveUs')).toBeVisible()
+  })
+
+  test('signing in is offered to issue the certificate', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    await page.getByRole('button', { name: 'Sign in to issue certificate' }).click()
+    await expect(page.getByLabel('Your email')).toBeVisible()
+  })
+
+  test('the draft survives a reload (the sign-in link opens a new page)', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill({ client: 'Frosty Cones', machine: 'Carpigiani 191' })
+    await gen.sign()
+    await page.reload()
+    await expect(page.getByText('We brought back the certificate you were filling in.')).toBeVisible()
+    await expect(gen.field('Client name')).toHaveValue('Frosty Cones')
+    await expect(gen.field('Machine / Asset ID')).toHaveValue('Carpigiani 191')
+    await expect(gen.certificate.locator('.cert-signature img')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Clear the form' }).click()
+    await expect(gen.field('Client name')).toHaveValue('')
+    await page.reload()
+    await expect(page.getByText('We brought back the certificate you were filling in.')).toHaveCount(0)
+  })
+
+  test('"Build from scratch" shows the field builder', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.form.locator('#template').selectOption('custom')
+    await expect(gen.field(/^Your business name/)).toBeVisible()
+    await expect(gen.form.getByRole('button', { name: /add/i }).first()).toBeVisible()
+  })
+})
+
+test.describe('EU hygiene record', () => {
+  test('German page shows the operation choice and no US state picker', async ({ page, supa }) => {
+    await page.goto('/de#generator')
+    const gen = new Generator(page)
+    await expect(gen.form.locator('#operation')).toBeVisible()
+    await expect(gen.form.getByRole('combobox', { name: 'State' })).toHaveCount(0)
+    await gen.field(/^Name des Kunden/).fill('Eiscafé Venezia')
+    await expect(gen.certificate).toContainText('Eiscafé Venezia')
+  })
+})
