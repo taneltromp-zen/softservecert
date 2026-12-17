@@ -34,22 +34,22 @@ const TEXT: Record<string, { subject: (m: string) => string; body: (a: Record<st
   en: {
     subject: (m) => `Soft-serve machine cleaning due: ${m}`,
     body: (a) => `Hi ${a.client},\n\nyour soft-serve machine ${a.machine}${a.location ? ` at ${a.location}` : ''} is due for cleaning in ${DAYS_AHEAD} days (${a.date}). Reply to this email to book a time.`,
-    foot: (a) => `${a.sign}\n\nSent for ${a.who} by SoftServeCert. Replies go straight to your technician.`,
+    foot: (a) => `${a.sign ? `${a.sign}\n\n` : ''}Sent ${a.who ? `for ${a.who} ` : ''}by SoftServeCert. Replies go straight to your technician.`,
   },
   es: {
     subject: (m) => `Limpieza de la máquina de helado: ${m}`,
     body: (a) => `Hola, ${a.client}:\n\nsu máquina de helado ${a.machine}${a.location ? ` en ${a.location}` : ''} necesita limpieza en ${DAYS_AHEAD} días (${a.date}). Responda a este correo para reservar una hora.`,
-    foot: (a) => `${a.sign}\n\nEnviado por SoftServeCert en nombre de ${a.who}. Las respuestas llegan directamente a su técnico.`,
+    foot: (a) => `${a.sign ? `${a.sign}\n\n` : ''}Enviado por SoftServeCert${a.who ? ` en nombre de ${a.who}` : ''}. Las respuestas llegan directamente a su técnico.`,
   },
   fr: {
     subject: (m) => `Nettoyage de la machine à glace : ${m}`,
     body: (a) => `Bonjour ${a.client},\n\nvotre machine à glace ${a.machine}${a.location ? ` à ${a.location}` : ''} doit être nettoyée dans ${DAYS_AHEAD} jours (${a.date}). Répondez à cet e-mail pour fixer un rendez-vous.`,
-    foot: (a) => `${a.sign}\n\nEnvoyé par SoftServeCert pour ${a.who}. Les réponses arrivent directement chez votre technicien.`,
+    foot: (a) => `${a.sign ? `${a.sign}\n\n` : ''}Envoyé par SoftServeCert${a.who ? ` pour ${a.who}` : ''}. Les réponses arrivent directement chez votre technicien.`,
   },
   de: {
     subject: (m) => `Reinigung der Softeismaschine fällig: ${m}`,
     body: (a) => `Guten Tag ${a.client},\n\nIhre Softeismaschine ${a.machine}${a.location ? ` in ${a.location}` : ''} ist in ${DAYS_AHEAD} Tagen zur Reinigung fällig (${a.date}). Antworten Sie auf diese E-Mail für einen Termin.`,
-    foot: (a) => `${a.sign}\n\nIm Auftrag von ${a.who} gesendet von SoftServeCert. Antworten gehen direkt an Ihren Techniker.`,
+    foot: (a) => `${a.sign ? `${a.sign}\n\n` : ''}${a.who ? `Im Auftrag von ${a.who} gesendet` : 'Gesendet'} von SoftServeCert. Antworten gehen direkt an Ihren Techniker.`,
   },
 }
 

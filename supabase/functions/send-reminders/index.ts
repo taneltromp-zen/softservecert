@@ -33,6 +33,21 @@ Deno.serve(async (req) => {
   const owners = [...new Set(clients.map((c) => c.owner_id))]
   const { data: certs, error: e2 } = await sb.from('certificates').select('owner_id, number, lang, fields, created_at').in('owner_id', owners)
   if (e2) return json({ error: e2.message }, 500)
+  // Uploaded old certificates count too: their next-due date can be the latest one for a machine.
+  const { data: ups } = await sb.from('uploaded_records').select('owner_id, client, location, machine, date, nextdue, old_number, created_at').in('owner_id', owners)
+  // Language, technician and business for an upload: from that technician's newest issued record.
+  const latestOf = new Map<string, { lang: string; fields: Record<string, string | undefined> }>()
+  for (const c of [...(certs || [])].sort((a, b) => a.created_at.localeCompare(b.created_at))) latestOf.set(c.owner_id, c)
+  const records = [
+    ...(certs || []),
+    ...(ups || []).map((u) => ({
+      owner_id: u.owner_id, number: u.old_number || 'upload', lang: latestOf.get(u.owner_id)?.lang || 'en', created_at: u.created_at,
+      fields: {
+        client: u.client, location: u.location, machine: u.machine, date: u.date, nextdue: u.nextdue || '',
+        tech: latestOf.get(u.owner_id)?.fields?.tech, business: latestOf.get(u.owner_id)?.fields?.business,
+      },
+    })),
+  ]
   const { data: logged } = await sb.from('reminders').select('owner_id, machine_key').eq('channel', 'auto').eq('due', due)
   const done = new Set((logged || []).map((r) => `${r.owner_id}#${r.machine_key}`))
   const contact = new Map(clients.map((c) => [`${c.owner_id}#${clientKey(c.client, c.location)}`, c.email]))
@@ -47,7 +62,7 @@ Deno.serve(async (req) => {
   }
 
   const results: unknown[] = []
-  for (const m of latestByMachine(certs || [])) {
+  for (const m of latestByMachine(records)) {
     if (m.fields.nextdue !== due) continue
     const to = contact.get(`${m.owner_id}#${clientKey(m.fields.client, m.fields.location)}`)
     const key = machineKey(m.fields)

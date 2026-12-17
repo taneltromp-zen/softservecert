@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from './supabase'
 import { RECORDS_TEXT } from './recordsText'
+import UploadPanel from './UploadPanel'
 
 // Today in the technician's own time zone, as YYYY-MM-DD.
 export function todayIso() {
@@ -165,13 +166,14 @@ function DueCard({ m, today, lang, r, t, contact, reminded, onStartVisit, onSave
 }
 
 function workLabel(f, r, t) {
+  if (f.upload) return f.notes || r.uploadedCopy
   if (f.result === 'ok') return r.workOk
   if (f.result === 'deficient') return r.workDeficient + (f.corrective ? `: ${f.corrective}` : '')
   if (f.operation) return { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[f.operation] || ''
   return ''
 }
 
-function VisitTable({ visits, lang, r, t, withCode = false, origin }) {
+function VisitTable({ visits, lang, r, t, withCode = false, origin, onView, onDelete }) {
   return (
     <table className="visit-table">
       <thead>
@@ -186,13 +188,26 @@ function VisitTable({ visits, lang, r, t, withCode = false, origin }) {
       </thead>
       <tbody>
         {visits.map((c) => (
-          <tr key={c.number}>
-            <td className="num">{fmt(c.fields.date, lang)}</td>
-            <td className="num">{withCode ? c.number : <a href={`${origin}/verify?id=${encodeURIComponent(c.number)}&code=${encodeURIComponent(c.code)}`}>{c.number}</a>}</td>
-            {withCode && <td className="num">{c.code}</td>}
-            <td>{workLabel(c.fields, r, t)}</td>
-            <td>{c.fields.tech || ''}</td>
-            <td className="num">{fmt(c.fields.nextdue, lang)}</td>
+          <tr key={c.id || c.number} className={c.upload ? 'is-upload' : ''}>
+            <td className="num" data-label={r.colDate}>{fmt(c.fields.date, lang)}</td>
+            <td className="num" data-label={r.colRecord}>
+              {c.upload ? (
+                <div>
+                  {c.number && <span>{c.number} </span>}
+                  <span className="upload-tag">{r.uploaded}</span>
+                  {!withCode && (
+                    <span className="upload-actions">
+                      <button type="button" className="link-btn" onClick={() => onView(c.upload)}>{r.viewFile}</button>
+                      <button type="button" className="link-btn link-danger" onClick={() => onDelete(c.upload)}>{r.deleteUpload}</button>
+                    </span>
+                  )}
+                </div>
+              ) : withCode ? c.number : <a href={`${origin}/verify?id=${encodeURIComponent(c.number)}&code=${encodeURIComponent(c.code)}`}>{c.number}</a>}
+            </td>
+            {withCode && <td className="num" data-label={r.colCode}>{c.code || '—'}</td>}
+            <td data-label={r.colWork}>{workLabel(c.fields, r, t)}</td>
+            <td data-label={r.colTech}>{c.fields.tech || ''}</td>
+            <td className="num" data-label={r.colNext}>{fmt(c.fields.nextdue, lang)}</td>
           </tr>
         ))}
       </tbody>
@@ -229,26 +244,53 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
   const [query, setQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
   const [printJob, setPrintJob] = useState(null)
+  const [uploads, setUploads] = useState([])
+  const [uploadOpen, setUploadOpen] = useState(null) // null = closed, else preset { client, location, machine }
   const today = todayIso()
   const origin = typeof window === 'undefined' ? '' : window.location.origin
 
   const load = useCallback(async () => {
     setState('loading')
-    const [c, k, m] = await Promise.all([
+    const [c, k, m, u] = await Promise.all([
       supabase.from('certificates').select('number, code, lang, fields, created_at').order('created_at', { ascending: false }).limit(2000),
       supabase.from('clients').select('client, location, email, phone, auto_remind'),
       supabase.from('reminders').select('machine_key, due, channel, sent_at').order('sent_at', { ascending: false }).limit(2000),
+      supabase.from('uploaded_records').select('*').order('date', { ascending: false }).limit(2000),
     ])
     if (c.error) { setState('error'); return }
     setCerts(c.data || [])
     setContacts(k.data || [])
     setReminders(m.data || [])
+    setUploads(u.data || [])
     setState('ready')
   }, [])
 
   useEffect(() => { if (session) load() }, [session?.user?.id, refreshKey, load])
 
-  const { machines, other } = useMemo(() => groupMachines(certs), [certs])
+  // Uploaded old certificates sit in the same history as issued ones, marked "Uploaded".
+  const all = useMemo(() => [
+    ...certs,
+    ...uploads.map((x) => ({
+      id: x.id, number: x.old_number, code: null, upload: x, created_at: x.created_at,
+      fields: { client: x.client, location: x.location, machine: x.machine, date: x.date, nextdue: x.nextdue || '', notes: x.notes, upload: true },
+    })),
+  ], [certs, uploads])
+  const { machines, other } = useMemo(() => groupMachines(all), [all])
+
+  const viewUpload = async (x) => {
+    // Open the tab first, so phones don't block it as a pop-up after the wait.
+    const w = window.open('', '_blank')
+    const { data } = await supabase.storage.from('old-certificates').createSignedUrl(x.file_path, 600)
+    if (data?.signedUrl && w) w.location.href = data.signedUrl
+    else if (w) w.close()
+  }
+  const deleteUpload = async (x) => {
+    if (!window.confirm(r.confirmDelete(x.file_name || x.old_number || ''))) return
+    const { error } = await supabase.from('uploaded_records').delete().eq('id', x.id)
+    if (error) return
+    await supabase.storage.from('old-certificates').remove([x.file_path])
+    setUploads((list) => list.filter((y) => y.id !== x.id))
+  }
   const contactFor = (m) => contacts.find((c) => clientKey(c.client, c.location) === clientKey(m.client, m.location))
   const remindedFor = (m) => reminders.find((x) => x.machine_key === m.key && x.due === m.due)?.sent_at
 
@@ -306,12 +348,27 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
       <div className="container">
         <h2 id="records-heading">{r.title}</h2>
         <p className="subtitle">{r.sub}</p>
+        {uploadOpen && (
+          <UploadPanel
+            session={session}
+            r={r}
+            known={{ machines }}
+            preset={uploadOpen}
+            onClose={() => setUploadOpen(null)}
+            onUploaded={() => { setTab('history'); load() }}
+          />
+        )}
 
+        <div className="records-toolbar">
         <div className="records-tabs" role="tablist" aria-label={r.title}>
           <button type="button" role="tab" id="rtab-due" aria-controls="rpane" aria-selected={tab === 'due'} onClick={() => setTab('due')}>
             {r.tabDue}{withDue.filter((m) => daysBetween(today, m.due) <= 7).length > 0 && <span className="tab-count num">{withDue.filter((m) => daysBetween(today, m.due) <= 7).length}</span>}
           </button>
           <button type="button" role="tab" id="rtab-history" aria-controls="rpane" aria-selected={tab === 'history'} onClick={() => setTab('history')}>{r.tabHistory}</button>
+        </div>
+        {state === 'ready' && all.length > 0 && !uploadOpen && (
+          <button type="button" className="btn btn-quiet btn-small" onClick={() => setUploadOpen({})}>{r.btnUpload}</button>
+        )}
         </div>
 
         <div id="rpane" role="tabpanel" aria-labelledby={tab === 'due' ? 'rtab-due' : 'rtab-history'} className="records-pane">
@@ -319,15 +376,18 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
           {state === 'error' && (
             <p className="save-error" role="alert">{r.loadError} <button type="button" className="link-btn" onClick={load}>{r.retry}</button></p>
           )}
-          {state === 'ready' && certs.length === 0 && (
+          {state === 'ready' && all.length === 0 && (
             <div className="records-empty">
               <h3 className="h3">{r.emptyTitle}</h3>
               <p>{r.empty}</p>
-              <button type="button" className="btn" onClick={onEmptyStart}>{r.btnFirst}</button>
+              <p className="row-actions">
+                <button type="button" className="btn" onClick={onEmptyStart}>{r.btnFirst}</button>
+                {!uploadOpen && <button type="button" className="btn btn-quiet" onClick={() => setUploadOpen({})}>{r.btnUpload}</button>}
+              </p>
             </div>
           )}
 
-          {state === 'ready' && certs.length > 0 && tab === 'due' && (
+          {state === 'ready' && all.length > 0 && tab === 'due' && (
             <>
               {groups.length === 0 && <p className="records-none">{r.noDue}</p>}
               {groups.map(([label, list]) => (
@@ -353,7 +413,7 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
             </>
           )}
 
-          {state === 'ready' && certs.length > 0 && tab === 'history' && (
+          {state === 'ready' && all.length > 0 && tab === 'history' && (
             <>
               <div className="field-group records-search">
                 <label htmlFor="records-search" className="sr-only">{r.search}</label>
@@ -377,9 +437,10 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
                         <div className="row-actions">
                           <button type="button" className="btn btn-small" onClick={() => onStartVisit(m.last.fields)}>{r.btnStart}</button>
                           <button type="button" className="btn btn-quiet btn-small" onClick={() => printHistory({ ...c, machines: [m] })}>{r.printMachine}</button>
+                          <button type="button" className="link-btn" onClick={() => { setUploadOpen({ client: m.client, location: m.location, machine: m.machine }); window.scrollTo({ top: document.getElementById('records').offsetTop, behavior: 'smooth' }) }}>{r.btnUpload}</button>
                         </div>
                       </div>
-                      <div className="table-scroll"><VisitTable visits={m.visits} lang={lang} r={r} t={t} origin={origin} /></div>
+                      <div className="table-scroll"><VisitTable visits={m.visits} lang={lang} r={r} t={t} origin={origin} onView={viewUpload} onDelete={deleteUpload} /></div>
                     </div>
                   ))}
                 </details>
@@ -387,7 +448,7 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
               {shownOther.length > 0 && (
                 <details className="client-block">
                   <summary><span className="client-name">{r.otherRecords}</span><span className="help-text">{r.visits(shownOther.length)}</span></summary>
-                  <div className="table-scroll"><VisitTable visits={shownOther} lang={lang} r={r} t={t} origin={origin} /></div>
+                  <div className="table-scroll"><VisitTable visits={shownOther} lang={lang} r={r} t={t} origin={origin} onView={viewUpload} onDelete={deleteUpload} /></div>
                 </details>
               )}
             </>

@@ -1215,3 +1215,52 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 @media (max-width: 860px) { .contact-form .field-row { grid-template-columns: 1fr; gap: 0; } }
 .auto-check { margin: 4px 0 2px; font-weight: 400; }
+
+/* ---------- Uploading old certificates ---------- */
+.records-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.records-toolbar .records-tabs { margin-bottom: 0; }
+.upload-item input[type="date"] { min-width: 0; }
+.upload-panel { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 24px; max-width: 860px; }
+.upload-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.upload-head .h3 { margin: 0; }
+.upload-panel > .help-text { margin: 6px 0 14px; }
+.upload-shared { border: 0; padding: 0; margin: 0; }
+.upload-shared legend { font-weight: 700; margin-bottom: 8px; }
+.upload-drop {
+  display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 12px;
+  border: 2px dashed #a9b4ba; border-radius: var(--radius); background: #f7f9f9;
+  color: var(--stamp); font-weight: 600; cursor: pointer; text-align: center; position: relative;
+}
+.upload-drop:hover, .upload-drop:focus-within { border-color: var(--stamp); background: #eef0f8; }
+.upload-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
+.upload-list { list-style: none; display: grid; gap: 10px; margin-bottom: 14px; }
+.upload-item { border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 12px 0; }
+.upload-file { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+.upload-name { font-weight: 600; overflow-wrap: anywhere; }
+.upload-file .link-btn { margin-left: auto; }
+.upload-item .field-group { margin-bottom: 10px; }
+.upload-tag {
+  display: inline-block; font: 600 0.72rem var(--sans); text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 1px 6px; vertical-align: 1px;
+}
+.upload-actions { display: flex; gap: 12px; margin-top: 4px; }
+.link-danger { color: #b42318; }
+.visit-table tr.is-upload td { background: #fafbfb; }
+@media (max-width: 860px) {
+  .upload-panel { padding: 14px; }
+  .upload-item .field-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+  .records-toolbar > .btn { width: 100%; min-height: 44px; }
+  .upload-item .field-row .field-group:last-child { grid-column: 1 / -1; }
+  .upload-actions .link-btn { min-height: 40px; }
+}
+/* Phones: each visit as a small labelled card instead of a wide table */
+@media (max-width: 600px) {
+  .records .visit-table { min-width: 0; table-layout: auto; }
+  .records .visit-table thead { display: none; }
+  .records .visit-table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .records .visit-table td { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; border: 0; padding: 2px 0; white-space: normal; }
+  .records .visit-table td::before { content: attr(data-label); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-top: 2px; }
+  .records .visit-table td:empty { display: none; }
+  .records .visit-table tr.is-upload { background: #fafbfb; }
+  .records .visit-table tr.is-upload td { background: none; }
+}
