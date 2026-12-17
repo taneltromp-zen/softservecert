@@ -82,7 +82,8 @@ test.describe('clients and reminders', () => {
     const first = await tech.api.insert('clients', row, { upsertOn: 'owner_id,client,location' })
     expect(first.status).toBe(201)
     const second = await tech.api.insert('clients', { ...row, email: 'b@example.test', auto_remind: true }, { upsertOn: 'owner_id,client,location' })
-    expect(second.status).toBe(201)
+    // PostgREST answers 200 when an upsert updated the existing row instead of adding one.
+    expect(second.status).toBe(200)
     const mine = await tech.api.select<{ email: string; auto_remind: boolean }[]>('clients', { select: 'email,auto_remind' })
     expect(mine.data).toEqual([{ email: 'b@example.test', auto_remind: true }])
 
