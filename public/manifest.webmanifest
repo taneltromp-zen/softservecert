@@ -1,0 +1,14 @@
+{
+  "name": "SoftServeCert",
+  "short_name": "SoftServeCert",
+  "description": "Certificates of service, due dates and machine history for soft-serve technicians.",
+  "start_url": "/#records",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e7ebed",
+  "theme_color": "#2b3a8c",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

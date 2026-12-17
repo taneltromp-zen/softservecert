@@ -6,6 +6,8 @@ import StatePicker from './StatePicker'
 import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
 import { BUILDER_TEXT } from './builderText'
+import Records, { todayIso, daysBetween } from './Records'
+import { RECORDS_TEXT } from './recordsText'
 
 function Logo() {
   return (
@@ -379,6 +381,14 @@ export default function App({ initialLang } = {}) {
   })
 
   const [saved, setSaved] = useState(null) // { number, code } once stored
+  const [visitFrom, setVisitFrom] = useState('') // machine a new visit was started from
+  const [recordsKey, setRecordsKey] = useState(0)
+  // Today's date, and the next due date from the state rule.
+  const withToday = (f) => {
+    const date = todayIso()
+    const r = ruleFor(f.usState, f.machineType)
+    return { ...f, date, nextdue: r && r.days > 1 ? addDays(date, r.days) : f.nextdue }
+  }
   // Fields of the "Build from scratch" form, kept in this browser.
   const [layout, setLayoutState] = useState(DEFAULT_LAYOUT)
   useEffect(() => { setLayoutState(loadLayout()) }, [])
@@ -395,12 +405,15 @@ export default function App({ initialLang } = {}) {
       if (d && typeof d === 'object') {
         setForm((f) => {
           const keep = Object.fromEntries(Object.entries(d).filter(([k, v]) => k in f && typeof v === 'string'))
-          const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k])
+          // Today's date and the due date it brings are filled in for everyone, so they alone aren't a draft.
+          const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k] && k !== 'nextdue' && !(k === 'date' && v === todayIso()))
           if (anything) { setDraftRestored(true); setSigKey((k) => k + 1) }
           return { ...f, ...keep }
         })
       }
     } catch { /* no draft or storage blocked */ }
+    // At the machine the visit is today: start with today's date.
+    setForm((f) => (f.date ? f : withToday(f)))
     draftReady.current = true
   }, [])
   useEffect(() => {
@@ -409,7 +422,8 @@ export default function App({ initialLang } = {}) {
     try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(form)) } catch { /* storage blocked: draft lasts for this page only */ }
   }, [form])
   const clearForm = () => {
-    setForm(emptyForm.current)
+    setForm(withToday(emptyForm.current))
+    setVisitFrom('')
     nextdueTouched.current = false
     setSaved(null)
     setDraftRestored(false)
@@ -466,8 +480,41 @@ export default function App({ initialLang } = {}) {
     // Issued: the draft is done, so a reload doesn't offer it again as unsaved.
     try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
     setDraftRestored(false)
+    setVisitFrom('')
     setSaved(data)
     setSaveState('idle')
+    setRecordsKey((k) => k + 1)
+  }
+
+  // A new visit from a past record: same client, machine and technician, today's date.
+  // keepMachine false = the next machine at the same client.
+  const startVisit = (prev, { keepMachine = true } = {}) => {
+    const carry = ['template', 'operation', 'business', 'client', 'location', 'machine', 'usState', 'machineType', 'tech', 'techId', 'phone', 'sanitizer', 'concentration', 'contact']
+    const next = { ...emptyForm.current }
+    for (const k of carry) if (typeof prev[k] === 'string' && prev[k]) next[k] = prev[k]
+    if (next.template === 'custom') next.template = 'standard'
+    if (!keepMachine) next.machine = ''
+    const date = todayIso()
+    next.date = date
+    const r = ruleFor(next.usState, next.machineType)
+    if (r) next.nextdue = r.days > 1 ? addDays(date, r.days) : ''
+    else if (prev.date && prev.nextdue) {
+      // No state rule (EU records): keep the interval the technician used last time.
+      const gap = daysBetween(prev.date, prev.nextdue)
+      next.nextdue = gap > 0 ? addDays(date, gap) : ''
+    }
+    nextdueTouched.current = false
+    setForm(next)
+    setSaved(null)
+    setSaveState('idle')
+    setDraftRestored(false)
+    setVisitFrom(keepMachine ? next.machine : '')
+    setSigKey((k) => k + 1)
+    setPane('form')
+    setTimeout(() => {
+      document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' })
+      if (!keepMachine) document.getElementById('machine')?.focus({ preventScroll: true })
+    }, 0)
   }
 
   const openSignIn = () => {
@@ -614,7 +661,7 @@ export default function App({ initialLang } = {}) {
           </button>
           <div className={`site-menu${menuOpen ? ' is-open' : ''}`} id="site-menu">
             <nav className="nav" aria-label="Main navigation">
-              {[['#how-it-works', t.navHow], ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
+              {[...(session ? [['#records', RECORDS_TEXT[lang].navRecords]] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
                 <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
               ))}
             </nav>
@@ -659,6 +706,16 @@ export default function App({ initialLang } = {}) {
       </header>
 
       <main id="top">
+        {supabase && session && (
+          <Records
+            session={session}
+            lang={lang}
+            t={t}
+            refreshKey={recordsKey}
+            onStartVisit={(f) => startVisit(f)}
+            onEmptyStart={() => document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' })}
+          />
+        )}
         <section className="hero" aria-labelledby="hero-heading">
           <div className="container hero-grid">
             <div className="hero-copy">
@@ -737,6 +794,9 @@ export default function App({ initialLang } = {}) {
 
             <div className={`gen-grid show-${pane}`}>
               <div className="gen-form" id="pane-form" role="tabpanel" aria-labelledby="tab-form">
+                {visitFrom && !saved && (
+                  <p className="draft-restored" role="status">{RECORDS_TEXT[lang].startedFrom(visitFrom)}</p>
+                )}
                 {draftRestored && (
                   <p className="draft-restored" role="status">
                     {t.draftRestored}{' '}
@@ -1099,7 +1159,12 @@ export default function App({ initialLang } = {}) {
                         <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
                         <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
                       </div>
-                      <button type="button" className="link-btn" onClick={startNew}>{t.btnNew}</button>
+                      <p className="after-issue">
+                        {!custom && form.client && (
+                          <button type="button" className="btn btn-quiet btn-small" onClick={() => startVisit(form, { keepMachine: false })}>{RECORDS_TEXT[lang].nextHere}</button>
+                        )}
+                        <button type="button" className="link-btn" onClick={startNew}>{t.btnNew}</button>
+                      </p>
                     </>
                   ) : session ? (
                     <>
