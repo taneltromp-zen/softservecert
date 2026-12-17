@@ -105,6 +105,7 @@ export function Builder({ layout, setLayout, t, lang }) {
   const [name, setName] = useState('')
   const [saved, setSaved] = useState(() => (typeof window === 'undefined' ? [] : read(SAVED_KEY, [])))
   const [justSaved, setJustSaved] = useState('')
+  const [deleted, setDeleted] = useState(null) // { form, index } until undone or replaced
 
   const update = (next) => { setLayout(next); storeLayout(next); setJustSaved('') }
   const used = new Set(layout.map((f) => f.key))
@@ -134,12 +135,24 @@ export function Builder({ layout, setLayout, t, lang }) {
     setSaved(next)
     write(SAVED_KEY, next)
     setName('')
+    setDeleted(null)
     setJustSaved(n)
   }
   const removeSaved = (n) => {
+    const index = saved.findIndex((s) => s.name === n)
     const next = saved.filter((s) => s.name !== n)
     setSaved(next)
     write(SAVED_KEY, next)
+    setJustSaved('')
+    if (index >= 0) setDeleted({ form: saved[index], index })
+  }
+  const undoDelete = () => {
+    if (!deleted) return
+    const rest = saved.filter((s) => s.name !== deleted.form.name)
+    const next = [...rest.slice(0, deleted.index), deleted.form, ...rest.slice(deleted.index)]
+    setSaved(next)
+    write(SAVED_KEY, next)
+    setDeleted(null)
   }
   const same = (a, z) => JSON.stringify(a) === JSON.stringify(z)
   const onEnter = (fn) => (e) => { if (e.key === 'Enter') { e.preventDefault(); fn() } }
@@ -215,7 +228,10 @@ export function Builder({ layout, setLayout, t, lang }) {
             <input type="text" id="builder-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter(saveForm)} placeholder={b.phSaveAs} />
             <button type="button" className="btn btn-quiet" onClick={saveForm} disabled={!name.trim()}>{b.btnSaveForm}</button>
           </div>
-          <p className="help-text" role="status">{justSaved ? `${b.formSaved}: ${justSaved}. ` : ''}{b.savedHelp}</p>
+          <p className="help-text" role="status">
+            {deleted ? <>{b.formDeleted}: {deleted.form.name}. <button type="button" className="link-btn" onClick={undoDelete}>{b.btnUndo}</button> </> : justSaved ? `${b.formSaved}: ${justSaved}. ` : ''}
+            {b.savedHelp}
+          </p>
         </div>
       </div>
     </fieldset>

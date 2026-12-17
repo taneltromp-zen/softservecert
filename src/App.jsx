@@ -3,6 +3,7 @@ import { translations } from './translations'
 import { supabase } from './supabase'
 import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor } from './stateRules'
 import StatePicker from './StatePicker'
+import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
 import { BUILDER_TEXT } from './builderText'
 
@@ -10,6 +11,23 @@ function Logo() {
   return (
     <img src="/logo.svg" alt="" width="32" height="32" />
   )
+}
+
+// QR code drawn in the browser, so it never depends on an outside image service.
+function QrCode({ url, alt }) {
+  const [src, setSrc] = useState('')
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let live = true
+    setFailed(false)
+    QRCode.toDataURL(url, { margin: 0, width: 200, errorCorrectionLevel: 'M' })
+      .then((data) => { if (live) setSrc(data) })
+      .catch(() => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [url])
+  if (failed) return <div className="cert-qr cert-qr-empty cert-qr-text">{url}</div>
+  if (!src) return <div className="cert-qr cert-qr-empty" role="img" aria-label={alt} />
+  return <img className="cert-qr" src={src} alt={alt} width="96" height="96" />
 }
 
 function formatDate(isoDate, lang) {
@@ -142,6 +160,8 @@ function SignaturePad({ value, onChange, t }) {
     </div>
   )
 }
+
+const DRAFT_KEY = 'ssc-draft'
 
 const SAMPLE = {
   template: 'detailed',
@@ -307,13 +327,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
 
       <footer className="cert-foot">
         {verifyUrl ? (
-          <img
-            className="cert-qr"
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=${encodeURIComponent(verifyUrl)}`}
-            alt={t.altQr}
-            width="96"
-            height="96"
-          />
+          <QrCode url={verifyUrl} alt={t.altQr} />
         ) : (
           <div className="cert-qr cert-qr-empty">{t.qrDraft}</div>
         )}
@@ -369,6 +383,39 @@ export default function App({ initialLang } = {}) {
   const [layout, setLayoutState] = useState(DEFAULT_LAYOUT)
   useEffect(() => { setLayoutState(loadLayout()) }, [])
   const setLayout = (next) => { if (saved) setSaved(null); setLayoutState(next) }
+  // Keep the draft in this browser: the sign-in email link opens a fresh page,
+  // and the technician should find the certificate they were filling in.
+  const [draftRestored, setDraftRestored] = useState(false)
+  const [sigKey, setSigKey] = useState(0)
+  const draftReady = useRef(false)
+  const emptyForm = useRef(null)
+  useEffect(() => {
+    try {
+      const d = JSON.parse(window.localStorage.getItem(DRAFT_KEY))
+      if (d && typeof d === 'object') {
+        setForm((f) => {
+          const keep = Object.fromEntries(Object.entries(d).filter(([k, v]) => k in f && typeof v === 'string'))
+          const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k])
+          if (anything) { setDraftRestored(true); setSigKey((k) => k + 1) }
+          return { ...f, ...keep }
+        })
+      }
+    } catch { /* no draft or storage blocked */ }
+    draftReady.current = true
+  }, [])
+  useEffect(() => {
+    if (!emptyForm.current) emptyForm.current = form
+    if (!draftReady.current) return
+    try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(form)) } catch { /* storage blocked: draft lasts for this page only */ }
+  }, [form])
+  const clearForm = () => {
+    setForm(emptyForm.current)
+    nextdueTouched.current = false
+    setSaved(null)
+    setDraftRestored(false)
+    setSigKey((k) => k + 1)
+    try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
+  }
   const [session, setSession] = useState(null)
   const [email, setEmail] = useState('')
   const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
@@ -416,8 +463,24 @@ export default function App({ initialLang } = {}) {
       .select('number, code')
       .single()
     if (error) { setSaveState('error'); return }
+    // Issued: the draft is done, so a reload doesn't offer it again as unsaved.
+    try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
+    setDraftRestored(false)
     setSaved(data)
     setSaveState('idle')
+  }
+
+  const openSignIn = () => {
+    setSignInOpen(true)
+    if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // Pricing: the trial starts with an account, so the buttons open sign-in.
+  const startTrial = (e) => {
+    if (!supabase || session) return // no accounts here, or already signed in: go to the generator
+    e.preventDefault()
+    openSignIn()
   }
 
   const startNew = () => {
@@ -513,7 +576,8 @@ export default function App({ initialLang } = {}) {
   }, [lang, t])
 
   useEffect(() => {
-    const onPop = () => setLang(resolveLang())
+    // A path without a language is the English page, whatever was picked before.
+    const onPop = () => setLang(pathLang() || 'en')
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -654,6 +718,12 @@ export default function App({ initialLang } = {}) {
 
             <div className={`gen-grid show-${pane}`}>
               <div className="gen-form" id="pane-form" role="tabpanel" aria-labelledby="tab-form">
+                {draftRestored && (
+                  <p className="draft-restored" role="status">
+                    {t.draftRestored}{' '}
+                    <button type="button" className="link-btn" onClick={clearForm}>{t.btnClearForm}</button>
+                  </p>
+                )}
                 <form aria-label="Certificate generation form">
                   {eu ? (
                     <fieldset className="form-section">
@@ -712,7 +782,7 @@ export default function App({ initialLang } = {}) {
                         </div>
                         <div className="field-group">
                           <span className="label">{t.labelSignature} <span className="req">*</span></span>
-                          <SignaturePad value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
+                          <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
                         </div>
                       </fieldset>
                     </>
@@ -893,7 +963,7 @@ export default function App({ initialLang } = {}) {
                     </div>
                     <div className="field-group">
                       <span className="label">{t.labelSignature} <span className="optional">{t.optional}</span></span>
-                      <SignaturePad value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
+                      <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
                     </div>
                   </fieldset>
 
@@ -957,19 +1027,19 @@ export default function App({ initialLang } = {}) {
                       {form.template === 'detailed' && (
                         <>
                           <div className="field-group">
-                            <label>{t.labelTemp} <span className="optional">{t.optional}</span></label>
-                            <input type="text" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
+                            <label htmlFor="tempOpt">{t.labelTemp} <span className="optional">{t.optional}</span></label>
+                            <input type="text" id="tempOpt" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
                           </div>
                           <div className="field-group">
-                            <label>{t.labelParts} <span className="optional">{t.optional}</span></label>
-                            <input type="text" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
+                            <label htmlFor="partsOpt">{t.labelParts} <span className="optional">{t.optional}</span></label>
+                            <input type="text" id="partsOpt" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
                           </div>
                         </>
                       )}
                       {form.template === 'photo' && (
                         <div className="field-group">
-                          <label>{t.labelPhoto} <span className="optional">{t.optional}</span></label>
-                          <input type="text" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
+                          <label htmlFor="photoOpt">{t.labelPhoto} <span className="optional">{t.optional}</span></label>
+                          <input type="text" id="photoOpt" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
                         </div>
                       )}
                     </fieldset>
@@ -1021,7 +1091,7 @@ export default function App({ initialLang } = {}) {
                     </>
                   ) : (
                     <>
-                      <button type="button" className="btn" onClick={() => { setSignInOpen(true); if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t.btnSignInToSave}</button>
+                      <button type="button" className="btn" onClick={openSignIn}>{t.btnSignInToSave}</button>
                       <p className="help-text">{t.signInHelp}</p>
                       <p className="draft-print">
                         <button type="button" className="link-btn" onClick={() => window.print()}>{t.btnPrintDraft}</button>
@@ -1050,7 +1120,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featFirst}</li>
                   <li>{t.featSupport}</li>
                 </ul>
-                <a href="#generator" className="btn">{t.btnClaim}</a>
+                <a href="#generator" className="btn" onClick={startTrial}>{t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -1063,9 +1133,10 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href="#generator" className="btn btn-quiet">{t.btnTrial}</a>
+                <a href="#generator" className="btn btn-quiet" onClick={startTrial}>{t.btnTrial}</a>
               </div>
             </div>
+            <p className="help-text price-note">{session ? t.trialNoteSignedIn : t.trialNote}</p>
           </div>
         </section>
 

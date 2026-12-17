@@ -1054,6 +1054,18 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 .sig-clear:disabled { cursor: default; opacity: 0.5; }
 
+/* Pricing: what the trial buttons do */
+.price-note { text-align: center; margin-top: 16px; }
+
+/* Draft brought back from this browser */
+.draft-restored {
+  margin: 0 0 16px; padding: 10px 14px;
+  border-left: 3px solid var(--stamp); background: #eef0f8;
+  font-size: 0.92rem;
+}
+
+/* QR could not be drawn: show the link itself */
+.cert-qr-text { overflow-wrap: anywhere; font-size: 0.6em; }
 .faq-more { margin-top: 1.25rem; }
 .faq-more a, .site-footer a { color: var(--stamp); }
 
