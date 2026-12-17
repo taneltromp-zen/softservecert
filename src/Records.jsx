@@ -87,11 +87,12 @@ function downloadIcs(items, r, filename) {
 function ContactForm({ contact, onSave, onCancel, r }) {
   const [email, setEmail] = useState(contact?.email || '')
   const [phone, setPhone] = useState(contact?.phone || '')
+  const [auto, setAuto] = useState(Boolean(contact?.auto_remind))
   const [state, setState] = useState('idle')
   const submit = async (e) => {
     e.preventDefault()
     setState('saving')
-    const ok = await onSave({ email: email.trim(), phone: phone.trim() })
+    const ok = await onSave({ email: email.trim(), phone: phone.trim(), auto_remind: auto && Boolean(email.trim()) })
     setState(ok ? 'idle' : 'error')
   }
   return (
@@ -108,6 +109,10 @@ function ContactForm({ contact, onSave, onCancel, r }) {
           </label>
         </div>
       </div>
+      <label className="check auto-check">
+        <input type="checkbox" checked={auto && Boolean(email.trim())} disabled={!email.trim()} onChange={(e) => setAuto(e.target.checked)} />
+        <span>{r.autoLabel}</span>
+      </label>
       <p className="help-text">{r.contactPrivate}</p>
       <div className="row-actions">
         <button type="submit" className="btn btn-small" disabled={state === 'saving' || (!email.trim() && !phone.trim())}>{r.saveContact}</button>
@@ -137,6 +142,7 @@ function DueCard({ m, today, lang, r, t, contact, reminded, onStartVisit, onSave
         <p className="due-meta help-text">
           {r.lastVisit}: <span className="num">{fmt(f.date, lang)}</span> ({m.last.number})
           {reminded && <> · {r.reminded} <span className="num">{fmt(reminded.slice(0, 10), lang)}</span></>}
+          {contact?.auto_remind && contact.email && <> · {r.autoOn}</>}
         </p>
       </div>
       <div className="row-actions">
@@ -230,7 +236,7 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
     setState('loading')
     const [c, k, m] = await Promise.all([
       supabase.from('certificates').select('number, code, lang, fields, created_at').order('created_at', { ascending: false }).limit(2000),
-      supabase.from('clients').select('client, location, email, phone'),
+      supabase.from('clients').select('client, location, email, phone, auto_remind'),
       supabase.from('reminders').select('machine_key, due, channel, sent_at').order('sent_at', { ascending: false }).limit(2000),
     ])
     if (c.error) { setState('error'); return }
@@ -255,7 +261,7 @@ export default function Records({ session, lang, t, refreshKey, onStartVisit, on
   ].filter(([, list]) => list.length)
 
   const saveContact = async (m, c) => {
-    const row = { owner_id: session.user.id, client: m.client.trim(), location: m.location.trim(), email: c.email, phone: c.phone, updated_at: new Date().toISOString() }
+    const row = { owner_id: session.user.id, client: m.client.trim(), location: m.location.trim(), email: c.email, phone: c.phone, auto_remind: c.auto_remind, updated_at: new Date().toISOString() }
     const { error } = await supabase.from('clients').upsert(row, { onConflict: 'owner_id,client,location' })
     if (error) return false
     setContacts((list) => [...list.filter((x) => clientKey(x.client, x.location) !== clientKey(row.client, row.location)), row])

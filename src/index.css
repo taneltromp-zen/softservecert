@@ -1214,3 +1214,4 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   .history-print .hp-foot { margin-top: 18pt; font-size: 9pt; color: #333; }
 }
 @media (max-width: 860px) { .contact-form .field-row { grid-template-columns: 1fr; gap: 0; } }
+.auto-check { margin: 4px 0 2px; font-weight: 400; }
