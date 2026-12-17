@@ -662,6 +662,7 @@ export default function App({ initialLang } = {}) {
         <section className="hero" aria-labelledby="hero-heading">
           <div className="container hero-grid">
             <div className="hero-copy">
+              <p className="eyebrow">{t.heroEyebrow}</p>
               <h1 id="hero-heading">{(t.heroTitleBreak || t.heroTitle).replace(/\S+/g, (w) => { const parts = w.split('-'); return parts.length < 3 ? parts.join('\u2011') : parts.slice(0, -1).join('\u2011') + '-' + parts[parts.length - 1] })}</h1>
               <p className="lead">{t.heroLead}</p>
               <div className="hero-actions">
@@ -676,6 +677,24 @@ export default function App({ initialLang } = {}) {
                   <Certificate data={sample} t={t} lang={lang} certNum={sampleNum} tx="0x7a3f…c91e" verifyUrl={verifyLink(sampleNum)} compact />
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="why" aria-labelledby="why-heading">
+          <div className="container narrow">
+            <h2 id="why-heading">{t.whyTitle}</h2>
+            <ul className="why-list">
+              <li>{t.why1}</li>
+              <li>{t.why2}</li>
+              <li>{t.why3}</li>
+            </ul>
+            <div className="proof">
+              <figure className="founder-note">
+                <blockquote>{t.founderNote}</blockquote>
+                <figcaption>{t.founderName}</figcaption>
+              </figure>
+              <a className="proof-link" href={verifyLink(sampleNum)}>{t.proofSample} →</a>
             </div>
           </div>
         </section>
