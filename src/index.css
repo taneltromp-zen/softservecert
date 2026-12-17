@@ -1053,3 +1053,28 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   .sig-clear { min-height: 44px; }
 }
 .sig-clear:disabled { cursor: default; opacity: 0.5; }
+
+.faq-more { margin-top: 1.25rem; }
+.faq-more a, .site-footer a { color: var(--stamp); }
+
+/* Static guide page: /soft-serve-cleaning-rules (scripts/rules-page.mjs) */
+.guide { padding: 2.5rem 1.25rem 4rem; }
+.guide h1 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; margin-bottom: .75rem; }
+.guide h2 { font-family: var(--serif); font-size: 1.5rem; margin: 2.5rem 0 .75rem; }
+.guide h3 { font-size: 1.05rem; margin: 1.5rem 0 .4rem; }
+.guide p, .guide li { line-height: 1.6; }
+.guide p + p { margin-top: .75rem; }
+.guide a { color: var(--stamp); }
+.guide-crumbs, .guide-meta { color: var(--muted); font-size: .9rem; }
+.guide-crumbs { margin-bottom: 1rem; }
+.guide-facts, .guide-sources { padding-left: 1.25rem; display: grid; gap: .6rem; }
+.guide-scroll { overflow-x: auto; margin-top: 1rem; }
+.guide-table { min-width: 640px; }
+.guide-table td, .guide-table th { vertical-align: top; }
+.guide-editions { min-width: 0; max-width: 28rem; }
+.guide-cta { margin-top: 3rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); }
+.guide-cta h2 { margin-top: 0; }
+.guide .btn { color: var(--paper); }
+.guide-table th, .guide-table td { hyphens: manual; overflow-wrap: normal; word-break: normal; }
+.guide-table tbody th { white-space: nowrap; padding-right: 16px; }
+.guide-table tbody th { border-bottom: 1px solid var(--rule); }

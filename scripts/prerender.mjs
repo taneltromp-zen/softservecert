@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { rulesPage, RULES_PATH } from './rules-page.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
@@ -52,5 +53,12 @@ for (const lang of Object.keys(LOCALES)) {
   writeFileSync(out, html)
   console.log(`prerendered /${lang === 'en' ? '' : lang} → ${out.replace(root + '/', '')}`)
 }
+
+// Static guide page: reuse the site's stylesheet, no JavaScript needed.
+const cssTags = (template.match(/<link rel="stylesheet"[^>]*>/g) || []).join('\n    ')
+const rulesOut = resolve(dist, RULES_PATH.slice(1), 'index.html')
+mkdirSync(dirname(rulesOut), { recursive: true })
+writeFileSync(rulesOut, rulesPage(cssTags))
+console.log(`prerendered ${RULES_PATH} → ${rulesOut.replace(root + '/', '')}`)
 
 rmSync(resolve(root, 'dist-ssr'), { recursive: true, force: true })
