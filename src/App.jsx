@@ -155,7 +155,7 @@ function SignaturePad({ value, onChange, t }) {
       />
       <div className="sig-foot">
         <span className="help-text">{t.helpSignature}</span>
-        <button type="button" className="link-btn" onClick={clear} disabled={!value}>{t.btnClearSignature}</button>
+        <button type="button" className="btn btn-quiet btn-small sig-clear" onClick={clear} disabled={!value}>{t.btnClearSignature}</button>
       </div>
     </div>
   )
@@ -590,7 +590,7 @@ export default function App({ initialLang } = {}) {
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
-  const sample = { ...SAMPLE, notes: t.sampleNotes }
+  const sample = { ...SAMPLE, notes: t.sampleNotes, parts: t.sampleParts || SAMPLE.parts }
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
 
@@ -662,7 +662,7 @@ export default function App({ initialLang } = {}) {
         <section className="hero" aria-labelledby="hero-heading">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <h1 id="hero-heading">{t.heroTitle.replace(/\S+/g, (w) => { const parts = w.split('-'); return parts.length < 3 ? parts.join('\u2011') : parts.slice(0, -1).join('\u2011') + '-' + parts[parts.length - 1] })}</h1>
+              <h1 id="hero-heading">{(t.heroTitleBreak || t.heroTitle).replace(/\S+/g, (w) => { const parts = w.split('-'); return parts.length < 3 ? parts.join('\u2011') : parts.slice(0, -1).join('\u2011') + '-' + parts[parts.length - 1] })}</h1>
               <p className="lead">{t.heroLead}</p>
               <div className="hero-actions">
                 <a href="#generator" className="btn">{t.heroCtaGen}</a>
@@ -891,11 +891,11 @@ export default function App({ initialLang } = {}) {
                           )
                         })}
                       </div>
-                      <div className="field-row">
-                        <div className="field-group">
-                          <label htmlFor="sanitizerUs">{st.labelSanitizerUs}</label>
-                          <input type="text" id="sanitizerUs" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={st.phSanitizerUs} />
-                        </div>
+                      <div className="field-group">
+                        <label htmlFor="sanitizerUs">{st.labelSanitizerUs}</label>
+                        <input type="text" id="sanitizerUs" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={st.phSanitizerUs} />
+                      </div>
+                      <div className="field-row field-row-2">
                         <div className="field-group">
                           <label htmlFor="ppmUs">{st.labelPpm}</label>
                           <input type="text" id="ppmUs" name="concentration" value={form.concentration} onChange={handleChange} placeholder={st.phPpm} />
@@ -972,7 +972,7 @@ export default function App({ initialLang } = {}) {
                     <div className="field-group">
                       <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
                       <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
-                      <p className="help-text">{t.helpDate}</p>
+                      {t.helpDate && <p className="help-text">{t.helpDate}</p>}
                     </div>
                     <div className="field-group">
                       <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
@@ -1057,6 +1057,7 @@ export default function App({ initialLang } = {}) {
                   )}
 
                   <p className="help-text form-live">{t.helpLive}</p>
+                  <button type="button" className="btn form-next" onClick={() => { setPane('preview'); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }) }}>{t.btnToPreview}</button>
                 </form>
               </div>
 
