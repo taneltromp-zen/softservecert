@@ -1119,3 +1119,98 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .proof-link { color: var(--stamp); font-weight: 600; text-underline-offset: 3px; }
 .proof-link:focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
 
+
+/* ---------- My records: due list and history (signed-in technicians) ---------- */
+.records { padding: 40px 0 56px; border-bottom: 1px solid var(--rule); }
+.records .subtitle { margin-bottom: 20px; }
+.records-tabs { display: inline-grid; grid-template-columns: 1fr 1fr; margin-bottom: 20px; }
+.records-tabs button {
+  min-height: 44px; padding: 0 22px;
+  font: 600 0.95rem var(--sans);
+  border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.records-tabs button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.records-tabs button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; }
+.records-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.tab-count {
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: #b42318; color: #fff; font-size: 0.78rem; line-height: 22px;
+}
+.records-empty { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; max-width: 640px; }
+.records-empty .h3 { margin-top: 0; }
+.records-empty p { margin-bottom: 14px; }
+.records-none { color: var(--muted); }
+
+.due-group { margin-bottom: 24px; }
+.due-group-title { font: 700 0.85rem var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.due-list { list-style: none; display: grid; gap: 10px; }
+.due-card {
+  background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--rule);
+  border-radius: var(--radius); padding: 14px 16px;
+  display: grid; gap: 10px;
+}
+.due-card.is-soon { border-left-color: var(--stamp); }
+.due-card.is-overdue { border-left-color: #b42318; }
+.due-status { font-weight: 700; }
+.is-overdue .due-status { color: #b42318; }
+.due-status .num { font-weight: 400; color: var(--muted); }
+.due-machine { overflow-wrap: anywhere; }
+.due-meta { margin-top: 2px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row-actions .link-btn { min-height: 36px; }
+.contact-form { border-top: 1px solid var(--rule); padding-top: 12px; }
+.contact-form input { font-weight: 400; margin-top: 6px; }
+.contact-form .field-group { margin-bottom: 8px; }
+.contact-form .row-actions { margin-top: 10px; }
+.records-foot { display: grid; gap: 10px; justify-items: start; }
+
+.records-search { max-width: 520px; }
+.client-block { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); margin-bottom: 10px; }
+.client-block summary {
+  cursor: pointer; padding: 14px 16px; min-height: 48px;
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+}
+.client-name { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; }
+.client-loc { color: var(--muted); }
+.client-print { margin: 0 16px 6px; }
+.machine-block { padding: 6px 16px 16px; border-top: 1px solid var(--rule); }
+.machine-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0; }
+.machine-head .h3 { margin: 0; font-size: 1.1rem; }
+.table-scroll { overflow-x: auto; }
+.visit-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.9rem; table-layout: fixed; }
+.visit-table th:nth-child(1) { width: 17%; }
+.visit-table th:nth-child(2) { width: 19%; }
+.visit-table th:last-child { width: 17%; }
+.visit-table th:nth-last-child(2) { width: 18%; }
+.visit-table th, .visit-table td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.visit-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.visit-table td:first-child, .visit-table td.num { white-space: nowrap; }
+
+.after-issue { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+
+@media (max-width: 860px) {
+  .records { padding: 24px 0 36px; }
+  .records-tabs { display: grid; width: 100%; }
+  .due-card .row-actions .btn { flex: 1 1 calc(50% - 8px); min-height: 44px; }
+  .row-actions .btn-small, .after-issue .btn-small { min-height: 44px; }
+  .row-actions .link-btn { min-height: 44px; }
+  .machine-head .row-actions { width: 100%; }
+  .machine-head .row-actions .btn { flex: 1 1 auto; }
+}
+
+/* Inspector printout of a client's or machine's history (rendered only while printing) */
+.history-print { display: none; }
+@media print {
+  body.print-history > *:not(.history-print) { display: none !important; }
+  body.print-history .history-print { display: block; visibility: visible; font-family: var(--sans); color: #000; }
+  body.print-history .history-print * { visibility: visible; }
+  .history-print h1 { font-family: var(--serif); font-size: 20pt; margin-bottom: 4pt; }
+  .history-print .hp-client { font-size: 12pt; margin-bottom: 14pt; }
+  .history-print h2 { font-family: var(--serif); font-size: 13pt; margin: 14pt 0 6pt; }
+  .history-print .hp-machine { break-inside: avoid-page; }
+  .history-print .visit-table { font-size: 9.5pt; min-width: 0; }
+  .history-print .visit-table th { color: #000; }
+  .history-print .hp-foot { margin-top: 18pt; font-size: 9pt; color: #333; }
+}
+@media (max-width: 860px) { .contact-form .field-row { grid-template-columns: 1fr; gap: 0; } }
