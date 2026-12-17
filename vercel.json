@@ -1,13 +1,44 @@
 {
   "rewrites": [
-    { "source": "/verify", "destination": "/verify.html" },
-    { "source": "/en", "destination": "/index.html" },
-    { "source": "/en/(.*)", "destination": "/index.html" },
-    { "source": "/es", "destination": "/es/index.html" },
-    { "source": "/fr", "destination": "/fr/index.html" },
-    { "source": "/de", "destination": "/de/index.html" },
-    { "source": "/es/(.*)", "destination": "/es/index.html" },
-    { "source": "/fr/(.*)", "destination": "/fr/index.html" },
-    { "source": "/de/(.*)", "destination": "/de/index.html" }
+    {
+      "source": "/verify",
+      "destination": "/verify.html"
+    },
+    {
+      "source": "/soft-serve-cleaning-rules",
+      "destination": "/soft-serve-cleaning-rules/index.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/es",
+      "destination": "/es/index.html"
+    },
+    {
+      "source": "/fr",
+      "destination": "/fr/index.html"
+    },
+    {
+      "source": "/de",
+      "destination": "/de/index.html"
+    },
+    {
+      "source": "/es/(.*)",
+      "destination": "/es/index.html"
+    },
+    {
+      "source": "/fr/(.*)",
+      "destination": "/fr/index.html"
+    },
+    {
+      "source": "/de/(.*)",
+      "destination": "/de/index.html"
+    }
   ]
 }

@@ -1073,13 +1073,14 @@ export default function App({ initialLang } = {}) {
           <div className="container narrow">
             <h2 id="faq-heading">{t.faqTitle}</h2>
             <div className="faq-list">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <details className="faq-item" key={n}>
                   <summary>{t[`faq${n}q`]}</summary>
                   <div className="faq-content"><div><p>{t[`faq${n}a`]}</p></div></div>
                 </details>
               ))}
             </div>
+            {t.guideLink && <p className="faq-more"><a href="/soft-serve-cleaning-rules">{t.guideLink} →</a></p>}
           </div>
         </section>
       </main>
@@ -1087,6 +1088,7 @@ export default function App({ initialLang } = {}) {
       <footer className="site-footer">
         <div className="container">
           {t.footer}
+          {t.guideLink && <> · <a href="/soft-serve-cleaning-rules">{t.guideLink}</a></>}
         </div>
       </footer>
     </>
