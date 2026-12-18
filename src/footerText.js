@@ -1,7 +1,7 @@
 // Footer text for the app (App.jsx) and the static rules pages (scripts/rules-i18n.mjs).
 // Plain crawlable links: product sections, the cleaning rules for the visitor's
 // language, the four language versions, and share links that need no scripts.
-export const SITE = 'https://softservecert.vercel.app'
+export const SITE = 'https://softservecert.com'
 export const HOME = { en: '/', es: '/es', fr: '/fr', de: '/de' }
 export const RULES = {
   en: '/us-soft-serve-cleaning-rules',

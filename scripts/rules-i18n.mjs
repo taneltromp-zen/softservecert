@@ -8,7 +8,7 @@ import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks, rulePagesFor,
 
 export { EU_RULES_EN }
 
-export const SITE = 'https://softservecert.vercel.app'
+export const SITE = 'https://softservecert.com'
 
 export const RULES_PATHS = {
   en: '/us-soft-serve-cleaning-rules',

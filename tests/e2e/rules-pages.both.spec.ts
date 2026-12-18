@@ -22,9 +22,9 @@ for (const [lang, p] of Object.entries(PAGES)) {
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator(`a[href*="${p.source}"]`).first()).toBeAttached()
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.vercel.app${p.path}`)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.com${p.path}`)
     for (const [code, other] of Object.entries(PAGES)) {
-      await expect(page.locator(`link[rel="alternate"][hreflang="${code}"]`)).toHaveAttribute('href', `https://softservecert.vercel.app${other.path}`)
+      await expect(page.locator(`link[rel="alternate"][hreflang="${code}"]`)).toHaveAttribute('href', `https://softservecert.com${other.path}`)
     }
     const current = page.locator('.lang-switch a[aria-current="page"]')
     await expect(current).toHaveAttribute('href', p.path)
@@ -85,7 +85,7 @@ test('the footer lists every rules page, the EU one in English too', async ({ pa
 test('the English EU rules page cites EUR-Lex and links each country page', async ({ page }) => {
   await page.goto(EU_EN)
   await expect(page.locator('h1')).toContainText('European Union')
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.vercel.app${EU_EN}`)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.com${EU_EN}`)
   await expect(page.locator('main a[href*="eur-lex.europa.eu/eli/reg/2004/852"][href$="/eng"]').first()).toBeAttached()
   for (const lang of ['es', 'fr', 'de'] as const) await expect(page.locator(`main a[href="${PAGES[lang].path}"]`)).toHaveCount(1)
   await expect(page.locator('main')).not.toContainText('daily by law')

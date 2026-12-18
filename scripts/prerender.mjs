@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
 const { render, translations } = await import(pathToFileURL(resolve(root, 'dist-ssr/entry-server.js')).href)
 
-const SITE = 'https://softservecert.vercel.app'
+const SITE = 'https://softservecert.com'
 const LOCALES = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', de: 'de_DE' }
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
 
