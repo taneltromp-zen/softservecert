@@ -26,5 +26,5 @@ button.addEventListener('click', async () => {
     msg.textContent = 'This link was already used or has expired. Request a new one from the site.'
     return
   }
-  location.replace('/#generator')
+  location.replace('/#account')
 })
