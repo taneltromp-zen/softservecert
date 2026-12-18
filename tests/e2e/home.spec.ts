@@ -90,7 +90,7 @@ test.describe('languages', () => {
 })
 
 test('the state cleaning rules page is served', async ({ page }) => {
-  await page.goto('/soft-serve-cleaning-rules')
+  await page.goto('/us-soft-serve-cleaning-rules')
   await expect(page).toHaveTitle(/Cleaning Rules by US State/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByText('Ohio').first()).toBeVisible()

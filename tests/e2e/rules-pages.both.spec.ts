@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test'
 
 // One cleaning-rules page per language, each about that country's rules.
+const EU_EN = '/eu-soft-serve-cleaning-rules'
+
 const PAGES = {
-  en: { path: '/soft-serve-cleaning-rules', title: /Cleaning Rules by US State/, source: 'codes.ohio.gov' },
+  en: { path: '/us-soft-serve-cleaning-rules', title: /Cleaning Rules by US State/, source: 'codes.ohio.gov' },
   es: { path: '/es/normas-limpieza-maquinas-helado-soft', title: /helado soft en España/, source: 'www.boe.es' },
   fr: { path: '/fr/regles-nettoyage-machines-glace-italienne', title: /glace italienne : règles en France/, source: 'service-public.gouv.fr' },
   de: { path: '/de/softeis-maschinen-reinigung-vorschriften', title: /Vorschriften in Deutschland/, source: 'lgl.bayern.de' },
@@ -58,8 +60,60 @@ test('picking a language on a rules page goes to that country\'s page and is rem
 test('each language of the site links to its own rules page', async ({ page }) => {
   for (const lang of ['en', 'es', 'fr', 'de'] as const) {
     await page.goto(lang === 'en' ? '/en' : `/${lang}`)
-    // Linked once, under the FAQ, not again in the footer
+    // Linked once, in the footer, as the first rules link
     await expect(page.locator(`a[href="${PAGES[lang].path}"]`)).toHaveCount(1)
-    await expect(page.locator(`.faq-more a[href="${PAGES[lang].path}"]`)).toBeAttached()
+    await expect(page.locator('footer.site-footer .footer-cols > div:nth-child(2) li:first-child a')).toHaveAttribute('href', PAGES[lang].path)
   }
+})
+
+test('the old US rules address moves permanently to the one with "us" in it', async ({ page }) => {
+  const res = await page.request.get('/soft-serve-cleaning-rules', { maxRedirects: 0 })
+  expect(res.status()).toBe(308)
+  expect(res.headers().location).toBe(PAGES.en.path)
+  await page.goto('/soft-serve-cleaning-rules')
+  await expect(page).toHaveURL(new RegExp(`${PAGES.en.path}$`))
+})
+
+test('the footer lists every rules page, the EU one in English too', async ({ page }) => {
+  for (const path of ['/', '/de', PAGES.es.path, EU_EN]) {
+    await page.goto(path)
+    const footer = page.locator('footer.site-footer')
+    for (const href of [PAGES.en.path, EU_EN, PAGES.es.path, PAGES.fr.path, PAGES.de.path]) await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1)
+  }
+})
+
+test('the English EU rules page cites EUR-Lex and links each country page', async ({ page }) => {
+  await page.goto(EU_EN)
+  await expect(page.locator('h1')).toContainText('European Union')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.vercel.app${EU_EN}`)
+  await expect(page.locator('main a[href*="eur-lex.europa.eu/eli/reg/2004/852"][href$="/eng"]').first()).toBeAttached()
+  for (const lang of ['es', 'fr', 'de'] as const) await expect(page.locator(`main a[href="${PAGES[lang].path}"]`)).toHaveCount(1)
+  await expect(page.locator('main')).not.toContainText('daily by law')
+})
+
+test('a link to another country\'s rules in the footer is not bounced back by the saved language', async ({ page }) => {
+  await page.goto('/es')
+  await page.evaluate(() => window.localStorage.setItem('ssc-lang', 'es'))
+  await page.goto(PAGES.es.path)
+  await page.locator(`footer a[href="${PAGES.fr.path}"]`).click()
+  await expect(page).toHaveURL(new RegExp(`${PAGES.fr.path}$`))
+})
+
+test('the footer links every language, the product sections and share targets, on the site and the rules pages', async ({ page }) => {
+  for (const path of ['/es', PAGES.fr.path]) {
+    await page.goto(path)
+    const footer = page.locator('footer.site-footer')
+    for (const [code, href] of [['en', '/'], ['es', '/es'], ['fr', '/fr'], ['de', '/de']]) await expect(footer.locator(`.footer-langs a[hreflang="${code}"]`)).toHaveAttribute('href', href)
+    await expect(footer.locator('a[href="/verify"]')).toHaveCount(1)
+    await expect(footer.locator('a[href*="linkedin.com/sharing"]')).toHaveCount(1)
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(1)
+    await expect(footer).toContainText('© 2026 SoftServeCert')
+  }
+})
+
+test('picking a language in the footer is remembered', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('footer .footer-langs a[hreflang="de"]').click()
+  await expect(page).toHaveURL(/\/de$/)
+  expect(await page.evaluate(() => window.localStorage.getItem('ssc-lang'))).toBe('de')
 })

@@ -4,10 +4,14 @@
 // the right one, and a visitor who picked a language on the site is sent to that
 // language's page instead of seeing another country's rules.
 
+import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks, rulePagesFor, EU_RULES_EN } from '../src/footerText.js'
+
+export { EU_RULES_EN }
+
 export const SITE = 'https://softservecert.vercel.app'
 
 export const RULES_PATHS = {
-  en: '/soft-serve-cleaning-rules',
+  en: '/us-soft-serve-cleaning-rules',
   es: '/es/normas-limpieza-maquinas-helado-soft',
   fr: '/fr/regles-nettoyage-machines-glace-italienne',
   de: '/de/softeis-maschinen-reinigung-vorschriften',
@@ -59,12 +63,12 @@ export function languageRedirect(lang) {
 }
 
 /** Header with the site nav and a language switch that links to the other rules pages. */
-export function header(lang) {
+export function header(lang, markCurrent = true) {
   const n = NAV[lang]
   const home = HOME_PATHS[lang]
   const homeHash = home === '/' ? '/' : home
   const links = Object.keys(RULES_PATHS).map((code) => {
-    const current = code === lang ? ' aria-current="page"' : ''
+    const current = markCurrent && code === lang ? ' aria-current="page"' : ''
     return `<a href="${RULES_PATHS[code]}" hreflang="${code}" lang="${code}" data-lang="${code}"${current}><span class="flag">${FLAGS[code]}</span>${code.toUpperCase()}<span class="sr-only">, ${esc(LANG_NAMES[code])}</span></a>`
   }).join('')
   return `<header class="site-header"><div class="container header-inner">
@@ -78,5 +82,32 @@ export function header(lang) {
 
 /** Clicking a language link saves the choice, so the site and the rules pages agree. */
 export function languageSaveScript() {
-  return `<script>document.querySelectorAll('.lang-switch a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
+  return `<script>document.querySelectorAll('.lang-switch a[data-lang], .guide a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
+}
+
+/** Same footer as the app (src/App.jsx SiteFooter), as static HTML. */
+export function footer(lang, currentPath = RULES_PATHS[lang]) {
+  const f = FOOTER_TEXT[lang]
+  const home = HOME_PATHS[lang]
+  const hash = (id) => (home === '/' ? `/#${id}` : `${home}#${id}`)
+  const langs = Object.keys(HOME_PATHS).map((code) => `<li><a href="${HOME_PATHS[code]}" hreflang="${code}" lang="${code}" data-lang="${code}"${code === lang ? ' aria-current="page"' : ''}>${esc(FOOTER_LANG_NAMES[code])}</a></li>`).join('')
+  const rules = rulePagesFor(lang).map(([key, pageLang, path]) => `<li><a href="${path}" hreflang="${pageLang}"${pageLang === lang ? '' : ` data-lang="${pageLang}"`}${path === currentPath ? ' aria-current="page"' : ''}>${esc(f.rulesLinks[key])}</a></li>`).join('')
+  const share = shareLinks(lang).map(([name, href]) => `<li><a href="${esc(href)}"${href.startsWith('mailto:') ? '' : ' target="_blank"'} rel="noopener noreferrer nofollow">${esc(name)}</a></li>`).join('')
+  return `<footer class="site-footer"><div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="${home}"><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
+        <p>${esc(f.tagline)}</p>
+      </div>
+      <nav class="footer-cols" aria-label="${esc(f.product)}">
+        <div><h2 class="footer-h">${esc(f.product)}</h2><ul><li><a href="${hash('generator')}">${esc(f.generator)}</a></li><li><a href="${hash('pricing')}">${esc(f.pricing)}</a></li><li><a href="${hash('faq')}">${esc(f.faq)}</a></li><li><a href="/verify">${esc(f.verify)}</a></li></ul></div>
+        <div><h2 class="footer-h">${esc(f.rules)}</h2><ul>${rules}</ul></div>
+        <div><h2 class="footer-h">${esc(f.language)}</h2><ul class="footer-langs">${langs}</ul></div>
+      </nav>
+      <div class="footer-share">
+        <h2 class="footer-h">${esc(f.share)}</h2>
+        <ul>${share}<li><button type="button" data-copy="${SITE}${home === '/' ? '/' : home}" data-copied="${esc(f.copied)}">${esc(f.copy)}</button></li></ul>
+      </div>
+      <p class="footer-legal"><span>© 2026 SoftServeCert</span> <span>${esc(f.disclaimer)}</span></p>
+    </div></footer>
+    <script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){var t=b.textContent;b.textContent=b.getAttribute('data-copied');setTimeout(function(){b.textContent=t},2000)})})});document.querySelectorAll('.footer-cols a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
 }
