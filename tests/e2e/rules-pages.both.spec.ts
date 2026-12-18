@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test'
+
+// One cleaning-rules page per language, each about that country's rules.
+const PAGES = {
+  en: { path: '/soft-serve-cleaning-rules', title: /Cleaning Rules by US State/, source: 'codes.ohio.gov' },
+  es: { path: '/es/normas-limpieza-maquinas-helado-soft', title: /helado soft en España/, source: 'www.boe.es' },
+  fr: { path: '/fr/regles-nettoyage-machines-glace-italienne', title: /glace italienne : règles en France/, source: 'service-public.gouv.fr' },
+  de: { path: '/de/softeis-maschinen-reinigung-vorschriften', title: /Vorschriften in Deutschland/, source: 'lgl.bayern.de' },
+} as const
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)[^/]+\//, (route) => route.abort())
+})
+
+for (const [lang, p] of Object.entries(PAGES)) {
+  test(`${lang} rules page is served with its own sources and links to the other languages`, async ({ page }) => {
+    await page.goto(p.path)
+    await expect(page).toHaveURL(new RegExp(`${p.path}$`))
+    await expect(page).toHaveTitle(p.title)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator(`a[href*="${p.source}"]`).first()).toBeAttached()
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.vercel.app${p.path}`)
+    for (const [code, other] of Object.entries(PAGES)) {
+      await expect(page.locator(`link[rel="alternate"][hreflang="${code}"]`)).toHaveAttribute('href', `https://softservecert.vercel.app${other.path}`)
+    }
+    const current = page.locator('.lang-switch a[aria-current="page"]')
+    await expect(current).toHaveAttribute('href', p.path)
+    await expect(current).toBeVisible()
+  })
+}
+
+test('the EU pages never claim a daily cleaning duty in law', async ({ page }) => {
+  for (const lang of ['es', 'fr', 'de'] as const) {
+    await page.goto(PAGES[lang].path)
+    await expect(page.locator('main')).toContainText('852/2004')
+    await expect(page.locator('main')).not.toContainText(/FDA|Food Code/)
+  }
+})
+
+test('a visitor who picked German on the site sees the German rules page, not the US one', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('ssc-lang', 'de'))
+  await page.goto(PAGES.en.path)
+  await expect(page).toHaveURL(new RegExp(`${PAGES.de.path}$`))
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+})
+
+test('picking a language on a rules page goes to that country\'s page and is remembered', async ({ page }) => {
+  await page.goto(PAGES.en.path)
+  await page.locator('.lang-switch a[data-lang="es"]').click()
+  await expect(page).toHaveURL(new RegExp(`${PAGES.es.path}$`))
+  expect(await page.evaluate(() => window.localStorage.getItem('ssc-lang'))).toBe('es')
+  // Going back to the US page now sends the visitor to the Spanish rules again.
+  await page.goto(PAGES.en.path)
+  await expect(page).toHaveURL(new RegExp(`${PAGES.es.path}$`))
+})
+
+test('each language of the site links to its own rules page', async ({ page }) => {
+  for (const lang of ['en', 'es', 'fr', 'de'] as const) {
+    await page.goto(lang === 'en' ? '/en' : `/${lang}`)
+    await expect(page.locator(`footer a[href="${PAGES[lang].path}"]`)).toBeAttached()
+  }
+})

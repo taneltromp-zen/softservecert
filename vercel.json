@@ -9,6 +9,18 @@
       "destination": "/soft-serve-cleaning-rules/index.html"
     },
     {
+      "source": "/es/normas-limpieza-maquinas-helado-soft",
+      "destination": "/es/normas-limpieza-maquinas-helado-soft/index.html"
+    },
+    {
+      "source": "/fr/regles-nettoyage-machines-glace-italienne",
+      "destination": "/fr/regles-nettoyage-machines-glace-italienne/index.html"
+    },
+    {
+      "source": "/de/softeis-maschinen-reinigung-vorschriften",
+      "destination": "/de/softeis-maschinen-reinigung-vorschriften/index.html"
+    },
+    {
       "source": "/en",
       "destination": "/index.html"
     },

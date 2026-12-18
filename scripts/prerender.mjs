@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { rulesPage, RULES_PATH } from './rules-page.mjs'
+import { euRulesPage, EU_RULES_LANGS } from './eu-rules-pages.mjs'
+import { RULES_PATHS } from './rules-i18n.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
@@ -60,5 +62,13 @@ const rulesOut = resolve(dist, RULES_PATH.slice(1), 'index.html')
 mkdirSync(dirname(rulesOut), { recursive: true })
 writeFileSync(rulesOut, rulesPage(cssTags))
 console.log(`prerendered ${RULES_PATH} → ${rulesOut.replace(root + '/', '')}`)
+
+// Spanish, French and German rules pages, one per country.
+for (const lang of EU_RULES_LANGS) {
+  const out = resolve(dist, RULES_PATHS[lang].slice(1), 'index.html')
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, euRulesPage(lang, cssTags))
+  console.log(`prerendered ${RULES_PATHS[lang]} → ${out.replace(root + '/', '')}`)
+}
 
 rmSync(resolve(root, 'dist-ssr'), { recursive: true, force: true })
