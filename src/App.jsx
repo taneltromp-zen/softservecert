@@ -1,4 +1,4 @@
-import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor } from './footerText.js'
+import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, SHARE_ICONS } from './footerText.js'
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
@@ -245,16 +245,21 @@ function SiteFooter({ lang }) {
         <div className="footer-share">
           <h2 className="footer-h">{f.share}</h2>
           <ul>
-            {shareLinks(lang).map(([name, href]) => (
-              <li key={name}><a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer nofollow">{name}</a></li>
+            {shareLinks(lang).map(([name, href, key]) => (
+              <li key={name}><a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer nofollow"><ShareIcon name={key} />{name}</a></li>
             ))}
-            <li><button type="button" onClick={copy}>{copied ? f.copied : f.copy}</button></li>
+            <li><button type="button" onClick={copy}><ShareIcon name="copy" /><span>{copied ? f.copied : f.copy}</span></button></li>
           </ul>
         </div>
         <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span></p>
       </div>
     </footer>
   )
+}
+
+function ShareIcon({ name }) {
+  const [color, inner] = SHARE_ICONS[name]
+  return <svg className="share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style={{ color }} dangerouslySetInnerHTML={{ __html: inner }} />
 }
 
 function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false, layout = [] }) {
