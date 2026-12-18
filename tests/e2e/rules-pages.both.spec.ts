@@ -106,7 +106,8 @@ test('the footer links every language, the product sections and share targets, o
     for (const [code, href] of [['en', '/'], ['es', '/es'], ['fr', '/fr'], ['de', '/de']]) await expect(footer.locator(`.footer-langs a[hreflang="${code}"]`)).toHaveAttribute('href', href)
     await expect(footer.locator('a[href="/verify"]')).toHaveCount(1)
     await expect(footer.locator('a[href*="linkedin.com/sharing"]')).toHaveCount(1)
-    await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(1)
+    await expect(footer.locator('a[href="mailto:info@softservecert.com"]')).toHaveCount(1)
+    await expect(footer.locator('a[href^="mailto:?"]')).toHaveCount(1)
     await expect(footer).toContainText('© 2026 SoftServeCert')
   }
 })

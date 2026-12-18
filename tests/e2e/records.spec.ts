@@ -20,7 +20,7 @@ test.describe('my records (signed in)', () => {
     await page.goto('/')
     const rec = new Records(page)
     await expect(rec.section.getByRole('heading', { name: 'Your clients and machines' })).toBeVisible()
-    await expect(page.getByText(signedIn.user.email)).toBeVisible()
+    await expect(page.getByRole('link', { name: signedIn.user.email })).toBeVisible()
 
     const groups = rec.section.locator('.due-group')
     await expect(groups.locator('.due-group-title')).toHaveText(['Overdue', 'Next 7 days', 'Later'])

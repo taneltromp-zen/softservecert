@@ -156,6 +156,25 @@ export class FakeSupabase {
         return json(200, [])
       }
     }
+    // Stored certificate QR images. The verify page loads the public URL, and
+    // saving a certificate uploads the PNG.
+    const qr = /^\/storage\/v1\/object\/(?:public\/)?certificate-qr\/?(.*)$/.exec(p)
+    if (qr) {
+      const path = decodeURIComponent(qr[1])
+      if (req.method() === 'POST' || req.method() === 'PUT') {
+        this.files.set(path, Number(req.headers()['content-length'] || 0))
+        return json(200, { Key: `certificate-qr/${path}`, Id: path })
+      }
+      if (req.method() === 'GET' || req.method() === 'HEAD') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'image/png',
+          headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=31536000' },
+          body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
+        })
+      }
+    }
+
     return this.miss(route, req)
   }
 
