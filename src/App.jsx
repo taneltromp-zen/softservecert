@@ -1243,7 +1243,6 @@ export default function App({ initialLang } = {}) {
       <footer className="site-footer">
         <div className="container">
           {t.footer}
-          {t.guideLink && <> · <a href={t.guidePath}>{t.guideLink}</a></>}
         </div>
       </footer>
     </>
