@@ -58,6 +58,8 @@ test('picking a language on a rules page goes to that country\'s page and is rem
 test('each language of the site links to its own rules page', async ({ page }) => {
   for (const lang of ['en', 'es', 'fr', 'de'] as const) {
     await page.goto(lang === 'en' ? '/en' : `/${lang}`)
-    await expect(page.locator(`footer a[href="${PAGES[lang].path}"]`)).toBeAttached()
+    // Linked once, under the FAQ, not again in the footer
+    await expect(page.locator(`a[href="${PAGES[lang].path}"]`)).toHaveCount(1)
+    await expect(page.locator(`.faq-more a[href="${PAGES[lang].path}"]`)).toBeAttached()
   }
 })
