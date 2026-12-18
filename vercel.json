@@ -9,8 +9,8 @@
       "destination": "/eu-soft-serve-cleaning-rules/index.html"
     },
     {
-      "source": "/soft-serve-cleaning-rules",
-      "destination": "/soft-serve-cleaning-rules/index.html"
+      "source": "/us-soft-serve-cleaning-rules",
+      "destination": "/us-soft-serve-cleaning-rules/index.html"
     },
     {
       "source": "/es/normas-limpieza-maquinas-helado-soft",
@@ -55,6 +55,13 @@
     {
       "source": "/de/(.*)",
       "destination": "/de/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/soft-serve-cleaning-rules",
+      "destination": "/us-soft-serve-cleaning-rules",
+      "permanent": true
     }
   ]
 }

@@ -11,7 +11,7 @@ export { EU_RULES_EN }
 export const SITE = 'https://softservecert.vercel.app'
 
 export const RULES_PATHS = {
-  en: '/soft-serve-cleaning-rules',
+  en: '/us-soft-serve-cleaning-rules',
   es: '/es/normas-limpieza-maquinas-helado-soft',
   fr: '/fr/regles-nettoyage-machines-glace-italienne',
   de: '/de/softeis-maschinen-reinigung-vorschriften',

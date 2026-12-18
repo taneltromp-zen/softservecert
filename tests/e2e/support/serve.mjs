@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const dist = join(root, 'dist')
 const port = Number(process.argv[2] || process.env.PORT || 4173)
-const { rewrites = [] } = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'))
+const { rewrites = [], redirects = [] } = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'))
 
 // vercel.json sources use path-to-regexp style; these only need literal paths and (.*).
 const rules = rewrites.map(({ source, destination }) => ({
@@ -37,6 +37,12 @@ async function file(path) {
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost')
+  // Vercel applies redirects before anything else (literal sources only here).
+  const moved = redirects.find((r) => r.source === pathname)
+  if (moved) {
+    res.writeHead(moved.permanent ? 308 : 307, { Location: moved.destination })
+    return res.end()
+  }
   // Vercel serves a real file first, then applies rewrites, then 404s.
   let hit = pathname !== '/' && (await file(decodeURIComponent(pathname)))
   if (!hit) {

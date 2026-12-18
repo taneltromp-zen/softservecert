@@ -1069,7 +1069,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .faq-more { margin-top: 1.25rem; }
 .faq-more a, .site-footer a { color: var(--stamp); }
 
-/* Static guide page: /soft-serve-cleaning-rules (scripts/rules-page.mjs) */
+/* Static guide page: /us-soft-serve-cleaning-rules (scripts/rules-page.mjs) */
 .guide { padding: 2.5rem 1.25rem 4rem; }
 .guide h1 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; margin-bottom: .75rem; }
 .guide h2 { font-family: var(--serif); font-size: 1.5rem; margin: 2.5rem 0 .75rem; }

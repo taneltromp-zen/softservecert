@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 const EU_EN = '/eu-soft-serve-cleaning-rules'
 
 const PAGES = {
-  en: { path: '/soft-serve-cleaning-rules', title: /Cleaning Rules by US State/, source: 'codes.ohio.gov' },
+  en: { path: '/us-soft-serve-cleaning-rules', title: /Cleaning Rules by US State/, source: 'codes.ohio.gov' },
   es: { path: '/es/normas-limpieza-maquinas-helado-soft', title: /helado soft en España/, source: 'www.boe.es' },
   fr: { path: '/fr/regles-nettoyage-machines-glace-italienne', title: /glace italienne : règles en France/, source: 'service-public.gouv.fr' },
   de: { path: '/de/softeis-maschinen-reinigung-vorschriften', title: /Vorschriften in Deutschland/, source: 'lgl.bayern.de' },
@@ -64,6 +64,14 @@ test('each language of the site links to its own rules page', async ({ page }) =
     await expect(page.locator(`a[href="${PAGES[lang].path}"]`)).toHaveCount(1)
     await expect(page.locator('footer.site-footer .footer-cols > div:nth-child(2) li:first-child a')).toHaveAttribute('href', PAGES[lang].path)
   }
+})
+
+test('the old US rules address moves permanently to the one with "us" in it', async ({ page }) => {
+  const res = await page.request.get('/soft-serve-cleaning-rules', { maxRedirects: 0 })
+  expect(res.status()).toBe(308)
+  expect(res.headers().location).toBe(PAGES.en.path)
+  await page.goto('/soft-serve-cleaning-rules')
+  await expect(page).toHaveURL(new RegExp(`${PAGES.en.path}$`))
 })
 
 test('the footer lists every rules page, the EU one in English too', async ({ page }) => {

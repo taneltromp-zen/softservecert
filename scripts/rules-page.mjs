@@ -1,4 +1,4 @@
-// Builds /soft-serve-cleaning-rules: a static, sourced guide to how often soft-serve
+// Builds /us-soft-serve-cleaning-rules: a static, sourced guide to how often soft-serve
 // and frozen-yogurt machines must be cleaned in the US. Plain HTML so search engines
 // and AI assistants can read and cite it. Facts come from src/stateRules.js and
 // docs/US-REGULATIONS.md; update both together.

@@ -148,7 +148,7 @@ export const translations = {
     faq7q: "Is there an official soft-serve machine cleaning certificate?",
     faq7a: "No. No US federal or state agency issues or licenses a soft-serve cleaning certificate. The legal duty to keep the machine clean sits with the food business under its state food code, which is based on the FDA Food Code (section 4-602.11 sets how often equipment is cleaned). A Certificate of Service is the technician's record of what was cleaned, when, how and by whom; it supports the operator at an inspection but does not replace it.",
     guideLink: "Soft-serve machine cleaning rules by US state, with sources",
-    guidePath: "/soft-serve-cleaning-rules",
+    guidePath: "/us-soft-serve-cleaning-rules",
     colField: "Field",
     colPurpose: "Purpose",
     rowCert: "Certificate number",
