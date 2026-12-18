@@ -5,6 +5,14 @@
       "destination": "/verify.html"
     },
     {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
       "source": "/eu-soft-serve-cleaning-rules",
       "destination": "/eu-soft-serve-cleaning-rules/index.html"
     },

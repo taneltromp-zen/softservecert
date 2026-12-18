@@ -31,6 +31,8 @@ export const FOOTER_TEXT = {
     email: 'Email', copy: 'Copy link', copied: 'Link copied',
     disclaimer: 'Not affiliated with the FDA or any health department. Certificates are service records, not official permits.',
     contact: 'Contact',
+    privacy: 'Privacy',
+    terms: 'Terms',
   },
   es: {
     tagline: 'SoftServeCert crea registros de higiene numerados, con un código QR que cualquiera puede comprobar, para técnicos de máquinas de helado soft y de yogur helado.',
@@ -41,6 +43,8 @@ export const FOOTER_TEXT = {
     email: 'Correo', copy: 'Copiar enlace', copied: 'Enlace copiado',
     disclaimer: 'Sin vínculo con ninguna autoridad sanitaria. Los registros documentan el servicio; no son permisos oficiales.',
     contact: 'Contacto',
+    privacy: 'Privacidad',
+    terms: 'Condiciones',
   },
   fr: {
     tagline: 'SoftServeCert crée des enregistrements d’hygiène numérotés, avec un QR code que chacun peut vérifier, pour les techniciens des machines à glace à l’italienne et à frozen yogurt.',
@@ -51,6 +55,8 @@ export const FOOTER_TEXT = {
     email: 'E-mail', copy: 'Copier le lien', copied: 'Lien copié',
     disclaimer: 'Sans lien avec une autorité sanitaire. Les enregistrements attestent l’intervention ; ce ne sont pas des autorisations officielles.',
     contact: 'Contact',
+    privacy: 'Confidentialité',
+    terms: 'Conditions',
   },
   de: {
     tagline: 'SoftServeCert erstellt nummerierte Hygienenachweise mit QR-Code zur Prüfung für Reinigungstechniker von Softeis- und Frozen-Yogurt-Maschinen.',
@@ -61,6 +67,8 @@ export const FOOTER_TEXT = {
     email: 'E-Mail', copy: 'Link kopieren', copied: 'Link kopiert',
     disclaimer: 'Keine Verbindung zu einer Behörde. Die Nachweise belegen die Leistung; sie sind keine amtlichen Genehmigungen.',
     contact: 'Kontakt',
+    privacy: 'Datenschutz',
+    terms: 'AGB',
   },
 }
 

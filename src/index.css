@@ -1324,6 +1324,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 .footer-share a:hover, .footer-share button:hover { border-color: var(--stamp); color: var(--stamp); text-decoration: none; }
 .footer-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; font-size: 0.82rem; }
+.footer-legal a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .footer-inner { grid-template-columns: 1fr; }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }

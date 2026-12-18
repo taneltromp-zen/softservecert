@@ -291,7 +291,7 @@ function SiteFooter({ lang }) {
             <li><button type="button" onClick={copy}><ShareIcon name="copy" /><span>{copied ? f.copied : f.copy}</span></button></li>
           </ul>
         </div>
-        <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span></p>
+        <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span> <a href="/privacy">{f.privacy}</a> <a href="/terms">{f.terms}</a></p>
       </div>
     </footer>
   )
@@ -553,7 +553,14 @@ export default function App({ initialLang } = {}) {
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      if (event === 'SIGNED_IN' && window.__sscFromEmail) {
+        window.__sscFromEmail = false
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#generator`)
+        document.getElementById('generator')?.scrollIntoView()
+      }
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -562,7 +569,7 @@ export default function App({ initialLang } = {}) {
     setSaveState('sending')
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}#generator` },
+      options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}` },
     })
     setSaveState(error ? 'error' : 'sent')
   }
@@ -1353,6 +1360,7 @@ export default function App({ initialLang } = {}) {
               </div>
             </div>
             <p className="help-text price-note">{session ? t.trialNoteSignedIn : t.trialNote}</p>
+            <p className="help-text price-note">{t.sellerLine} <a href="/terms">{FOOTER_TEXT[lang].terms}</a> · <a href="/privacy">{FOOTER_TEXT[lang].privacy}</a></p>
           </div>
         </section>
 
