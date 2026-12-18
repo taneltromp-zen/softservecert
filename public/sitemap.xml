@@ -31,4 +31,34 @@
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://softservecert.com/us-soft-serve-cleaning-rules</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://softservecert.com/us-soft-serve-cleaning-rules"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://softservecert.com/es/normas-limpieza-maquinas-helado-soft"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://softservecert.com/fr/regles-nettoyage-machines-glace-italienne"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://softservecert.com/de/softeis-maschinen-reinigung-vorschriften"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://softservecert.com/us-soft-serve-cleaning-rules"/>
+  </url>
+  <url>
+    <loc>https://softservecert.com/eu-soft-serve-cleaning-rules</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://softservecert.com/es/normas-limpieza-maquinas-helado-soft</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://softservecert.com/fr/regles-nettoyage-machines-glace-italienne</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://softservecert.com/de/softeis-maschinen-reinigung-vorschriften</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
