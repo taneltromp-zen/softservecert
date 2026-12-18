@@ -1,26 +1,18 @@
 # SoftServeCert
 
-> Certificates of Service for soft-serve and frozen-yogurt machine sanitation technicians, with US state cleaning rules built in.
+> Certificates of Service for soft-serve sanitation technicians.
 
-SoftServeCert lets solo and small independent soft-serve and frozen-yogurt cleaners generate sequentially numbered Certificates of Service with a public QR verification link. The form sets the next due date from the client's US state and machine type (daily for standard machines, up to 14 days for heat-treatment machines) and lists the cleaning steps health departments expect. Spanish, French and German versions produce an EU food-hygiene record under Regulation (EC) No 852/2004.
+SoftServeCert lets solo and small independent soft-serve cleaners generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.
 
-Pricing: $49 per month, or $29 per month for the first 200 businesses (founding members). Both plans have the same features. An on-chain badge is planned; the one on the sample certificate is a demo.
+## Key pages
 
-## Key facts
+- [Home / Generator](https://softservecert.com/)
+- [Verify a certificate](https://softservecert.com/verify)
 
-- No US federal or state agency issues or licenses a soft-serve cleaning certificate. The food business holds the duty to clean; a certificate of service is the technician's record of the work.
-- FDA Food Code § 4-602.11: food-contact equipment is cleaned at least every 4 hours, or every 24 hours when held at 41°F (5°C) or below.
-- Spain, France and Germany set no fixed cleaning interval for soft-serve machines in law. EU Regulation (EC) No 852/2004, Annex II, Chapter V, requires food-contact equipment to be cleaned and, where necessary, disinfected "at a frequency sufficient to avoid any risk of contamination"; the business sets the frequency in its HACCP plan (usually from the machine manufacturer's instructions) and keeps records (Article 5).
-- Heat-treatment freezers: full cleaning at least every 14 days in Ohio (Ohio Adm. Code 3717-1-08.1) and Pennsylvania (7 Pa. Code § 39.54); longer only with NSF/ANSI 6 certification for that interval or written health-department approval.
+## What it does
 
-## Pages
-
-- [Home and certificate generator (English)](https://softservecert.vercel.app/)
-- [Soft-serve machine cleaning rules by US state, with sources](https://softservecert.vercel.app/us-soft-serve-cleaning-rules)
-- [Soft-serve machine cleaning rules in the European Union, in English, with official sources](https://softservecert.vercel.app/eu-soft-serve-cleaning-rules)
-- [Normas de limpieza de máquinas de helado soft en España, con fuentes oficiales](https://softservecert.vercel.app/es/normas-limpieza-maquinas-helado-soft)
-- [Règles de nettoyage des machines à glace italienne en France, avec les sources officielles](https://softservecert.vercel.app/fr/regles-nettoyage-machines-glace-italienne)
-- [Reinigungsvorschriften für Softeismaschinen in Deutschland, mit amtlichen Quellen](https://softservecert.vercel.app/de/softeis-maschinen-reinigung-vorschriften)
-- [Español](https://softservecert.vercel.app/es)
-- [Français](https://softservecert.vercel.app/fr)
-- [Deutsch](https://softservecert.vercel.app/de)
+- Generate sequential Certificates of Service
+- Public QR code verification page
+- Optional on-chain hash badge (Base)
+- Live certificate preview
+- Print or email certificates
