@@ -1321,3 +1321,6 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 @media (max-width: 420px) { .footer-cols { grid-template-columns: 1fr; } }
 @media print { .site-footer { display: none; } }
+.footer-share a, .footer-share button { display: inline-flex; align-items: center; gap: 8px; }
+.footer-share .share-icon { flex: none; width: 18px; height: 18px; }
+@media (forced-colors: active) { .footer-share .share-icon { color: CanvasText !important; } }
