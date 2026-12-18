@@ -4,13 +4,13 @@
 // countries sets a cleaning interval in law; EU Regulation 852/2004 requires a
 // frequency "sufficient to avoid any risk of contamination", fixed in the
 // business's HACCP plan. Never write "daily by law" on these pages.
-import { SITE, RULES_PATHS, HOME_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript, footer } from './rules-i18n.mjs'
+import { SITE, RULES_PATHS, HOME_PATHS, EU_RULES_EN, esc, json, alternateLinks, languageRedirect, header, languageSaveScript, footer } from './rules-i18n.mjs'
 
 const PUBLISHED = '2026-12-18'
 const UPDATED = '2026-12-18'
 
-const EUR_LEX_852 = { es: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/spa', fr: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/fra', de: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/deu' }
-const EUR_LEX_2073 = { es: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/spa', fr: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/fra', de: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/deu' }
+const EUR_LEX_852 = { en: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/eng', es: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/spa', fr: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/fra', de: 'https://eur-lex.europa.eu/eli/reg/2004/852/2021-03-24/deu' }
+const EUR_LEX_2073 = { en: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/eng', es: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/spa', fr: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/fra', de: 'https://eur-lex.europa.eu/eli/reg/2005/2073/oj/deu' }
 
 const BOE_1021 = 'https://www.boe.es/eli/es/rd/2022/12/13/1021/con'
 const BOE_618 = 'https://www.boe.es/eli/es/rd/1998/04/17/618/con'
@@ -171,11 +171,73 @@ const PAGES = {
   },
 }
 
+// English page with the EU-wide rules, for visitors anywhere in the EU who read
+// English. Not part of the hreflang set (the English page there is the US one).
+const EU_PAGE = {
+  locale: 'en',
+  title: 'Soft-serve machine cleaning rules in the EU (2026) — SoftServeCert',
+  desc: 'How often a soft-serve or frozen-yogurt machine must be cleaned in the European Union: what Regulation (EC) 852/2004 and 2073/2005 require, how Spain, France and Germany apply them, with official sources.',
+  h1: 'Soft-serve and frozen-yogurt machine cleaning rules in the European Union',
+  crumb: 'EU cleaning rules',
+  meta: `Updated <time datetime="${UPDATED}">18 December 2026</time>. A summary of official EU and national texts, not legal advice. Your local food inspection authority enforces the rules and may ask for more.`,
+  shortH: 'Short answer',
+  facts: [
+    '<strong>No EU law sets a number of days.</strong> Neither the EU nor Spain, France or Germany says how many days may pass between cleanings of a soft-serve machine. There is no rule like the US one (daily, or up to 14 days for heat-treatment machines).',
+    '<strong>The rule is Regulation (EC) 852/2004.</strong> Equipment that food touches must “be effectively cleaned and, where necessary, disinfected. Cleaning and disinfection are to take place at a frequency sufficient to avoid any risk of contamination” (Annex II, Chapter V).',
+    '<strong>Your HACCP plan sets the frequency.</strong> Article 5 requires procedures based on HACCP principles. In practice the cleaning plan follows the machine maker’s manual.',
+    '<strong>You must be able to show it.</strong> Article 5 also requires documents and records suited to the size of the business. Inspectors in Spain, France and Germany ask to see cleaning records.',
+    '<strong>There is no official certificate.</strong> No EU or national authority issues cleaning certificates for soft-serve machines. The technician’s record shows what was cleaned, when, how and by whom.',
+  ],
+  tableH: 'EU rules that apply',
+  tableIntro: 'EU regulations apply directly in every member state. National authorities enforce them and may publish their own guidance.',
+  cols: ['Rule', 'What it requires', 'Source'],
+  rows: [
+    ['Regulation (EC) 852/2004, Annex II, Chapter V', 'Clean and, where necessary, disinfect equipment at a frequency sufficient to avoid any risk of contamination.', a(EUR_LEX_852.en, 'EUR-Lex')],
+    ['Regulation (EC) 852/2004, Article 5', 'Procedures based on HACCP principles, with documents and records suited to the nature and size of the business, kept for an appropriate period.', a(EUR_LEX_852.en, 'EUR-Lex')],
+    ['Regulation (EC) 2073/2005, Annex I', 'Microbiological criteria for ice cream containing milk ingredients: no Salmonella in 25 g (row 1.13) and a limit for Enterobacteriaceae at the end of manufacture (row 2.2.8), which means the ice cream as it leaves the machine. A bad result means hygiene must improve.', a(EUR_LEX_2073.en, 'EUR-Lex')],
+  ],
+  countriesH: 'How each country applies the rules',
+  countriesIntro: 'Each page covers that country’s own laws and authority guidance, with links to the official sources, in the country’s language.',
+  countries: [
+    ['es', 'Spain', 'Royal Decree 1021/2022, Article 20: shops, bars and restaurants keep an up-to-date HACCP procedure with a named person responsible. The old hygiene articles of Royal Decree 618/1998 on ice cream machines are repealed.', 'Read the Spanish page'],
+    ['fr', 'France', 'At a health inspection the manager must be able to show a cleaning, pest-control and disinfection sheet with the dates of each job and the professional’s signature (service-public.fr). Validated good hygiene practice guides help.', 'Read the French page'],
+    ['de', 'Germany', 'Food inspection authorities in Berlin and Pfaffenhofen ask for a written cleaning and disinfection plan; Pfaffenhofen says to keep records for at least two years. The Bavarian food safety office publishes guidance on soft-serve.', 'Read the German page'],
+  ],
+  recordH: 'What to record at each cleaning',
+  recordIntro: 'The regulation gives no form. A record that answers what, when, how and who covers what Article 5 asks for:',
+  record: ['Date and time of the cleaning, and the next one due under your plan', 'Machine: make, model and serial number', 'Parts taken apart, washed and disinfected; seals replaced', 'Cleaning agent and disinfectant used, with their dose', 'Name and signature of the person who did it', 'Problems found and what was done'],
+  faqH: 'Questions',
+  faq: [
+    ['How often must a soft-serve machine be cleaned in the EU?', 'No EU law sets a fixed interval. Regulation (EC) 852/2004 requires cleaning and disinfection at a frequency sufficient to avoid any risk of contamination. The business sets that frequency in its HACCP plan, usually following the machine maker’s manual, and must be able to show with records that it follows it.'],
+    ['Is there an official EU cleaning certificate for ice cream machines?', 'No. No EU or national authority issues one. Cleaning is the food business’s duty, and the technician’s record is the proof it was done.'],
+    ['Do the US 14-day heat-treatment rules apply in Europe?', 'No. Those come from US state codes. In the EU the interval comes from your HACCP plan and the maker’s manual.'],
+  ],
+  sourcesH: 'Official sources',
+  sources: [
+    [EUR_LEX_852.en, 'Regulation (EC) No 852/2004 on the hygiene of foodstuffs (consolidated text)'],
+    [EUR_LEX_2073.en, 'Regulation (EC) No 2073/2005 on microbiological criteria for foodstuffs'],
+    [BOE_1021, 'Spain: Royal Decree 1021/2022 (BOE, consolidated text, in Spanish)'],
+    [SP_HYGIENE, 'France: hygiene rules for restaurants and food shops (Service Public Entreprendre, in French)'],
+    [LGL_SOFTEIS, 'Germany: Softeis (Bavarian Health and Food Safety Authority, in German)'],
+  ],
+  ctaH: 'Keep the record inspectors ask for',
+  ctaText: 'SoftServeCert makes a numbered hygiene record of what was cleaned, when, how and by whom, with a QR code to check it.',
+  ctaBtn: 'Try the generator',
+}
+
 export const EU_RULES_LANGS = Object.keys(PAGES)
 
 export function euRulesPage(lang, assetTags) {
-  const p = PAGES[lang]
-  const url = SITE + RULES_PATHS[lang]
+  return renderPage(lang, PAGES[lang], RULES_PATHS[lang], assetTags, true)
+}
+
+/** The English EU-wide page. */
+export function euEnglishPage(assetTags) {
+  return renderPage('en', EU_PAGE, EU_RULES_EN, assetTags, false)
+}
+
+function renderPage(lang, p, path, assetTags, inHreflangSet) {
+  const url = SITE + path
   const home = HOME_PATHS[lang]
   const article = {
     '@context': 'https://schema.org',
@@ -205,7 +267,7 @@ export function euRulesPage(lang, assetTags) {
     <title>${esc(p.title)}</title>
     <meta name="description" content="${esc(p.desc)}" />
     <link rel="canonical" href="${url}" />
-    ${alternateLinks()}
+    ${inHreflangSet ? alternateLinks() : ''}
     ${languageRedirect(lang)}
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <meta property="og:title" content="${esc(p.title)}" />
@@ -227,7 +289,7 @@ ${json(crumbs)}
     </script>
   </head>
   <body>
-    ${header(lang)}
+    ${header(lang, inHreflangSet)}
     <main class="guide container narrow">
       <p class="guide-crumbs"><a href="${home}">SoftServeCert</a> › ${esc(p.crumb)}</p>
       <h1>${esc(p.h1)}</h1>
@@ -247,7 +309,11 @@ ${json(crumbs)}
         </tbody>
       </table></div>
 
-      <h2>${esc(p.recordH)}</h2>
+${p.countries ? `      <h2>${esc(p.countriesH)}</h2>
+      <p>${esc(p.countriesIntro)}</p>
+      ${p.countries.map(([code, name, text, more]) => `<h3>${esc(name)}</h3>\n      <p>${esc(text)} <a href="${RULES_PATHS[code]}" hreflang="${code}" data-lang="${code}">${esc(more)}</a></p>`).join('\n      ')}
+
+` : ''}      <h2>${esc(p.recordH)}</h2>
       <p>${esc(p.recordIntro)}</p>
       <ul class="guide-facts">
         ${p.record.map((r) => `<li>${esc(r)}</li>`).join('\n        ')}
@@ -267,7 +333,7 @@ ${json(crumbs)}
         <p><a class="btn" href="${home}#generator">${esc(p.ctaBtn)}</a></p>
       </section>
     </main>
-    ${footer(lang)}
+    ${footer(lang, path)}
     ${languageSaveScript()}
   </body>
 </html>

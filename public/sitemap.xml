@@ -68,4 +68,8 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://softservecert.vercel.app/de/softeis-maschinen-reinigung-vorschriften" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://softservecert.vercel.app/soft-serve-cleaning-rules" />
   </url>
+  <url>
+    <loc>https://softservecert.vercel.app/eu-soft-serve-cleaning-rules</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
 </urlset>

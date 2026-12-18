@@ -1,4 +1,4 @@
-import { FOOTER_TEXT, HOME, RULES, LANG_NAMES, shareLinks } from './footerText.js'
+import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor } from './footerText.js'
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
@@ -227,11 +227,15 @@ function SiteFooter({ lang }) {
           </div>
           <div>
             <h2 className="footer-h">{f.rules}</h2>
-            <ul><li><a href={RULES[lang]}>{f.rulesLink}</a></li></ul>
+            <ul>
+              {rulePagesFor(lang).map(([key, pageLang, path]) => (
+                <li key={key}><a href={path} hrefLang={pageLang} onClick={pageLang === lang ? undefined : saveLang(pageLang)}>{f.rulesLinks[key]}</a></li>
+              ))}
+            </ul>
           </div>
           <div>
             <h2 className="footer-h">{f.language}</h2>
-            <ul>
+            <ul className="footer-langs">
               {Object.keys(HOME).map((code) => (
                 <li key={code}><a href={HOME[code]} hrefLang={code} lang={code} aria-current={code === lang ? 'page' : undefined} onClick={saveLang(code)}>{LANG_NAMES[code]}</a></li>
               ))}
