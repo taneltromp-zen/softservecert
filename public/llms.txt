@@ -10,12 +10,16 @@ Pricing: $49 per month, or $29 per month for the first 200 businesses (founding 
 
 - No US federal or state agency issues or licenses a soft-serve cleaning certificate. The food business holds the duty to clean; a certificate of service is the technician's record of the work.
 - FDA Food Code § 4-602.11: food-contact equipment is cleaned at least every 4 hours, or every 24 hours when held at 41°F (5°C) or below.
+- Spain, France and Germany set no fixed cleaning interval for soft-serve machines in law. EU Regulation (EC) No 852/2004, Annex II, Chapter V, requires food-contact equipment to be cleaned and, where necessary, disinfected "at a frequency sufficient to avoid any risk of contamination"; the business sets the frequency in its HACCP plan (usually from the machine manufacturer's instructions) and keeps records (Article 5).
 - Heat-treatment freezers: full cleaning at least every 14 days in Ohio (Ohio Adm. Code 3717-1-08.1) and Pennsylvania (7 Pa. Code § 39.54); longer only with NSF/ANSI 6 certification for that interval or written health-department approval.
 
 ## Pages
 
 - [Home and certificate generator (English)](https://softservecert.vercel.app/)
 - [Soft-serve machine cleaning rules by US state, with sources](https://softservecert.vercel.app/soft-serve-cleaning-rules)
+- [Normas de limpieza de máquinas de helado soft en España, con fuentes oficiales](https://softservecert.vercel.app/es/normas-limpieza-maquinas-helado-soft)
+- [Règles de nettoyage des machines à glace italienne en France, avec les sources officielles](https://softservecert.vercel.app/fr/regles-nettoyage-machines-glace-italienne)
+- [Reinigungsvorschriften für Softeismaschinen in Deutschland, mit amtlichen Quellen](https://softservecert.vercel.app/de/softeis-maschinen-reinigung-vorschriften)
 - [Español](https://softservecert.vercel.app/es)
 - [Français](https://softservecert.vercel.app/fr)
 - [Deutsch](https://softservecert.vercel.app/de)

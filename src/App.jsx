@@ -1235,7 +1235,7 @@ export default function App({ initialLang } = {}) {
                 </details>
               ))}
             </div>
-            {t.guideLink && <p className="faq-more"><a href="/soft-serve-cleaning-rules">{t.guideLink} →</a></p>}
+            {t.guideLink && <p className="faq-more"><a href={t.guidePath}>{t.guideLink} →</a></p>}
           </div>
         </section>
       </main>
@@ -1243,7 +1243,7 @@ export default function App({ initialLang } = {}) {
       <footer className="site-footer">
         <div className="container">
           {t.footer}
-          {t.guideLink && <> · <a href="/soft-serve-cleaning-rules">{t.guideLink}</a></>}
+          {t.guideLink && <> · <a href={t.guidePath}>{t.guideLink}</a></>}
         </div>
       </footer>
     </>

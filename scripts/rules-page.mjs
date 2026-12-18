@@ -3,13 +3,10 @@
 // and AI assistants can read and cite it. Facts come from src/stateRules.js and
 // docs/US-REGULATIONS.md; update both together.
 import { STATES, ruleFor, FDA_CODE_URL } from '../src/stateRules.js'
+import { SITE, RULES_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript } from './rules-i18n.mjs'
 
-const SITE = 'https://softservecert.vercel.app'
-export const RULES_PATH = '/soft-serve-cleaning-rules'
-const UPDATED = '2026-12-17'
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const json = (o) => JSON.stringify(o, null, 2).replace(/</g, '\\u003c')
+export const RULES_PATH = RULES_PATHS.en
+const UPDATED = '2026-12-18'
 
 const FAQ = [
   ['How often does a soft-serve machine have to be cleaned?',
@@ -72,6 +69,8 @@ export function rulesPage(assetTags) {
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}" />
     <link rel="canonical" href="${url}" />
+    ${alternateLinks()}
+    ${languageRedirect('en')}
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(desc)}" />
@@ -91,14 +90,11 @@ ${json(crumbs)}
     </script>
   </head>
   <body>
-    <header class="site-header"><div class="container header-inner">
-      <a class="logo" href="/"><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
-      <nav class="nav" aria-label="Main navigation"><a class="nav-link" href="/#generator">Generator</a><a class="nav-link" href="/#pricing">Pricing</a></nav>
-    </div></header>
+    ${header('en')}
     <main class="guide container narrow">
       <p class="guide-crumbs"><a href="/">SoftServeCert</a> › Cleaning rules by state</p>
       <h1>Soft-serve machine cleaning rules by US state</h1>
-      <p class="guide-meta">Updated <time datetime="${UPDATED}">17 December 2026</time>. Research summary from official codes, not legal advice. Your local health department enforces these rules and can ask for more.</p>
+      <p class="guide-meta">Updated <time datetime="${UPDATED}">18 December 2026</time>. Research summary from official codes, not legal advice. Your local health department enforces these rules and can ask for more.</p>
 
       <h2>Short answer</h2>
       <ul class="guide-facts">
@@ -145,6 +141,7 @@ ${json(crumbs)}
       </section>
     </main>
     <footer class="site-footer"><div class="container">SoftServeCert · Built for independent soft-serve sanitation technicians</div></footer>
+    ${languageSaveScript()}
   </body>
 </html>
 `
