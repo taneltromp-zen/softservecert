@@ -562,6 +562,7 @@ export default function App({ initialLang } = {}) {
   const [authMode, setAuthMode] = useState('signin')
   const [sentKind, setSentKind] = useState('signin')
   const [cancelAsk, setCancelAsk] = useState(false)
+  const [panel, setPanel] = useState(null)
   const accountRef = useRef(null)
 
   const closeSignIn = () => {
@@ -588,12 +589,27 @@ export default function App({ initialLang } = {}) {
       if (event === 'SIGNED_IN' && (window.__sscFromEmail || sessionStorage.getItem('ssc.oauth'))) {
         window.__sscFromEmail = false
         try { sessionStorage.removeItem('ssc.oauth') } catch { /* the session is what matters */ }
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#account`)
-        document.getElementById('account')?.scrollIntoView()
+        setPanel('account')
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
       }
     })
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (!session) return
+    const hash = window.location.hash
+    if (hash !== '#account' && hash !== '#records') return
+    setPanel(hash === '#account' ? 'account' : 'records')
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+  }, [session])
+
+  useEffect(() => {
+    if (!panel) return
+    const onKey = (e) => { if (e.key === 'Escape') setPanel(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [panel])
 
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
@@ -870,7 +886,13 @@ export default function App({ initialLang } = {}) {
           </button>
           <div className={`site-menu${menuOpen ? ' is-open' : ''}`} id="site-menu">
             <nav className="nav" aria-label="Main navigation">
-              {[...(session ? [['#account', t.accountNav], ['#records', RECORDS_TEXT[lang].navRecords]] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
+              {session && (
+                <>
+                  <button type="button" className="nav-link" aria-expanded={panel === 'account'} onClick={() => { setPanel((p) => (p === 'account' ? null : 'account')); setMenuOpen(false) }}>{t.accountNav}</button>
+                  <button type="button" className="nav-link" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
+                </>
+              )}
+              {[...(session ? [] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
                 <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
               ))}
             </nav>
@@ -885,7 +907,7 @@ export default function App({ initialLang } = {}) {
               <div className="account" ref={accountRef}>
                 {session ? (
                   <span className="account-signed">
-                    <a className="account-email" href="#account">{session.user.email}</a>
+                    <button type="button" className="account-email link-btn" onClick={() => setPanel('account')}>{session.user.email}</button>
                     <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button>
                   </span>
                 ) : (
@@ -935,52 +957,63 @@ export default function App({ initialLang } = {}) {
         </div>
       </header>
 
+      {supabase && session && panel && (
+        <div className="modal-back" onMouseDown={() => setPanel(null)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={panel === 'account' ? 'account-heading' : 'records-heading'}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <button type="button" className="modal-close" aria-label={t.menuClose} onClick={() => setPanel(null)}>×</button>
+            {panel === 'account' && (() => {
+              const trial = trialOf(session.user)
+              const when = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trial.end)
+              const status = trial.cancelledAt ? t.planCancelled : trial.ended ? t.planEnded : t.statusActive
+              return (
+                <div>
+                  <h2 id="account-heading">{t.accountTitle}</h2>
+                  <dl className="account-sheet">
+                    <div><dt>{t.accountEmail}</dt><dd>{session.user.email}</dd></div>
+                    <div><dt>{t.accountPlan}</dt><dd>{t.planTrial}</dd></div>
+                    <div><dt>{t.accountStatus}</dt><dd>{status}</dd></div>
+                    <div><dt>{t.accountEnds}</dt><dd>{when}</dd></div>
+                  </dl>
+                  {!trial.cancelledAt && !trial.ended && (
+                    cancelAsk ? (
+                      <div className="cancel-ask">
+                        <p>{t.cancelWarn}</p>
+                        <button type="button" className="btn" onClick={cancelPlan}>{t.btnConfirmCancel}</button>
+                        <button type="button" className="btn btn-quiet" onClick={() => setCancelAsk(false)}>{t.btnKeepPlan}</button>
+                      </div>
+                    ) : (
+                      <button type="button" className="btn btn-quiet" onClick={() => setCancelAsk(true)}>{t.btnCancelPlan}</button>
+                    )
+                  )}
+                  <p className="help-text">{t.choosePlan}</p>
+                  <p className="account-plans">
+                    <a className="btn btn-small" href={FOUNDING_CHECKOUT}>{t.chooseFounding}</a>
+                    <a className="btn btn-quiet btn-small" href={MONTHLY_CHECKOUT}>{t.chooseMonthly}</a>
+                  </p>
+                </div>
+              )
+            })()}
+            {panel === 'records' && (
+              <Records
+                session={session}
+                lang={lang}
+                t={t}
+                refreshKey={recordsKey}
+                onStartVisit={(f) => { setPanel(null); startVisit(f) }}
+                onEmptyStart={() => { setPanel(null); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }) }}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
       <main id="top">
-        {supabase && session && (() => {
-          const trial = trialOf(session.user)
-          const when = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trial.end)
-          const planName = t.planTrial
-          const status = trial.cancelledAt ? t.planCancelled : trial.ended ? t.planEnded : t.statusActive
-          return (
-            <section id="account" className="band" aria-labelledby="account-heading">
-              <div className="container">
-                <h2 id="account-heading">{t.accountTitle}</h2>
-                <dl className="account-sheet">
-                  <div><dt>{t.accountEmail}</dt><dd>{session.user.email}</dd></div>
-                  <div><dt>{t.accountPlan}</dt><dd>{planName}</dd></div>
-                  <div><dt>{t.accountStatus}</dt><dd>{status}</dd></div>
-                  <div><dt>{t.accountEnds}</dt><dd>{when}</dd></div>
-                </dl>
-                {!trial.cancelledAt && !trial.ended && (
-                  cancelAsk ? (
-                    <div className="cancel-ask">
-                      <p>{t.cancelWarn}</p>
-                      <button type="button" className="btn" onClick={cancelPlan}>{t.btnConfirmCancel}</button>
-                      <button type="button" className="btn btn-quiet" onClick={() => setCancelAsk(false)}>{t.btnKeepPlan}</button>
-                    </div>
-                  ) : (
-                    <button type="button" className="btn btn-quiet" onClick={() => setCancelAsk(true)}>{t.btnCancelPlan}</button>
-                  )
-                )}
-                <p className="help-text">{t.choosePlan}</p>
-                <p className="account-plans">
-                  <a className="btn btn-small" href={FOUNDING_CHECKOUT}>{t.chooseFounding}</a>
-                  <a className="btn btn-quiet btn-small" href={MONTHLY_CHECKOUT}>{t.chooseMonthly}</a>
-                </p>
-              </div>
-            </section>
-          )
-        })()}
-        {supabase && session && (
-          <Records
-            session={session}
-            lang={lang}
-            t={t}
-            refreshKey={recordsKey}
-            onStartVisit={(f) => startVisit(f)}
-            onEmptyStart={() => document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' })}
-          />
-        )}
         <section className="hero" aria-labelledby="hero-heading">
           <div className="container hero-grid">
             <div className="hero-copy">

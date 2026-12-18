@@ -5,6 +5,7 @@ test.describe('old certificate uploads (signed in)', () => {
   test('an uploaded PDF is filed under its machine and counts for the due list', async ({ page, signedIn }) => {
     await page.goto('/')
     const rec = new Records(page)
+    await rec.open()
     await rec.section.getByRole('button', { name: 'Upload old certificates' }).first().click()
     const panel = page.locator('.upload-panel')
 
@@ -35,7 +36,7 @@ test.describe('old certificate uploads (signed in)', () => {
 
   test('files over 15 MB are refused before uploading', async ({ page, signedIn }) => {
     await page.goto('/')
-    await new Records(page).section.getByRole('button', { name: 'Upload old certificates' }).first().click()
+    await (await new Records(page).open()).section.getByRole('button', { name: 'Upload old certificates' }).first().click()
     await page.locator('.upload-panel input[type=file]').setInputFiles({
       name: 'huge.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(15 * 1024 * 1024 + 1),
     })

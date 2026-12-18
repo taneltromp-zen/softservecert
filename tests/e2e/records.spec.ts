@@ -19,8 +19,9 @@ test.describe('my records (signed in)', () => {
     seedThreeMachines(signedIn)
     await page.goto('/')
     const rec = new Records(page)
+    await rec.open()
     await expect(rec.section.getByRole('heading', { name: 'Your clients and machines' })).toBeVisible()
-    await expect(page.getByRole('link', { name: signedIn.user.email })).toBeVisible()
+    await expect(page.getByRole('button', { name: signedIn.user.email })).toBeVisible()
 
     const groups = rec.section.locator('.due-group')
     await expect(groups.locator('.due-group-title')).toHaveText(['Overdue', 'Next 7 days', 'Later'])
@@ -37,6 +38,7 @@ test.describe('my records (signed in)', () => {
     seedThreeMachines(signedIn)
     await page.goto('/')
     const rec = new Records(page)
+    await rec.open()
     await rec.dueItem('Taylor B').getByRole('button', { name: 'Start visit' }).click()
 
     const gen = new Generator(page)
@@ -68,7 +70,7 @@ test.describe('my records (signed in)', () => {
     // The draft is done: a reload doesn't bring it back.
     expect(await page.evaluate(() => localStorage.getItem('ssc-draft'))).toBeNull()
     // And the new machine shows up in the records.
-    await expect(new Records(page).dueItem(OHIO_VISIT.machine)).toBeVisible()
+    await expect((await new Records(page).open()).dueItem(OHIO_VISIT.machine)).toBeVisible()
   })
 
   test('"Next machine at this client" keeps the client and clears the machine', async ({ page, signedIn }) => {
@@ -84,7 +86,8 @@ test.describe('my records (signed in)', () => {
 
   test('a failed save says so and keeps the form', async ({ page, signedIn }) => {
     await page.goto('/#generator')
-    await expect(new Records(page).section).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await expect(page.locator('#records')).toHaveCount(0)
     signedIn.failing.add('certificates')
     const gen = new Generator(page)
     await gen.fill(OHIO_VISIT)
@@ -96,7 +99,7 @@ test.describe('my records (signed in)', () => {
   test('client contact is saved privately and used for reminders', async ({ page, signedIn }) => {
     seedThreeMachines(signedIn)
     await page.goto('/')
-    const card = new Records(page).dueItem('Taylor B')
+    const card = (await new Records(page).open()).dueItem('Taylor B')
     await card.getByRole('button', { name: 'Add client phone or email' }).click()
     await card.getByLabel('Client phone').fill('+1 (614) 555-0100')
     await card.getByLabel('Client email').fill('owner@sweetscoops.example')
@@ -122,6 +125,7 @@ test.describe('my records (signed in)', () => {
     seedThreeMachines(signedIn)
     await page.goto('/')
     const rec = new Records(page)
+    await rec.open()
     await rec.tab('History').click()
     const names = rec.section.locator('.client-name')
     await expect(names).toHaveCount(2)
@@ -138,6 +142,7 @@ test.describe('my records (signed in)', () => {
   test('a new account sees an empty state with a way to start', async ({ page, signedIn }) => {
     await page.goto('/')
     const rec = new Records(page)
+    await rec.open()
     await expect(rec.section.getByRole('heading', { name: 'No records yet' })).toBeVisible()
     await expect(rec.section.getByRole('button', { name: 'Start a certificate' })).toBeVisible()
   })
@@ -146,6 +151,7 @@ test.describe('my records (signed in)', () => {
     signedIn.failing.add('certificates')
     await page.goto('/')
     const rec = new Records(page)
+    await rec.open()
     await expect(rec.section.getByRole('alert')).toContainText('Could not load your records.')
     signedIn.failing.delete('certificates')
     await rec.section.getByRole('button', { name: 'Try again' }).click()
@@ -154,7 +160,7 @@ test.describe('my records (signed in)', () => {
 
   test('signing out hides the records', async ({ page, signedIn }) => {
     await page.goto('/')
-    await expect(new Records(page).section).toBeVisible()
+    await (await new Records(page).open()).section.waitFor()
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(new Records(page).section).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()

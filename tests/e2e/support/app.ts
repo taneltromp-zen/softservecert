@@ -72,6 +72,13 @@ export class Records {
   constructor(readonly page: Page) {
     this.section = page.locator('#records')
   }
+  async open() {
+    if (!(await this.section.isVisible())) {
+      await this.page.getByRole('button', { name: 'My records' }).click()
+      await this.section.waitFor({ state: 'visible' })
+    }
+    return this
+  }
   tab(name: 'Due' | 'History') {
     return this.section.getByRole('tab', { name: new RegExp(`^${name}`) })
   }

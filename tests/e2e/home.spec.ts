@@ -28,6 +28,27 @@ test.describe('home page', () => {
     await page.goto('/')
     await expect(page.getByRole('link', { name: '14 days free, then $29/mo' })).toHaveAttribute('href', 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01')
   })
+
+  test('signed in, account and records stay in header dialogs and the price is the button', async ({ page, signedIn }) => {
+    await page.goto('/')
+    await expect(page.locator('#records')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Account', exact: true })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Account', exact: true }).click()
+    const account = page.getByRole('dialog')
+    await expect(account.getByRole('heading', { name: 'Account' })).toBeVisible()
+    await expect(account.getByText(signedIn.user.email)).toBeVisible()
+    await expect(account.getByText('Free trial')).toBeVisible()
+    await expect(account.getByText('Jan 14, 2026')).toBeVisible()
+    await account.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.goto('/#pricing')
+    const pricing = page.locator('#pricing')
+    await expect(pricing.getByRole('link', { name: 'Continue for $29/mo' })).toHaveAttribute('href', 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01')
+    await expect(pricing.getByRole('link', { name: 'Continue for $49/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+    await expect(pricing.getByText('Add a card')).toHaveCount(0)
+    await expect(pricing).toContainText('Jan 14, 2026')
   })
 
   test('sign-in sends a magic link to the typed address', async ({ page, supa }) => {
