@@ -869,6 +869,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 
 /* ---------- Account / sign-in ---------- */
 .account { position: relative; flex: none; }
+.account-actions { display: flex; gap: 8px; }
 .btn-small { min-height: 36px; padding: 6px 14px; font-size: 0.9rem; }
 .account-signed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); }
 .account-email { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -887,6 +888,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .signin-panel .signin { display: grid; gap: 8px; }
 .signin-panel label { margin: 0; }
 .signin-panel .btn { width: 100%; }
+.signin-title { margin: 0 0 4px; font-weight: 700; }
 .signin-sent { display: flex; align-items: flex-start; gap: 12px; }
 .signin-sent .save-status { margin: 0; }
 .signin-close {
@@ -902,7 +904,9 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 @media (max-width: 860px) {
   .account { border-top: 1px solid var(--rule); padding-top: 16px; }
-  .account .btn-small { width: 100%; min-height: 44px; }
+  .account .btn-small { width: auto; min-height: 44px; }
+  .account-actions { width: 100%; }
+  .account-actions .btn-small { flex: 1; }
   .account-signed { justify-content: space-between; width: 100%; }
   .signin-panel { position: static; width: auto; margin-top: 12px; box-shadow: none; }
 }

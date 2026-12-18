@@ -549,11 +549,24 @@ export default function App({ initialLang } = {}) {
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
   const [signInOpen, setSignInOpen] = useState(false)
+  const [authMode, setAuthMode] = useState('signin')
+  const [sentKind, setSentKind] = useState('signin')
   const accountRef = useRef(null)
 
   const closeSignIn = () => {
     setSignInOpen(false)
     setSaveState((s) => (s === 'sent' || s === 'expired' ? 'idle' : s))
+  }
+
+  const openAuth = (mode) => {
+    if (signInOpen && authMode === mode) {
+      closeSignIn()
+      return
+    }
+    setAuthMode(mode)
+    setSaveState('idle')
+    setSignInOpen(true)
+    if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true)
   }
 
   useEffect(() => {
@@ -597,9 +610,18 @@ export default function App({ initialLang } = {}) {
     setSaveState('sending')
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}` },
+      options: {
+        shouldCreateUser: authMode === 'signup',
+        emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
+      },
     })
-    setSaveState(error ? 'error' : 'sent')
+    if (error) {
+      const missing = authMode === 'signin' && (error.code === 'otp_disabled' || /signups not allowed/i.test(error.message || ''))
+      setSaveState(missing ? 'no-account' : 'error')
+      return
+    }
+    setSentKind(authMode)
+    setSaveState('sent')
   }
 
   const saveCertificate = async () => {
@@ -680,17 +702,14 @@ export default function App({ initialLang } = {}) {
     }, 0)
   }
 
-  const openSignIn = () => {
-    setSignInOpen(true)
-    if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const openSignIn = () => openAuth('signin')
 
-  // Pricing: the trial starts with an account, so the buttons open sign-in.
+  // Pricing: the trial starts with an account, so the buttons open sign-up.
   const startTrial = (e) => {
-    if (!supabase || session) return // no accounts here, or already signed in: go to the generator
+    if (!supabase || session) return
     e.preventDefault()
-    openSignIn()
+    openAuth('signup')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const startNew = () => {
@@ -847,15 +866,23 @@ export default function App({ initialLang } = {}) {
                     <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button>
                   </span>
                 ) : (
-                  <button type="button" className="btn btn-quiet btn-small" aria-expanded={signInOpen} aria-controls="signin-panel" onClick={() => setSignInOpen((o) => !o)}>
-                    {t.btnSignIn}
-                  </button>
+                  <div className="account-actions">
+                    <button type="button" className="btn btn-small" aria-expanded={signInOpen && authMode === 'signup'} aria-controls="signin-panel" onClick={() => openAuth('signup')}>
+                      {t.btnSignUp}
+                    </button>
+                    <button type="button" className="btn btn-quiet btn-small" aria-expanded={signInOpen && authMode === 'signin'} aria-controls="signin-panel" onClick={() => openAuth('signin')}>
+                      {t.btnSignIn}
+                    </button>
+                  </div>
                 )}
                 {!session && signInOpen && (
                   <div className="signin-panel" id="signin-panel">
                     {saveState === 'sent' ? (
                       <div className="signin-sent">
-                        <p className="save-status">{t.linkSent} {email}</p>
+                        <div>
+                          <p className="save-status">{sentKind === 'signup' ? t.linkSentSignUp : t.linkSent} {email}</p>
+                          <p className="help-text">{t.linkWait}</p>
+                        </div>
                         <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
                       </div>
                     ) : saveState === 'expired' ? (
@@ -865,10 +892,15 @@ export default function App({ initialLang } = {}) {
                       </div>
                     ) : (
                       <form className="signin" onSubmit={sendLink}>
+                        <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
                         <label htmlFor="signin-email">{t.signInLabel}</label>
                         <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{t.btnSendLink}</button>
-                        <p className="help-text">{t.signInHelp}</p>
+                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnSendSignUp : t.btnSendLink}</button>
+                        <p className="help-text">{authMode === 'signup' ? t.signUpHelp : t.signInHelp}</p>
+                        <button type="button" className="link-btn" onClick={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setSaveState('idle') }}>
+                          {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
+                        </button>
+                        {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
                         {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                       </form>
                     )}
