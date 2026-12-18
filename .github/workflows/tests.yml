@@ -1,0 +1,107 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run test:unit
+
+  e2e:
+    name: UI end-to-end (desktop + phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  api-local:
+    name: API (local Supabase, full)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Supabase with this repo's migrations and functions
+        run: supabase start -x studio,imgproxy,logflare,vector,supavisor,realtime,postgres-meta
+      - name: Point the API tests at the local stack
+        run: |
+          eval "$(supabase status -o env)"
+          secret=$(docker exec supabase_db_softservecert psql -U postgres -d postgres -tAc \
+            "select decrypted_secret from vault.decrypted_secrets where name = 'reminders_cron_secret'")
+          echo "::add-mask::$secret"
+          {
+            echo "API_SUPABASE_URL=$API_URL"
+            echo "API_ANON_KEY=$ANON_KEY"
+            echo "API_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "API_CRON_SECRET=$secret"
+          } >> "$GITHUB_ENV"
+      - name: Serve Edge Functions if supabase start did not
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_SUPABASE_URL/functions/v1/send-reminders" -H "apikey: $API_ANON_KEY")
+          echo "send-reminders answered $code"
+          if [ "$code" != "403" ]; then
+            nohup supabase functions serve --no-verify-jwt > functions.log 2>&1 &
+            for i in $(seq 1 30); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_SUPABASE_URL/functions/v1/send-reminders" -H "apikey: $API_ANON_KEY")
+              [ "$code" = "403" ] && break
+              sleep 2
+            done
+            echo "send-reminders answered $code"
+          fi
+      - run: npm run test:api
+      - if: failure()
+        run: |
+          cat functions.log 2>/dev/null || true
+          supabase status || true
+
+  api-production:
+    name: API (production, read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      # No service key here: only the read-only checks in tests/api/public.spec.ts run.
+      - run: npm run test:api

@@ -1,0 +1,26 @@
+# Local Supabase stack for tests (supabase start). Production settings live in
+# the Supabase dashboard; this file only describes the local copy.
+project_id = "softservecert"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+enabled = false
+
+[auth]
+site_url = "http://localhost:4173"
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+# Called by pg_cron with x-cron-secret, not with a user token (same as production).
+[functions.send-reminders]
+verify_jwt = false
