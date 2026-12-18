@@ -549,6 +549,12 @@ export default function App({ initialLang } = {}) {
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
   const [signInOpen, setSignInOpen] = useState(false)
+  const accountRef = useRef(null)
+
+  const closeSignIn = () => {
+    setSignInOpen(false)
+    setSaveState((s) => (s === 'sent' ? 'idle' : s))
+  }
 
   useEffect(() => {
     if (!supabase) return
@@ -563,6 +569,20 @@ export default function App({ initialLang } = {}) {
     })
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (!signInOpen) return
+    const onPointer = (e) => {
+      if (!accountRef.current?.contains(e.target)) closeSignIn()
+    }
+    const onKey = (e) => { if (e.key === 'Escape') closeSignIn() }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [signInOpen])
 
   const sendLink = async (e) => {
     e.preventDefault()
@@ -812,7 +832,7 @@ export default function App({ initialLang } = {}) {
               ))}
             </div>
             {supabase && (
-              <div className="account">
+              <div className="account" ref={accountRef}>
                 {session ? (
                   <span className="account-signed">
                     <span className="account-email">{session.user.email}</span>
@@ -826,7 +846,10 @@ export default function App({ initialLang } = {}) {
                 {!session && signInOpen && (
                   <div className="signin-panel" id="signin-panel">
                     {saveState === 'sent' ? (
-                      <p className="save-status">{t.linkSent} {email}</p>
+                      <div className="signin-sent">
+                        <p className="save-status">{t.linkSent} {email}</p>
+                        <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
+                      </div>
                     ) : (
                       <form className="signin" onSubmit={sendLink}>
                         <label htmlFor="signin-email">{t.signInLabel}</label>

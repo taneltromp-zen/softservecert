@@ -887,6 +887,19 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .signin-panel .signin { display: grid; gap: 8px; }
 .signin-panel label { margin: 0; }
 .signin-panel .btn { width: 100%; }
+.signin-sent { display: flex; align-items: flex-start; gap: 12px; }
+.signin-sent .save-status { margin: 0; }
+.signin-close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 700 1.4rem/1 var(--sans);
+  width: 36px;
+  height: 36px;
+  margin: -6px -6px 0 0;
+  cursor: pointer;
+}
 @media (max-width: 860px) {
   .account { border-top: 1px solid var(--rule); padding-top: 16px; }
   .account .btn-small { width: 100%; min-height: 44px; }
