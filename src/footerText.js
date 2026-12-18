@@ -2,6 +2,7 @@
 // Plain crawlable links: product sections, the cleaning rules for the visitor's
 // language, the four language versions, and share links that need no scripts.
 export const SITE = 'https://softservecert.com'
+export const CONTACT = 'info@softservecert.com'
 export const HOME = { en: '/', es: '/es', fr: '/fr', de: '/de' }
 export const RULES = {
   en: '/us-soft-serve-cleaning-rules',
@@ -29,6 +30,7 @@ export const FOOTER_TEXT = {
     share: 'Share SoftServeCert', shareText: 'SoftServeCert: cleaning certificates for soft-serve machine technicians',
     email: 'Email', copy: 'Copy link', copied: 'Link copied',
     disclaimer: 'Not affiliated with the FDA or any health department. Certificates are service records, not official permits.',
+    contact: 'Contact',
   },
   es: {
     tagline: 'SoftServeCert crea registros de higiene numerados, con un código QR que cualquiera puede comprobar, para técnicos de máquinas de helado soft y de yogur helado.',
@@ -38,6 +40,7 @@ export const FOOTER_TEXT = {
     share: 'Compartir SoftServeCert', shareText: 'SoftServeCert: registros de limpieza para técnicos de máquinas de helado soft',
     email: 'Correo', copy: 'Copiar enlace', copied: 'Enlace copiado',
     disclaimer: 'Sin vínculo con ninguna autoridad sanitaria. Los registros documentan el servicio; no son permisos oficiales.',
+    contact: 'Contacto',
   },
   fr: {
     tagline: 'SoftServeCert crée des enregistrements d’hygiène numérotés, avec un QR code que chacun peut vérifier, pour les techniciens des machines à glace à l’italienne et à frozen yogurt.',
@@ -47,6 +50,7 @@ export const FOOTER_TEXT = {
     share: 'Partager SoftServeCert', shareText: 'SoftServeCert : enregistrements de nettoyage pour les techniciens de machines à glace italienne',
     email: 'E-mail', copy: 'Copier le lien', copied: 'Lien copié',
     disclaimer: 'Sans lien avec une autorité sanitaire. Les enregistrements attestent l’intervention ; ce ne sont pas des autorisations officielles.',
+    contact: 'Contact',
   },
   de: {
     tagline: 'SoftServeCert erstellt nummerierte Hygienenachweise mit QR-Code zur Prüfung für Reinigungstechniker von Softeis- und Frozen-Yogurt-Maschinen.',
@@ -56,6 +60,7 @@ export const FOOTER_TEXT = {
     share: 'SoftServeCert teilen', shareText: 'SoftServeCert: Reinigungsnachweise für Techniker von Softeismaschinen',
     email: 'E-Mail', copy: 'Link kopieren', copied: 'Link kopiert',
     disclaimer: 'Keine Verbindung zu einer Behörde. Die Nachweise belegen die Leistung; sie sind keine amtlichen Genehmigungen.',
+    contact: 'Kontakt',
   },
 }
 

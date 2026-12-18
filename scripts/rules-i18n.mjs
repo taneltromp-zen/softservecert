@@ -4,7 +4,7 @@
 // the right one, and a visitor who picked a language on the site is sent to that
 // language's page instead of seeing another country's rules.
 
-import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks, rulePagesFor, EU_RULES_EN, shareIconSvg } from '../src/footerText.js'
+import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks, rulePagesFor, EU_RULES_EN, shareIconSvg, CONTACT } from '../src/footerText.js'
 
 export { EU_RULES_EN }
 
@@ -97,6 +97,7 @@ export function footer(lang, currentPath = RULES_PATHS[lang]) {
       <div class="footer-brand">
         <a class="logo" href="${home}"><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
         <p>${esc(f.tagline)}</p>
+        <p class="footer-contact"><a href="mailto:${esc(CONTACT)}">${esc(f.contact)}: ${esc(CONTACT)}</a></p>
       </div>
       <nav class="footer-cols" aria-label="${esc(f.product)}">
         <div><h2 class="footer-h">${esc(f.product)}</h2><ul><li><a href="${hash('generator')}">${esc(f.generator)}</a></li><li><a href="${hash('pricing')}">${esc(f.pricing)}</a></li><li><a href="${hash('faq')}">${esc(f.faq)}</a></li><li><a href="/verify">${esc(f.verify)}</a></li></ul></div>

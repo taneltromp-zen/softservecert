@@ -1,4 +1,4 @@
-import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, SHARE_ICONS } from './footerText.js'
+import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, SHARE_ICONS, CONTACT } from './footerText.js'
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
@@ -236,6 +236,7 @@ function SiteFooter({ lang }) {
         <div className="footer-brand">
           <a className="logo" href={home}><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
           <p>{f.tagline}</p>
+          <p className="footer-contact"><a href={`mailto:${CONTACT}`}>{f.contact}: {CONTACT}</a></p>
         </div>
         <nav className="footer-cols" aria-label={f.product}>
           <div>
