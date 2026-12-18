@@ -187,6 +187,23 @@ function SignaturePad({ value, onChange, t }) {
 }
 
 const DRAFT_KEY = 'ssc-draft'
+const TEMPLATES = ['standard', 'detailed', 'photo', 'custom']
+
+function templateFromUrl() {
+  if (typeof window === 'undefined') return null
+  const q = new URLSearchParams(window.location.search).get('template')
+  return TEMPLATES.includes(q) ? q : null
+}
+
+function writeTemplateUrl(template) {
+  const url = new URL(window.location.href)
+  url.searchParams.set('template', template)
+  if (!url.hash) url.hash = 'generator'
+  const next = url.pathname + url.search + url.hash
+  if (next !== window.location.pathname + window.location.search + window.location.hash) {
+    window.history.replaceState({}, '', next)
+  }
+}
 
 const SAMPLE = {
   template: 'detailed',
@@ -503,6 +520,11 @@ export default function App({ initialLang } = {}) {
         })
       }
     } catch { /* no draft or storage blocked */ }
+    const picked = templateFromUrl()
+    if (picked) {
+      setForm((f) => ({ ...f, template: picked }))
+      setTimeout(() => document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }), 0)
+    }
     // At the machine the visit is today: start with today's date.
     setForm((f) => (f.date ? f : withToday(f)))
     draftReady.current = true
@@ -647,6 +669,7 @@ export default function App({ initialLang } = {}) {
     if (saved) setSaved(null)
     const { name, value } = e.target
     if (name === 'nextdue') nextdueTouched.current = Boolean(value)
+    if (name === 'template' && TEMPLATES.includes(value)) writeTemplateUrl(value)
     setForm((f) => {
       const next = { ...f, [name]: value }
       if (['date', 'usState', 'machineType'].includes(name) && !nextdueTouched.current) {
@@ -707,7 +730,7 @@ export default function App({ initialLang } = {}) {
     }
     const detected = storedLang() || browserLang()
     if (detected !== 'en') {
-      window.history.replaceState({}, '', `/${detected}`)
+      window.history.replaceState({}, '', `/${detected}${window.location.search}${window.location.hash}`)
       setLang(detected)
     }
   }, [])
@@ -739,7 +762,10 @@ export default function App({ initialLang } = {}) {
     setLang(code)
     try { window.localStorage.setItem('ssc-lang', code) } catch { /* storage blocked: choice lasts for this page only */ }
     const path = code === 'en' ? '/' : `/${code}`
-    window.history.pushState({}, '', path)
+    const params = new URLSearchParams(window.location.search)
+    if (params.has('template')) params.set('template', form.template)
+    const qs = params.toString()
+    window.history.pushState({}, '', path + (qs ? `?${qs}` : '') + window.location.hash)
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
