@@ -211,7 +211,7 @@ a { color: var(--stamp); }
 
   .site-menu.is-open { display: flex; }
 
-  .nav { flex-direction: column; gap: 0; }
+  .site-menu .nav { flex-direction: column; gap: 0; }
 
   .nav-link {
     padding: 14px 0;

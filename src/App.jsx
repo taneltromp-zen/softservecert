@@ -73,6 +73,7 @@ export default function App() {
   const resolveLang = () => pathLang() || browserLang()
 
   const [lang, setLang] = useState(resolveLang)
+  const [menuOpen, setMenuOpen] = useState(false)
   const t = translations[lang]
   const eu = lang !== 'en'
   const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[form.operation] || ''
@@ -111,56 +112,46 @@ export default function App() {
 
   const changeLang = (code) => {
     setLang(code)
+    setMenuOpen(false)
     const path = code === 'en' ? '/' : `/${code}`
     window.history.pushState({}, '', path)
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
+  const closeMenu = () => setMenuOpen(false)
+
   return (
     <>
-      <header>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="logo">
+      <header className="site-header">
+        <div className="container header-inner">
+          <a href="/" className="logo" onClick={closeMenu}>
             <Logo />
             <span>SoftServeCert</span>
-          </div>
-          <nav className="nav" aria-label="Main navigation">
-            <div className="nav-item">
-              <a href="#how-it-works" aria-haspopup="true" aria-expanded="false">{t.navHow}</a>
-              <div className="submenu" role="menu" aria-label="How it works submenu">
-                <a href="#how-it-works" role="menuitem">{t.navHowSteps}</a>
-                <a href="#how-it-works" role="menuitem">{t.navHowFields}</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a href="#generator" aria-haspopup="true" aria-expanded="false">{t.navGen}</a>
-              <div className="submenu" role="menu" aria-label="Generator submenu">
-                <a href="#generator" role="menuitem">{t.navGenCreate}</a>
-                <a href="#generator" role="menuitem">{t.navGenTemplates}</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a href="#pricing" aria-haspopup="true" aria-expanded="false">{t.navPricing}</a>
-              <div className="submenu" role="menu" aria-label="Pricing submenu">
-                <a href="#pricing" role="menuitem">{t.navPricingMonthly}</a>
-                <a href="#pricing" role="menuitem">{t.navPricingFounding}</a>
-              </div>
-            </div>
-            <div className="nav-item">
-              <a href="#faq" aria-haspopup="true" aria-expanded="false">{t.navFaq}</a>
-              <div className="submenu" role="menu" aria-label="FAQ submenu">
-                <a href="#faq" role="menuitem">{t.navFaqWhat}</a>
-                <a href="#faq" role="menuitem">{t.navFaqVerify}</a>
-                <a href="#faq" role="menuitem">{t.navFaqPrice}</a>
-              </div>
-            </div>
+          </a>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="menu-icon" aria-hidden="true" />
+            {menuOpen ? t.menuClose : t.menu}
+          </button>
+          <div id="site-menu" className={menuOpen ? 'site-menu is-open' : 'site-menu'}>
+            <nav className="nav" aria-label="Main navigation">
+              <a className="nav-link" href="#how-it-works" onClick={closeMenu}>{t.navHow}</a>
+              <a className="nav-link" href="#generator" onClick={closeMenu}>{t.navGen}</a>
+              <a className="nav-link" href="#pricing" onClick={closeMenu}>{t.navPricing}</a>
+              <a className="nav-link" href="#faq" onClick={closeMenu}>{t.navFaq}</a>
+            </nav>
             <div className="lang-switch" role="group" aria-label="Language">
               <button type="button" onClick={() => changeLang('en')} aria-pressed={lang === 'en'} aria-label="English" title="English">🇺🇸</button>
               <button type="button" onClick={() => changeLang('es')} aria-pressed={lang === 'es'} aria-label="Español" title="Español">🇪🇸</button>
               <button type="button" onClick={() => changeLang('fr')} aria-pressed={lang === 'fr'} aria-label="Français" title="Français">🇫🇷</button>
               <button type="button" onClick={() => changeLang('de')} aria-pressed={lang === 'de'} aria-label="Deutsch" title="Deutsch">🇩🇪</button>
             </div>
-          </nav>
+          </div>
         </div>
       </header>
 
