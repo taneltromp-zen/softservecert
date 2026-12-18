@@ -20,14 +20,14 @@ test.describe('home page', () => {
     const prices = pricing.locator('.price')
     await expect(prices.first()).toContainText('$29')
     await expect(prices.nth(1)).toContainText('$49')
-    await expect(pricing.getByRole('link', { name: 'Start free trial, then $29/mo' })).toBeVisible()
-    await expect(pricing.getByRole('link', { name: 'Start free trial, then $49/mo' })).toBeVisible()
+    await expect(pricing.getByRole('link', { name: '14 days free, then $29/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+    await expect(pricing.getByRole('link', { name: '14 days free, then $49/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
   })
 
-  test('a trial button opens sign-in instead of jumping away', async ({ page, supa }) => {
+  test('a price button goes to Stripe checkout, not to sign-in', async ({ page, supa }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'Start free trial, then $29/mo' }).click()
-    await expect(page.getByLabel('Your email')).toBeVisible()
+    await expect(page.getByRole('link', { name: '14 days free, then $29/mo' })).toHaveAttribute('href', 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01')
+  })
   })
 
   test('sign-in sends a magic link to the typed address', async ({ page, supa }) => {

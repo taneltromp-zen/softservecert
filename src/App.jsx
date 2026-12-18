@@ -735,14 +735,6 @@ export default function App({ initialLang } = {}) {
 
   const openSignIn = () => openAuth('signin')
 
-  // Pricing: the trial starts with an account, so the buttons open sign-up.
-  const startTrial = (e) => {
-    if (!supabase || session) return
-    e.preventDefault()
-    openAuth('signup')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
   const startNew = () => {
     setSaved(null)
     setSaveState('idle')
@@ -1477,7 +1469,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featFirst}</li>
                   <li>{t.featSupport}</li>
                 </ul>
-                <a href={session ? FOUNDING_CHECKOUT : '#generator'} className="btn" onClick={session ? undefined : startTrial}>{t.btnClaim}</a>
+                <a href={FOUNDING_CHECKOUT} className="btn">{session ? t.btnClaimIn : t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -1490,10 +1482,10 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href={session ? MONTHLY_CHECKOUT : '#generator'} className="btn btn-quiet" onClick={session ? undefined : startTrial}>{t.btnTrial}</a>
+                <a href={MONTHLY_CHECKOUT} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
               </div>
             </div>
-            <p className="help-text price-note">{session ? t.trialNoteSignedIn : t.trialNote}</p>
+            <p className="help-text price-note">{session ? t.trialNoteSignedIn.replace('{date}', new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trialOf(session.user).end)) : t.trialNote}</p>
             <p className="help-text price-note">{t.sellerLine} <a href="/terms">{FOOTER_TEXT[lang].terms}</a> · <a href="/privacy">{FOOTER_TEXT[lang].privacy}</a></p>
           </div>
         </section>

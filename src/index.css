@@ -62,8 +62,9 @@ a { color: var(--stamp); }
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   min-height: 64px;
+  flex-wrap: nowrap;
 }
 
 .logo {
@@ -80,19 +81,20 @@ a { color: var(--stamp); }
 
 .logo img { border-radius: var(--radius); }
 
-.site-menu { display: flex; align-items: center; gap: 24px; }
+.site-menu { display: flex; align-items: center; gap: 12px; flex: none; flex-wrap: nowrap; }
 
-.nav { display: flex; gap: 4px; }
+.nav { display: flex; gap: 2px; flex-wrap: nowrap; }
 
 .menu-toggle { display: none; }
 
 .nav-link {
   color: var(--ink);
   text-decoration: none;
-  padding: 8px 12px;
+  padding: 8px 10px;
   font-weight: 500;
   font-size: 0.95rem;
   border-radius: var(--radius);
+  white-space: nowrap;
 }
 
 .nav-link:hover { color: var(--stamp); text-decoration: underline; text-underline-offset: 4px; }
@@ -871,7 +873,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .account { position: relative; flex: none; }
 .account-actions { display: flex; gap: 8px; }
 .btn-small { min-height: 36px; padding: 6px 14px; font-size: 0.9rem; }
-.account-signed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); }
+.account-signed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
 .account-email { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .account-sheet { display: grid; gap: 0; max-width: 520px; margin: 0 0 18px; border-top: 1px solid var(--rule); }
 .account-sheet div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
