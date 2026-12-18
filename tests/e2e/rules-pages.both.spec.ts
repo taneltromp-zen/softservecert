@@ -58,8 +58,27 @@ test('picking a language on a rules page goes to that country\'s page and is rem
 test('each language of the site links to its own rules page', async ({ page }) => {
   for (const lang of ['en', 'es', 'fr', 'de'] as const) {
     await page.goto(lang === 'en' ? '/en' : `/${lang}`)
-    // Linked once, under the FAQ, not again in the footer
+    // Linked once, in the footer
     await expect(page.locator(`a[href="${PAGES[lang].path}"]`)).toHaveCount(1)
-    await expect(page.locator(`.faq-more a[href="${PAGES[lang].path}"]`)).toBeAttached()
+    await expect(page.locator(`footer a[href="${PAGES[lang].path}"]`)).toBeAttached()
   }
+})
+
+test('the footer links every language, the product sections and share targets, on the site and the rules pages', async ({ page }) => {
+  for (const path of ['/es', PAGES.fr.path]) {
+    await page.goto(path)
+    const footer = page.locator('footer.site-footer')
+    for (const [code, href] of [['en', '/'], ['es', '/es'], ['fr', '/fr'], ['de', '/de']]) await expect(footer.locator(`a[hreflang="${code}"]`)).toHaveAttribute('href', href)
+    await expect(footer.locator('a[href="/verify"]')).toHaveCount(1)
+    await expect(footer.locator('a[href*="linkedin.com/sharing"]')).toHaveCount(1)
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(1)
+    await expect(footer).toContainText('© 2026 SoftServeCert')
+  }
+})
+
+test('picking a language in the footer is remembered', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('footer a[hreflang="de"]').click()
+  await expect(page).toHaveURL(/\/de$/)
+  expect(await page.evaluate(() => window.localStorage.getItem('ssc-lang'))).toBe('de')
 })

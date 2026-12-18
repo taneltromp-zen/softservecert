@@ -4,7 +4,7 @@
 // countries sets a cleaning interval in law; EU Regulation 852/2004 requires a
 // frequency "sufficient to avoid any risk of contamination", fixed in the
 // business's HACCP plan. Never write "daily by law" on these pages.
-import { SITE, RULES_PATHS, HOME_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript } from './rules-i18n.mjs'
+import { SITE, RULES_PATHS, HOME_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript, footer } from './rules-i18n.mjs'
 
 const PUBLISHED = '2026-12-18'
 const UPDATED = '2026-12-18'
@@ -70,7 +70,6 @@ const PAGES = {
     ctaH: 'Lleve el registro que pide la inspección',
     ctaText: 'SoftServeCert genera un registro de higiene numerado con qué se limpió, cuándo, cómo y quién, y un código QR para comprobarlo.',
     ctaBtn: 'Probar el generador',
-    footer: 'SoftServeCert · Para técnicos independientes de limpieza de máquinas de helado soft',
   },
 
   fr: {
@@ -119,7 +118,6 @@ const PAGES = {
     ctaH: 'Tenez l’enregistrement demandé au contrôle',
     ctaText: 'SoftServeCert crée un enregistrement d’hygiène numéroté indiquant quoi, quand, comment et par qui, avec un QR code pour le vérifier.',
     ctaBtn: 'Essayer le générateur',
-    footer: 'SoftServeCert · Pour les techniciens indépendants du nettoyage de machines à glace italienne',
   },
 
   de: {
@@ -170,7 +168,6 @@ const PAGES = {
     ctaH: 'Führen Sie den Nachweis, den die Kontrolle sehen will',
     ctaText: 'SoftServeCert erstellt einen nummerierten Hygienenachweis mit was, wann, wie und wer, und einem QR-Code zur Prüfung.',
     ctaBtn: 'Generator ausprobieren',
-    footer: 'SoftServeCert · Für selbstständige Reinigungstechniker von Softeismaschinen',
   },
 }
 
@@ -270,7 +267,7 @@ ${json(crumbs)}
         <p><a class="btn" href="${home}#generator">${esc(p.ctaBtn)}</a></p>
       </section>
     </main>
-    <footer class="site-footer"><div class="container">${esc(p.footer)}</div></footer>
+    ${footer(lang)}
     ${languageSaveScript()}
   </body>
 </html>

@@ -1,3 +1,4 @@
+import { FOOTER_TEXT, HOME, RULES, LANG_NAMES, shareLinks } from './footerText.js'
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
@@ -192,6 +193,64 @@ const SAMPLE = {
   corrective: '',
   parts: 'O-rings',
   photo: '',
+}
+
+function SiteFooter({ lang }) {
+  const f = FOOTER_TEXT[lang]
+  const home = HOME[lang]
+  const [copied, setCopied] = useState(false)
+  const saveLang = (code) => () => { try { window.localStorage.setItem('ssc-lang', code) } catch { /* storage blocked */ } }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + (home === '/' ? '/' : home))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch { /* clipboard blocked */ }
+  }
+  const hash = (id) => (home === '/' ? `/#${id}` : `${home}#${id}`)
+  return (
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <div className="footer-brand">
+          <a className="logo" href={home}><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
+          <p>{f.tagline}</p>
+        </div>
+        <nav className="footer-cols" aria-label={f.product}>
+          <div>
+            <h2 className="footer-h">{f.product}</h2>
+            <ul>
+              <li><a href={hash('generator')}>{f.generator}</a></li>
+              <li><a href={hash('pricing')}>{f.pricing}</a></li>
+              <li><a href={hash('faq')}>{f.faq}</a></li>
+              <li><a href="/verify">{f.verify}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="footer-h">{f.rules}</h2>
+            <ul><li><a href={RULES[lang]}>{f.rulesLink}</a></li></ul>
+          </div>
+          <div>
+            <h2 className="footer-h">{f.language}</h2>
+            <ul>
+              {Object.keys(HOME).map((code) => (
+                <li key={code}><a href={HOME[code]} hrefLang={code} lang={code} aria-current={code === lang ? 'page' : undefined} onClick={saveLang(code)}>{LANG_NAMES[code]}</a></li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+        <div className="footer-share">
+          <h2 className="footer-h">{f.share}</h2>
+          <ul>
+            {shareLinks(lang).map(([name, href]) => (
+              <li key={name}><a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer nofollow">{name}</a></li>
+            ))}
+            <li><button type="button" onClick={copy}>{copied ? f.copied : f.copy}</button></li>
+          </ul>
+        </div>
+        <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span></p>
+      </div>
+    </footer>
+  )
 }
 
 function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false, layout = [] }) {
@@ -1235,16 +1294,11 @@ export default function App({ initialLang } = {}) {
                 </details>
               ))}
             </div>
-            {t.guideLink && <p className="faq-more"><a href={t.guidePath}>{t.guideLink} →</a></p>}
           </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="container">
-          {t.footer}
-        </div>
-      </footer>
+      <SiteFooter lang={lang} />
     </>
   )
 }

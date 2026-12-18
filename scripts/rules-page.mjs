@@ -3,7 +3,7 @@
 // and AI assistants can read and cite it. Facts come from src/stateRules.js and
 // docs/US-REGULATIONS.md; update both together.
 import { STATES, ruleFor, FDA_CODE_URL } from '../src/stateRules.js'
-import { SITE, RULES_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript } from './rules-i18n.mjs'
+import { SITE, RULES_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript, footer } from './rules-i18n.mjs'
 
 export const RULES_PATH = RULES_PATHS.en
 const UPDATED = '2026-12-18'
@@ -140,7 +140,7 @@ ${json(crumbs)}
         <p><a class="btn" href="/#generator">Try the generator</a></p>
       </section>
     </main>
-    <footer class="site-footer"><div class="container">SoftServeCert · Built for independent soft-serve sanitation technicians</div></footer>
+    ${footer('en')}
     ${languageSaveScript()}
   </body>
 </html>

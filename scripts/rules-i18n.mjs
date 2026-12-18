@@ -4,6 +4,8 @@
 // the right one, and a visitor who picked a language on the site is sent to that
 // language's page instead of seeing another country's rules.
 
+import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks } from '../src/footerText.js'
+
 export const SITE = 'https://softservecert.vercel.app'
 
 export const RULES_PATHS = {
@@ -79,4 +81,30 @@ export function header(lang) {
 /** Clicking a language link saves the choice, so the site and the rules pages agree. */
 export function languageSaveScript() {
   return `<script>document.querySelectorAll('.lang-switch a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
+}
+
+/** Same footer as the app (src/App.jsx SiteFooter), as static HTML. */
+export function footer(lang) {
+  const f = FOOTER_TEXT[lang]
+  const home = HOME_PATHS[lang]
+  const hash = (id) => (home === '/' ? `/#${id}` : `${home}#${id}`)
+  const langs = Object.keys(HOME_PATHS).map((code) => `<li><a href="${HOME_PATHS[code]}" hreflang="${code}" lang="${code}" data-lang="${code}"${code === lang ? ' aria-current="page"' : ''}>${esc(FOOTER_LANG_NAMES[code])}</a></li>`).join('')
+  const share = shareLinks(lang).map(([name, href]) => `<li><a href="${esc(href)}"${href.startsWith('mailto:') ? '' : ' target="_blank"'} rel="noopener noreferrer nofollow">${esc(name)}</a></li>`).join('')
+  return `<footer class="site-footer"><div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="${home}"><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
+        <p>${esc(f.tagline)}</p>
+      </div>
+      <nav class="footer-cols" aria-label="${esc(f.product)}">
+        <div><h2 class="footer-h">${esc(f.product)}</h2><ul><li><a href="${hash('generator')}">${esc(f.generator)}</a></li><li><a href="${hash('pricing')}">${esc(f.pricing)}</a></li><li><a href="${hash('faq')}">${esc(f.faq)}</a></li><li><a href="/verify">${esc(f.verify)}</a></li></ul></div>
+        <div><h2 class="footer-h">${esc(f.rules)}</h2><ul><li><a href="${RULES_PATHS[lang]}" aria-current="page">${esc(f.rulesLink)}</a></li></ul></div>
+        <div><h2 class="footer-h">${esc(f.language)}</h2><ul class="footer-langs">${langs}</ul></div>
+      </nav>
+      <div class="footer-share">
+        <h2 class="footer-h">${esc(f.share)}</h2>
+        <ul>${share}<li><button type="button" data-copy="${SITE}${home === '/' ? '/' : home}" data-copied="${esc(f.copied)}">${esc(f.copy)}</button></li></ul>
+      </div>
+      <p class="footer-legal"><span>© 2026 SoftServeCert</span> <span>${esc(f.disclaimer)}</span></p>
+    </div></footer>
+    <script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){var t=b.textContent;b.textContent=b.getAttribute('data-copied');setTimeout(function(){b.textContent=t},2000)})})});document.querySelectorAll('.footer-langs a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
 }
