@@ -5,6 +5,10 @@
       "destination": "/verify.html"
     },
     {
+      "source": "/auth/confirm",
+      "destination": "/auth/confirm.html"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy.html"
     },

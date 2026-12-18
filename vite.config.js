@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         verify: resolve(__dirname, 'verify.html'),
+        confirm: resolve(__dirname, 'auth/confirm.html'),
       },
     },
   },

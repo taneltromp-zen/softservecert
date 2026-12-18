@@ -553,7 +553,7 @@ export default function App({ initialLang } = {}) {
 
   const closeSignIn = () => {
     setSignInOpen(false)
-    setSaveState((s) => (s === 'sent' ? 'idle' : s))
+    setSaveState((s) => (s === 'sent' || s === 'expired' ? 'idle' : s))
   }
 
   useEffect(() => {
@@ -568,6 +568,14 @@ export default function App({ initialLang } = {}) {
       }
     })
     return () => sub.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    if (hash.get('error_code') !== 'otp_expired' && hash.get('error') !== 'access_denied') return
+    setSignInOpen(true)
+    setSaveState('expired')
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
   }, [])
 
   useEffect(() => {
@@ -848,6 +856,11 @@ export default function App({ initialLang } = {}) {
                     {saveState === 'sent' ? (
                       <div className="signin-sent">
                         <p className="save-status">{t.linkSent} {email}</p>
+                        <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
+                      </div>
+                    ) : saveState === 'expired' ? (
+                      <div className="signin-sent">
+                        <p className="save-error" role="alert">{t.linkExpired}</p>
                         <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
                       </div>
                     ) : (
