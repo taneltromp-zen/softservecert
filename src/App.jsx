@@ -16,18 +16,40 @@ function Logo() {
   )
 }
 
-// QR code drawn in the browser, so it never depends on an outside image service.
-function QrCode({ url, alt }) {
+// QR codes are drawn here, for free, with no outside image service.
+// A saved certificate's PNG is also kept in our own storage.
+function qrFileName(number, code) {
+  return `${number}-${code}.png`
+}
+
+function qrPublicUrl(number, code) {
+  const base = import.meta.env.VITE_SUPABASE_URL
+  if (!base || !number || !code) return ''
+  return `${base.replace(/\/$/, '')}/storage/v1/object/public/certificate-qr/${encodeURIComponent(qrFileName(number, code))}`
+}
+
+function QrCode({ url, alt, stored }) {
   const [src, setSrc] = useState('')
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
     setFailed(false)
-    QRCode.toDataURL(url, { margin: 0, width: 200, errorCorrectionLevel: 'M' })
-      .then((data) => { if (live) setSrc(data) })
-      .catch(() => { if (live) setFailed(true) })
+    setSrc('')
+    const draw = () => {
+      QRCode.toDataURL(url, { margin: 1, width: 256, errorCorrectionLevel: 'M' })
+        .then((data) => { if (live) setSrc(data) })
+        .catch(() => { if (live) setFailed(true) })
+    }
+    if (stored) {
+      const img = new Image()
+      img.onload = () => { if (live) setSrc(stored) }
+      img.onerror = () => { if (live) draw() }
+      img.src = stored
+    } else {
+      draw()
+    }
     return () => { live = false }
-  }, [url])
+  }, [url, stored])
   if (failed) return <div className="cert-qr cert-qr-empty cert-qr-text">{url}</div>
   if (!src) return <div className="cert-qr cert-qr-empty" role="img" aria-label={alt} />
   return <img className="cert-qr" src={src} alt={alt} width="96" height="96" />
@@ -262,7 +284,7 @@ function ShareIcon({ name }) {
   return <svg className="share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style={{ color }} dangerouslySetInnerHTML={{ __html: inner }} />
 }
 
-function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, className = '', compact = false, layout = [] }) {
+function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '', id, className = '', compact = false, layout = [] }) {
   const eu = lang !== 'en'
   const custom = data.template === 'custom'
   const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[data.operation] || ''
@@ -397,7 +419,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, id, classNam
 
       <footer className="cert-foot">
         {verifyUrl ? (
-          <QrCode url={verifyUrl} alt={t.altQr} />
+          <QrCode url={verifyUrl} stored={storedQr} alt={t.altQr} />
         ) : (
           <div className="cert-qr cert-qr-empty">{t.qrDraft}</div>
         )}
@@ -545,6 +567,21 @@ export default function App({ initialLang } = {}) {
       .select('number, code')
       .single()
     if (error) { setSaveState('error'); return }
+    const verifyUrl = `${window.location.origin}/verify?id=${encodeURIComponent(data.number)}&code=${encodeURIComponent(data.code)}`
+    try {
+      const dataUrl = await QRCode.toDataURL(verifyUrl, { margin: 1, width: 256, errorCorrectionLevel: 'M' })
+      const bin = atob(dataUrl.split(',')[1])
+      const bytes = new Uint8Array(bin.length)
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+      const { error: uploadError } = await supabase.storage.from('certificate-qr').upload(qrFileName(data.number, data.code), new Blob([bytes], { type: 'image/png' }), {
+        contentType: 'image/png',
+        cacheControl: '31536000',
+        upsert: false,
+      })
+      if (uploadError) throw uploadError
+    } catch {
+      // The certificate is already saved. The page still draws the code if storage is unavailable.
+    }
     // Issued: the draft is done, so a reload doesn't offer it again as unsaved.
     try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
     setDraftRestored(false)
@@ -1209,7 +1246,7 @@ export default function App({ initialLang } = {}) {
               </div>
 
               <div className="gen-preview" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
-                <Certificate data={form} layout={layout} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
+                <Certificate data={form} layout={layout} t={t} lang={lang} certNum={certNum || t.draftNumber} code={saved?.code} verifyUrl={saved ? verifyLink(saved.number, saved.code) : null} storedQr={saved ? qrPublicUrl(saved.number, saved.code) : ''} id="print-certificate" className={`is-print${saved ? '' : ' is-draft'}`} />
                 <div className="save-box">
                   {!supabase ? (
                     <>

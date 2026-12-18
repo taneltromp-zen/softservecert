@@ -66,6 +66,7 @@
     border: 1.5px solid var(--stamp); border-radius: 3px;
     padding: 2px 8px; display: inline-block;
   }
+  .found-qr { display: block; width: 128px; height: 128px; margin: 14px 0 0; }
   dl { margin: 18px 0 6px; border-top: 2px solid var(--ink); }
   dl > div {
     display: grid; grid-template-columns: 9em 1fr; gap: 12px;
@@ -110,6 +111,7 @@
       <h1>Certificate of Service</h1>
       <p class="lead" id="foundLead"></p>
       <span class="cert-number num" id="foundNum"></span>
+      <img id="foundQr" class="found-qr" alt="QR code for this certificate" hidden>
       <dl id="fields"></dl>
       <p class="note">Compare the number above with the number printed on the paper certificate. Every field should match.</p>
     </section>
@@ -282,6 +284,9 @@
         }
       }
       const issued = new Date(rec.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      const qr = document.getElementById('foundQr');
+      qr.src = `${SB_URL}/storage/v1/object/public/certificate-qr/${encodeURIComponent(rec.number + '-' + code + '.png')}`;
+      qr.hidden = false;
       renderFound(rec.number, rows, 'Record found', 'status-ok',
         `This certificate was saved in SoftServeCert on ${issued} and has not been changed since.`, f.signature);
     } catch {
