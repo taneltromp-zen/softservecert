@@ -16,4 +16,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://softservecert.vercel.app/sitemap.xml
+Sitemap: https://softservecert.com/sitemap.xml
