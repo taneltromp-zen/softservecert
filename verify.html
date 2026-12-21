@@ -253,14 +253,12 @@
   }
 
   document.getElementById('closeDemo').addEventListener('click', () => {
-    history.replaceState({}, '', '/verify');
-    document.getElementById('found').hidden = true;
-    document.getElementById('fields').replaceChildren();
-    document.getElementById('foundQr').hidden = true;
-    document.getElementById('id').value = '';
-    document.getElementById('code').value = '';
-    show('empty');
-    document.getElementById('id').focus();
+    // Sample was opened from the home page: go back there.
+    if (document.referrer && new URL(document.referrer).origin === location.origin) {
+      history.back();
+    } else {
+      location.href = '/';
+    }
   });
 
   async function lookup() {
