@@ -1,6 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/iso-22002-soft-serve",
+      "destination": "/iso-22002-soft-serve/index.html"
+    },
+    {
+      "source": "/codex-food-hygiene-soft-serve",
+      "destination": "/codex-food-hygiene-soft-serve/index.html"
+    },
+    {
+      "source": "/nsf-ansi-6-dispensing-freezers",
+      "destination": "/nsf-ansi-6-dispensing-freezers/index.html"
+    },
+    {
+      "source": "/au-soft-serve-cleaning",
+      "destination": "/au-soft-serve-cleaning/index.html"
+    },
+    {
       "source": "/es/haccp-soft-serve",
       "destination": "/es/haccp-soft-serve/index.html"
     },
