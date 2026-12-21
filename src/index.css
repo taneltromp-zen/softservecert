@@ -1021,6 +1021,8 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   cursor: pointer;
   min-height: 28px;
 }
+.check-other { margin: -2px 0 0 28px; }
+.check-other input { width: 100%; }
 .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--stamp); }
 .field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
 .field-row.field-row-2 { grid-template-columns: 1fr 1fr; }

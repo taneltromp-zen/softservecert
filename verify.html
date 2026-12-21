@@ -185,7 +185,7 @@
     drained: 'Old mix drained and thrown away', brushed: 'Taken apart; every part brushed in detergent',
     milkstone: 'Milkstone remover used', inspected: 'Gaskets, O-rings, seals and scraper blades checked',
     sanitized: 'Food-contact parts sanitized', reassembled: 'Put back together and lubricated',
-    brushTimer: 'Brush-clean timer reset',
+    brushTimer: 'Brush-clean timer reset', other: 'Other',
   };
   const LABELS = [
     ['business', 'Issued by'], ['client', 'Client'], ['location', 'Location'],
@@ -294,7 +294,7 @@
         if (key === 'visual') v = VIS[v] || v;
         if (key === 'date' || key === 'nextdue' || key === 'heatCycle' || key === 'labTest') v = usDate(v);
         if (key === 'machineType') v = v === 'heat' ? 'Heat-treatment' : 'Standard';
-        if (key === 'steps') v = String(v).split(',').map((k) => STEP_LABELS[k] || k).join('; ');
+        if (key === 'steps') v = String(v).split(',').map((k) => (k === 'other' && f.stepsOther ? `Other: ${f.stepsOther}` : STEP_LABELS[k] || k)).join('; ');
         if (key === 'result') v = v === 'deficient' ? 'Problems found' : 'Machine left clean and in good order';
         if (v === 'yes') v = 'Yes';
         if (v === 'no') v = 'No';
