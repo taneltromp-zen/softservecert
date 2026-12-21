@@ -1174,10 +1174,8 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 
 /* Hero eyebrow: keeps the category phrase visible above the benefit headline */
 .eyebrow {
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--stamp);
   margin-bottom: 12px;
 }
