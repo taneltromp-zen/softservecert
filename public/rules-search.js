@@ -1,18 +1,23 @@
-// Country rules search for static info pages.
+// Country and topic search for static info pages.
+// Results prefer the language of the current page.
 (function () {
-
-  var style = document.createElement('style');
-  style.textContent = '.rules-search{display:flex;flex-direction:column;gap:4px;margin:0 0 20px;max-width:320px}.rules-search label{font-size:.85rem;font-weight:600}.rules-search input{min-height:40px;padding:0 10px;border:1px solid var(--rule,#c3ccd1);border-radius:4px;background:#fff;font:500 .95rem var(--sans,system-ui)}.rules-results{list-style:none;margin:4px 0 0;padding:0;background:#fff;border:1px solid var(--rule,#c3ccd1);border-radius:4px;max-height:220px;overflow:auto}.rules-results a{display:block;padding:8px 12px;color:inherit;text-decoration:none}.rules-results a:hover{background:#e7ebed}.rules-empty{margin:4px 0 0;font-size:.85rem;color:#55626a}';
-  document.head.appendChild(style);
-
-  var countries = [
-    { label: 'United States', aliases: ['usa', 'us', 'america', 'estados unidos', 'états-unis', 'vereinigte staaten'], path: '/us-soft-serve-cleaning-rules' },
-    { label: 'Canada', aliases: ['canadá', 'kanada'], path: '/ca-soft-serve-cleaning' },
-    { label: 'United Kingdom', aliases: ['uk', 'britain', 'england', 'reino unido', 'royaume-uni', 'vereinigtes königreich'], path: '/uk-soft-serve-cleaning' },
-    { label: 'España', aliases: ['spain', 'espagne', 'spanien', 'españa'], path: '/es/normas-limpieza-maquinas-helado-soft' },
-    { label: 'France', aliases: ['francia', 'frankreich', 'frança'], path: '/fr/regles-nettoyage-machines-glace-italienne' },
-    { label: 'Deutschland', aliases: ['germany', 'alemania', 'allemagne'], path: '/de/softeis-maschinen-reinigung-vorschriften' },
-    { label: 'European Union', aliases: ['eu', 'unión europea', 'union européenne', 'europäische union'], path: '/eu-soft-serve-cleaning-rules' }
+  var items = [
+    // Country rules (canonical language for that country)
+    { labels: { en: 'United States', es: 'Estados Unidos', fr: 'États-Unis', de: 'Vereinigte Staaten' }, aliases: ['usa', 'us', 'america'], paths: { en: '/us-soft-serve-cleaning-rules' } },
+    { labels: { en: 'Canada', es: 'Canadá', fr: 'Canada', de: 'Kanada' }, aliases: ['canadá', 'kanada'], paths: { en: '/ca-soft-serve-cleaning' } },
+    { labels: { en: 'United Kingdom', es: 'Reino Unido', fr: 'Royaume-Uni', de: 'Vereinigtes Königreich' }, aliases: ['uk', 'britain', 'england'], paths: { en: '/uk-soft-serve-cleaning' } },
+    { labels: { en: 'Spain', es: 'España', fr: 'Espagne', de: 'Spanien' }, aliases: ['españa', 'spain'], paths: { en: '/es/normas-limpieza-maquinas-helado-soft', es: '/es/normas-limpieza-maquinas-helado-soft' } },
+    { labels: { en: 'France', es: 'Francia', fr: 'France', de: 'Frankreich' }, aliases: ['francia', 'frankreich'], paths: { en: '/fr/regles-nettoyage-machines-glace-italienne', fr: '/fr/regles-nettoyage-machines-glace-italienne' } },
+    { labels: { en: 'Germany', es: 'Alemania', fr: 'Allemagne', de: 'Deutschland' }, aliases: ['alemania', 'allemagne', 'deutschland'], paths: { en: '/de/softeis-maschinen-reinigung-vorschriften', de: '/de/softeis-maschinen-reinigung-vorschriften' } },
+    { labels: { en: 'European Union', es: 'Unión Europea', fr: 'Union européenne', de: 'Europäische Union' }, aliases: ['eu'], paths: { en: '/eu-soft-serve-cleaning-rules' } },
+    // Topic pages with language variants
+    { labels: { en: 'Cleaning checklist', es: 'Lista de limpieza', fr: 'Liste de nettoyage', de: 'Reinigungscheckliste' }, aliases: ['checklist', 'checkliste', 'lista'], paths: { en: '/soft-serve-cleaning-checklist', es: '/es/lista-limpieza-soft-serve', fr: '/fr/liste-nettoyage-soft-serve', de: '/de/reinigungscheckliste-soft-serve' } },
+    { labels: { en: 'What inspectors look for', es: 'Qué buscan los inspectores', fr: 'Ce que recherchent les inspecteurs', de: 'Was Inspektoren prüfen' }, aliases: ['inspectors', 'inspectores', 'inspecteurs', 'inspektoren'], paths: { en: '/what-inspectors-look-for', es: '/es/que-buscan-los-inspectores', fr: '/fr/ce-que-recherchent-les-inspecteurs', de: '/de/was-inspektoren-pruefen' } },
+    { labels: { en: 'How to verify a certificate', es: 'Cómo verificar un certificado', fr: 'Comment vérifier un certificat', de: 'Zertifikat verifizieren' }, aliases: ['verify', 'verificar', 'vérifier', 'verifizieren', 'qr'], paths: { en: '/how-to-verify-certificate', es: '/es/como-verificar-certificado', fr: '/fr/comment-verifier-un-certificat', de: '/de/zertifikat-verifizieren' } },
+    { labels: { en: 'Soft-serve vs frozen yogurt', es: 'Soft-serve vs yogur helado', fr: 'Soft-serve vs yaourt glacé', de: 'Soft-Serve vs Frozen Yogurt' }, aliases: ['yogurt', 'yogur', 'yaourt'], paths: { en: '/soft-serve-vs-frozen-yogurt-cleaning', es: '/es/diferencias-soft-serve-yogurt-helado', fr: '/fr/differences-soft-serve-yaourt-glace', de: '/de/unterschiede-soft-serve-frozen-yogurt' } },
+    { labels: { en: 'Heat-treatment machines', es: 'Máquinas de tratamiento térmico', fr: 'Machines à traitement thermique', de: 'Wärmebehandlungsmaschinen' }, aliases: ['heat', 'térmico', 'thermique', 'wärme', '14 day', '14-day'], paths: { en: '/heat-treatment-soft-serve-machines', es: '/es/maquinas-tratamiento-termico', fr: '/fr/machines-traitement-thermique', de: '/de/waermebehandlungs-soft-serve-maschinen' } },
+    { labels: { en: 'HACCP principles', es: 'Principios HACCP', fr: 'Principes HACCP', de: 'HACCP-Grundsätze' }, aliases: ['haccp'], paths: { en: '/haccp-soft-serve', es: '/es/haccp-soft-serve', fr: '/fr/haccp-soft-serve', de: '/de/haccp-soft-serve' } },
+    { labels: { en: 'ISO 22000', es: 'ISO 22000', fr: 'ISO 22000', de: 'ISO 22000' }, aliases: ['iso', '22000'], paths: { en: '/iso-22000-soft-serve', es: '/es/iso-22000-soft-serve', fr: '/fr/iso-22000-soft-serve', de: '/de/iso-22000-soft-serve' } }
   ];
 
   function lev(a, b) {
@@ -27,24 +32,29 @@
     return dp[m][n];
   }
 
+  var lang = (document.documentElement.lang || 'en').slice(0, 2);
+  if (['en', 'es', 'fr', 'de'].indexOf(lang) === -1) lang = 'en';
+
+  function labelOf(item) { return item.labels[lang] || item.labels.en; }
+  function pathOf(item) { return item.paths[lang] || item.paths.en; }
+
   function match(q) {
     q = (q || '').trim().toLowerCase();
-    if (!q) return countries;
-    return countries.map(function (c) {
-      var targets = [c.label].concat(c.aliases);
+    if (!q) return items;
+    return items.map(function (item) {
+      var targets = [labelOf(item)].concat(Object.keys(item.labels).map(function (k) { return item.labels[k]; })).concat(item.aliases);
       var best = Infinity;
       targets.forEach(function (t) {
-        var tl = t.toLowerCase();
+        var tl = (t || '').toLowerCase();
         var s = tl.indexOf(q) !== -1 ? 0 : lev(q, tl.slice(0, Math.max(q.length, 4)));
         if (s < best) best = s;
       });
-      return { c: c, score: best };
-    }).filter(function (x) { return x.score <= 2; }).sort(function (a, b) { return a.score - b.score; }).map(function (x) { return x.c; });
+      return { item: item, score: best };
+    }).filter(function (x) { return x.score <= 2; }).sort(function (a, b) { return a.score - b.score; }).map(function (x) { return x.item; });
   }
 
-  var lang = (document.documentElement.lang || 'en').slice(0, 2);
-  var label = lang === 'es' ? 'Normas por país' : lang === 'fr' ? 'Règles par pays' : lang === 'de' ? 'Regeln nach Land' : 'Rules by country';
-  var ph = lang === 'es' ? 'Buscar país…' : lang === 'fr' ? 'Rechercher un pays…' : lang === 'de' ? 'Land suchen…' : 'Search country…';
+  var label = lang === 'es' ? 'Buscar normas y temas' : lang === 'fr' ? 'Rechercher règles et sujets' : lang === 'de' ? 'Regeln und Themen suchen' : 'Search rules and topics';
+  var ph = lang === 'es' ? 'País o tema…' : lang === 'fr' ? 'Pays ou sujet…' : lang === 'de' ? 'Land oder Thema…' : 'Country or topic…';
 
   var box = document.createElement('div');
   box.className = 'rules-search';
@@ -60,7 +70,9 @@
 
   function render() {
     var ms = match(input.value);
-    list.innerHTML = ms.map(function (c) { return '<li><a href="' + c.path + '">' + c.label + '</a></li>'; }).join('');
+    list.innerHTML = ms.map(function (item) {
+      return '<li><a href="' + pathOf(item) + '">' + labelOf(item) + '</a></li>';
+    }).join('');
     empty.hidden = !input.value || ms.length > 0;
   }
   input.addEventListener('input', render);

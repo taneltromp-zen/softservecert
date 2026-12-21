@@ -27,16 +27,40 @@ function levenshtein(a, b) {
   return dp[m][n]
 }
 
-const RULES_COUNTRIES = [
-  { label: 'United States', aliases: ['usa', 'us', 'america', 'estados unidos', 'états-unis', 'vereinigte staaten'], path: '/us-soft-serve-cleaning-rules' },
-  { label: 'Canada', aliases: ['canadá', 'kanada'], path: '/ca-soft-serve-cleaning' },
-  { label: 'United Kingdom', aliases: ['uk', 'britain', 'england', 'reino unido', 'royaume-uni', 'vereinigtes königreich'], path: '/uk-soft-serve-cleaning' },
-  { label: 'España', aliases: ['spain', 'espagne', 'spanien', 'españa'], path: '/es/normas-limpieza-maquinas-helado-soft' },
-  { label: 'France', aliases: ['francia', 'frankreich', 'frança'], path: '/fr/regles-nettoyage-machines-glace-italienne' },
-  { label: 'Deutschland', aliases: ['germany', 'alemania', 'allemagne', 'germany'], path: '/de/softeis-maschinen-reinigung-vorschriften' },
-  { label: 'European Union', aliases: ['eu', 'unión europea', 'union européenne', 'europäische union'], path: '/eu-soft-serve-cleaning-rules' },
+const SEARCH_ITEMS = [
+  { labels: { en: 'United States', es: 'Estados Unidos', fr: 'États-Unis', de: 'Vereinigte Staaten' }, aliases: ['usa', 'us', 'america'], paths: { en: '/us-soft-serve-cleaning-rules' } },
+  { labels: { en: 'Canada', es: 'Canadá', fr: 'Canada', de: 'Kanada' }, aliases: ['canadá', 'kanada'], paths: { en: '/ca-soft-serve-cleaning' } },
+  { labels: { en: 'United Kingdom', es: 'Reino Unido', fr: 'Royaume-Uni', de: 'Vereinigtes Königreich' }, aliases: ['uk', 'britain', 'england'], paths: { en: '/uk-soft-serve-cleaning' } },
+  { labels: { en: 'Spain', es: 'España', fr: 'Espagne', de: 'Spanien' }, aliases: ['españa', 'spain'], paths: { en: '/es/normas-limpieza-maquinas-helado-soft', es: '/es/normas-limpieza-maquinas-helado-soft' } },
+  { labels: { en: 'France', es: 'Francia', fr: 'France', de: 'Frankreich' }, aliases: ['francia', 'frankreich'], paths: { en: '/fr/regles-nettoyage-machines-glace-italienne', fr: '/fr/regles-nettoyage-machines-glace-italienne' } },
+  { labels: { en: 'Germany', es: 'Alemania', fr: 'Allemagne', de: 'Deutschland' }, aliases: ['alemania', 'allemagne', 'deutschland'], paths: { en: '/de/softeis-maschinen-reinigung-vorschriften', de: '/de/softeis-maschinen-reinigung-vorschriften' } },
+  { labels: { en: 'European Union', es: 'Unión Europea', fr: 'Union européenne', de: 'Europäische Union' }, aliases: ['eu'], paths: { en: '/eu-soft-serve-cleaning-rules' } },
+  { labels: { en: 'Cleaning checklist', es: 'Lista de limpieza', fr: 'Liste de nettoyage', de: 'Reinigungscheckliste' }, aliases: ['checklist', 'checkliste', 'lista'], paths: { en: '/soft-serve-cleaning-checklist', es: '/es/lista-limpieza-soft-serve', fr: '/fr/liste-nettoyage-soft-serve', de: '/de/reinigungscheckliste-soft-serve' } },
+  { labels: { en: 'What inspectors look for', es: 'Qué buscan los inspectores', fr: 'Ce que recherchent les inspecteurs', de: 'Was Inspektoren prüfen' }, aliases: ['inspectors', 'inspectores', 'inspecteurs', 'inspektoren'], paths: { en: '/what-inspectors-look-for', es: '/es/que-buscan-los-inspectores', fr: '/fr/ce-que-recherchent-les-inspecteurs', de: '/de/was-inspektoren-pruefen' } },
+  { labels: { en: 'How to verify a certificate', es: 'Cómo verificar un certificado', fr: 'Comment vérifier un certificat', de: 'Zertifikat verifizieren' }, aliases: ['verify', 'verificar', 'vérifier', 'verifizieren', 'qr'], paths: { en: '/how-to-verify-certificate', es: '/es/como-verificar-certificado', fr: '/fr/comment-verifier-un-certificat', de: '/de/zertifikat-verifizieren' } },
+  { labels: { en: 'Soft-serve vs frozen yogurt', es: 'Soft-serve vs yogur helado', fr: 'Soft-serve vs yaourt glacé', de: 'Soft-Serve vs Frozen Yogurt' }, aliases: ['yogurt', 'yogur', 'yaourt'], paths: { en: '/soft-serve-vs-frozen-yogurt-cleaning', es: '/es/diferencias-soft-serve-yogurt-helado', fr: '/fr/differences-soft-serve-yaourt-glace', de: '/de/unterschiede-soft-serve-frozen-yogurt' } },
+  { labels: { en: 'Heat-treatment machines', es: 'Máquinas de tratamiento térmico', fr: 'Machines à traitement thermique', de: 'Wärmebehandlungsmaschinen' }, aliases: ['heat', 'térmico', 'thermique', 'wärme'], paths: { en: '/heat-treatment-soft-serve-machines', es: '/es/maquinas-tratamiento-termico', fr: '/fr/machines-traitement-thermique', de: '/de/waermebehandlungs-soft-serve-maschinen' } },
+  { labels: { en: 'HACCP principles', es: 'Principios HACCP', fr: 'Principes HACCP', de: 'HACCP-Grundsätze' }, aliases: ['haccp'], paths: { en: '/haccp-soft-serve', es: '/es/haccp-soft-serve', fr: '/fr/haccp-soft-serve', de: '/de/haccp-soft-serve' } },
+  { labels: { en: 'ISO 22000', es: 'ISO 22000', fr: 'ISO 22000', de: 'ISO 22000' }, aliases: ['iso', '22000'], paths: { en: '/iso-22000-soft-serve', es: '/es/iso-22000-soft-serve', fr: '/fr/iso-22000-soft-serve', de: '/de/iso-22000-soft-serve' } },
 ]
 
+function matchCountries(query, lang) {
+  const code = ['en', 'es', 'fr', 'de'].includes(lang) ? lang : 'en'
+  const labelOf = (item) => item.labels[code] || item.labels.en
+  const pathOf = (item) => item.paths[code] || item.paths.en
+  const q = query.trim().toLowerCase()
+  const scored = SEARCH_ITEMS.map((item) => {
+    const targets = [labelOf(item), ...Object.values(item.labels), ...item.aliases]
+    const best = Math.min(...targets.map((t) => {
+      const tl = (t || '').toLowerCase()
+      if (tl.includes(q)) return 0
+      return levenshtein(q, tl.slice(0, Math.max(q.length, 4)))
+    }))
+    return { label: labelOf(item), path: pathOf(item), score: best }
+  })
+  if (!q) return scored.map(({ label, path }) => ({ label, path }))
+  return scored.filter((c) => c.score <= 2).sort((a, b) => a.score - b.score).map(({ label, path }) => ({ label, path }))
+}
 function matchCountries(query) {
   const q = query.trim().toLowerCase()
   if (!q) return RULES_COUNTRIES
@@ -512,9 +536,9 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
 export default 
 function RulesSearch({ lang, onNavigate }) {
   const [q, setQ] = useState('')
-  const matches = matchCountries(q)
-  const placeholder = lang === 'es' ? 'Buscar país…' : lang === 'fr' ? 'Rechercher un pays…' : lang === 'de' ? 'Land suchen…' : 'Search country…'
-  const label = lang === 'es' ? 'Normas por país' : lang === 'fr' ? 'Règles par pays' : lang === 'de' ? 'Regeln nach Land' : 'Rules by country'
+  const matches = matchCountries(q, lang)
+  const placeholder = lang === 'es' ? 'País o tema…' : lang === 'fr' ? 'Pays ou sujet…' : lang === 'de' ? 'Land oder Thema…' : 'Country or topic…'
+  const label = lang === 'es' ? 'Buscar normas y temas' : lang === 'fr' ? 'Rechercher règles et sujets' : lang === 'de' ? 'Regeln und Themen suchen' : 'Search rules and topics'
   return (
     <div className="rules-search">
       <label htmlFor="rules-country">{label}</label>

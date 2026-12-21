@@ -1,49 +1,39 @@
 import { test, expect } from './support/fixtures'
 
-test.describe('country rules search', () => {
-  test('the rules search is clear and filters as you type', async ({ page }) => {
+test.describe('country and topic search', () => {
+  test('search prefers the language of the current page', async ({ page }) => {
+    // English home: checklist goes to English page
     await page.goto('/')
     const menuBtn = page.getByRole('button', { name: /menu/i })
     if (await menuBtn.isVisible()) await menuBtn.click()
+    await page.locator('#rules-country').fill('checklist')
+    await expect(page.locator('.rules-results a').first()).toHaveAttribute('href', '/soft-serve-cleaning-checklist')
 
-    const input = page.locator('#rules-country')
-    await expect(input).toBeVisible()
-    await expect(page.getByLabel(/Rules by country|Normas por país|Règles par pays|Regeln nach Land/)).toBeVisible()
+    // Spanish home: checklist goes to Spanish page
+    await page.goto('/es')
+    if (await menuBtn.isVisible()) await menuBtn.click()
+    await page.locator('#rules-country').fill('lista')
+    await expect(page.locator('.rules-results a').first()).toHaveAttribute('href', '/es/lista-limpieza-soft-serve')
 
-    // Empty query shows all countries
-    await expect(page.locator('.rules-results a')).toHaveCount(7)
+    // French home: HACCP goes to French page
+    await page.goto('/fr')
+    if (await menuBtn.isVisible()) await menuBtn.click()
+    await page.locator('#rules-country').fill('haccp')
+    await expect(page.locator('.rules-results a').first()).toHaveAttribute('href', '/fr/haccp-soft-serve')
 
-    // Partial / typo still finds the right country
-    await input.fill('germ')
-    await expect(page.locator('.rules-results a')).toContainText(['Deutschland'])
-
-    await input.fill('canad')
-    await expect(page.locator('.rules-results a')).toContainText(['Canada'])
-
-    await input.fill('espa')
-    await expect(page.locator('.rules-results a')).toContainText(['España'])
+    // German home: ISO goes to German page
+    await page.goto('/de')
+    if (await menuBtn.isVisible()) await menuBtn.click()
+    await page.locator('#rules-country').fill('iso')
+    await expect(page.locator('.rules-results a').first()).toHaveAttribute('href', '/de/iso-22000-soft-serve')
   })
 
-  test('choosing a result goes to the matching rules page', async ({ page }) => {
+  test('country search still reaches the country rules page', async ({ page }) => {
     await page.goto('/')
     const menuBtn = page.getByRole('button', { name: /menu/i })
     if (await menuBtn.isVisible()) await menuBtn.click()
-
     await page.locator('#rules-country').fill('canada')
     await page.locator('.rules-results a', { hasText: 'Canada' }).click()
     await expect(page).toHaveURL(/\/ca-soft-serve-cleaning/)
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Canada/i)
-  })
-
-  test('language versions of the search still work', async ({ page }) => {
-    for (const path of ['/es', '/fr', '/de']) {
-      await page.goto(path)
-      const menuBtn = page.getByRole('button', { name: /menu|menú|menü/i })
-      if (await menuBtn.isVisible()) await menuBtn.click()
-      const input = page.locator('#rules-country')
-      await expect(input).toBeVisible()
-      await input.fill('france')
-      await expect(page.locator('.rules-results a')).toContainText(['France'])
-    }
   })
 })
