@@ -897,6 +897,14 @@ export default function App({ initialLang } = {}) {
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
+
+  const checkoutUrl = (base) => {
+    if (!session?.user?.id) return base
+    const url = new URL(base)
+    url.searchParams.set('client_reference_id', session.user.id)
+    return url.toString()
+  }
+
   const sample = { ...SAMPLE, notes: t.sampleNotes, parts: t.sampleParts || SAMPLE.parts }
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
@@ -1037,8 +1045,8 @@ export default function App({ initialLang } = {}) {
                   )}
                   <p className="help-text">{t.choosePlan}</p>
                   <p className="account-plans">
-                    <a className="btn btn-small" href={FOUNDING_CHECKOUT}>{t.chooseFounding}</a>
-                    <a className="btn btn-quiet btn-small" href={MONTHLY_CHECKOUT}>{t.chooseMonthly}</a>
+                    <a className="btn btn-small" href={checkoutUrl(FOUNDING_CHECKOUT)}>{t.chooseFounding}</a>
+                    <a className="btn btn-quiet btn-small" href={checkoutUrl(MONTHLY_CHECKOUT)}>{t.chooseMonthly}</a>
                   </p>
                 </div>
               )
@@ -1546,7 +1554,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featFirst}</li>
                   <li>{t.featSupport}</li>
                 </ul>
-                <a href={FOUNDING_CHECKOUT} className="btn">{session ? t.btnClaimIn : t.btnClaim}</a>
+                <a href={checkoutUrl(FOUNDING_CHECKOUT)} className="btn">{session ? t.btnClaimIn : t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -1559,7 +1567,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href={MONTHLY_CHECKOUT} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
+                <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
               </div>
             </div>
             <p className="help-text price-note">{session ? t.trialNoteSignedIn.replace('{date}', new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trialOf(session.user).end)) : t.trialNote}</p>
