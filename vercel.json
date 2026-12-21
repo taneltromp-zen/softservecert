@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/what-is-certificate-of-service",
+      "destination": "/what-is-certificate-of-service/index.html"
+    },
+    {
+      "source": "/soft-serve-cleaning-interval",
+      "destination": "/soft-serve-cleaning-interval/index.html"
+    },
+    {
+      "source": "/official-soft-serve-certificate",
+      "destination": "/official-soft-serve-certificate/index.html"
+    },
+    {
       "source": "/verify",
       "destination": "/verify.html"
     },

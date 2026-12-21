@@ -46,3 +46,10 @@ SoftServeCert lets solo technicians and small teams generate professional Certif
 ## Contact / company
 
 Quiet Elf OÜ, Estonia
+
+
+## Definition pages (citation-ready)
+
+- [What is a Certificate of Service?](https://softservecert.com/what-is-certificate-of-service)
+- [How often must soft-serve machines be cleaned?](https://softservecert.com/soft-serve-cleaning-interval)
+- [Is there an official soft-serve cleaning certificate?](https://softservecert.com/official-soft-serve-certificate)
