@@ -702,8 +702,11 @@ export default function App({ initialLang } = {}) {
       .from('certificates')
       .select('id', { count: 'exact', head: true })
     if (countError) { setSaveState('error'); return }
+    // Real paid status comes from the Stripe webhook (raw_app_meta_data.paid).
+    // Keep the old trial check only as a temporary fallback for users created before the webhook.
+    const paidFlag = session?.user?.app_metadata?.paid === true || session?.user?.app_metadata?.paid === 'true'
     const trial = session ? trialOf(session.user) : null
-    const isPaid = trial && !trial.ended && !trial.cancelledAt  // placeholder: treat active trial as allowed; later replace with real Stripe status
+    const isPaid = paidFlag || (trial && !trial.ended && !trial.cancelledAt)
     if ((count || 0) >= FREE_CERT_LIMIT && !isPaid) {
       setSaveState('limit')
       return
