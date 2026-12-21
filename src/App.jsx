@@ -637,7 +637,7 @@ export default function App({ initialLang } = {}) {
 
   const handleAuth = async (e) => {
     e.preventDefault()
-    if (!email.trim() || password.length < 6) {
+    if (!email.trim() || password.length < 8) {
       setSaveState('error')
       return
     }
@@ -976,7 +976,7 @@ export default function App({ initialLang } = {}) {
                         <label htmlFor="signin-email">{t.signInLabel}</label>
                         <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
                         <label htmlFor="signin-password">{t.labelPassword}</label>
-                        <input id="signin-password" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                        <input id="signin-password" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
                         <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnCreateAccount : t.btnSignIn}</button>
                         <p className="help-text">{authMode === 'signup' ? t.signUpHelp : t.signInHelp}</p>
                         <div className="auth-or"><span>{t.or}</span></div>
