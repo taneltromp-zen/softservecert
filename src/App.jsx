@@ -61,22 +61,6 @@ function matchCountries(query, lang) {
   if (!q) return scored.map(({ label, path }) => ({ label, path }))
   return scored.filter((c) => c.score <= 2).sort((a, b) => a.score - b.score).map(({ label, path }) => ({ label, path }))
 }
-function matchCountries(query) {
-  const q = query.trim().toLowerCase()
-  if (!q) return RULES_COUNTRIES
-  return RULES_COUNTRIES
-    .map((c) => {
-      const targets = [c.label, ...c.aliases]
-      const best = Math.min(...targets.map((t) => {
-        const tl = t.toLowerCase()
-        if (tl.includes(q)) return 0
-        return levenshtein(q, tl.slice(0, Math.max(q.length, 4)))
-      }))
-      return { ...c, score: best }
-    })
-    .filter((c) => c.score <= 2)
-    .sort((a, b) => a.score - b.score)
-}
 
 
 const FOUNDING_CHECKOUT = 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01'
