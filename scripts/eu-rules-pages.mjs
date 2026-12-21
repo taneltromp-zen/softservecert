@@ -228,15 +228,21 @@ const EU_PAGE = {
 export const EU_RULES_LANGS = Object.keys(PAGES)
 
 export function euRulesPage(lang, assetTags) {
-  return renderPage(lang, PAGES[lang], RULES_PATHS[lang], assetTags, true)
+  return renderPage(lang, PAGES[lang], RULES_PATHS[lang], assetTags, { inHreflangSet: true })
 }
 
 /** The English EU-wide page. */
 export function euEnglishPage(assetTags) {
-  return renderPage('en', EU_PAGE, EU_RULES_EN, assetTags, false)
+  return renderPage('en', EU_PAGE, EU_RULES_EN, assetTags, {})
 }
 
-function renderPage(lang, p, path, assetTags, inHreflangSet) {
+/**
+ * One rules page. Options: inHreflangSet (part of the four-language hreflang set,
+ * current language marked in the switch), alternates (own hreflang links instead),
+ * noRedirect (skip the saved-language redirect, for country pages outside the set),
+ * published/updated (ISO dates, default the EU pages' dates).
+ */
+export function renderPage(lang, p, path, assetTags, { inHreflangSet = false, alternates = '', noRedirect = false, published = PUBLISHED, updated = UPDATED } = {}) {
   const url = SITE + path
   const home = HOME_PATHS[lang]
   const article = {
@@ -245,8 +251,8 @@ function renderPage(lang, p, path, assetTags, inHreflangSet) {
     headline: p.h1,
     description: p.desc,
     inLanguage: p.locale,
-    datePublished: PUBLISHED,
-    dateModified: UPDATED,
+    datePublished: published,
+    dateModified: updated,
     mainEntityOfPage: url,
     author: { '@type': 'Organization', name: 'SoftServeCert', url: SITE + '/' },
     publisher: { '@type': 'Organization', name: 'SoftServeCert', logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
@@ -267,8 +273,8 @@ function renderPage(lang, p, path, assetTags, inHreflangSet) {
     <title>${esc(p.title)}</title>
     <meta name="description" content="${esc(p.desc)}" />
     <link rel="canonical" href="${url}" />
-    ${inHreflangSet ? alternateLinks() : ''}
-    ${languageRedirect(lang)}
+    ${inHreflangSet ? alternateLinks() : alternates}
+    ${noRedirect ? '' : languageRedirect(lang)}
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <meta property="og:title" content="${esc(p.title)}" />
     <meta property="og:description" content="${esc(p.desc)}" />
@@ -311,7 +317,7 @@ ${json(crumbs)}
 
 ${p.countries ? `      <h2>${esc(p.countriesH)}</h2>
       <p>${esc(p.countriesIntro)}</p>
-      ${p.countries.map(([code, name, text, more]) => `<h3>${esc(name)}</h3>\n      <p>${esc(text)} <a href="${RULES_PATHS[code]}" hreflang="${code}" data-lang="${code}">${esc(more)}</a></p>`).join('\n      ')}
+      ${p.countries.map(([code, name, text, more]) => `<h3>${esc(name)}</h3>\n      <p>${esc(text)}${more ? ' ' + (RULES_PATHS[code] ? `<a href="${RULES_PATHS[code]}" hreflang="${code}" data-lang="${code}">${esc(more)}</a>` : `<a href="${esc(code)}">${esc(more)}</a>`) : ''}</p>`).join('\n      ')}
 
 ` : ''}      <h2>${esc(p.recordH)}</h2>
       <p>${esc(p.recordIntro)}</p>
@@ -330,7 +336,7 @@ ${p.countries ? `      <h2>${esc(p.countriesH)}</h2>
       <section class="guide-cta">
         <h2>${esc(p.ctaH)}</h2>
         <p>${esc(p.ctaText)}</p>
-        <p><a class="btn" href="${home}#generator">${esc(p.ctaBtn)}</a></p>
+        <p><a class="btn" href="${p.ctaHref || home + '#generator'}">${esc(p.ctaBtn)}</a></p>
       </section>
     </main>
     ${footer(lang, path)}

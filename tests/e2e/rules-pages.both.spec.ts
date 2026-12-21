@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test'
 
 // One cleaning-rules page per language, each about that country's rules.
 const EU_EN = '/eu-soft-serve-cleaning-rules'
+const CA_EN = '/ca-soft-serve-cleaning-rules'
+const CA_FR = '/fr-ca/regles-nettoyage-machines-creme-glacee-molle'
 
 const PAGES = {
   en: { path: '/us-soft-serve-cleaning-rules', title: /Cleaning Rules by US State/, source: 'codes.ohio.gov' },
@@ -78,7 +80,7 @@ test('the footer lists every rules page, the EU one in English too', async ({ pa
   for (const path of ['/', '/de', PAGES.es.path, EU_EN]) {
     await page.goto(path)
     const footer = page.locator('footer.site-footer')
-    for (const href of [PAGES.en.path, EU_EN, PAGES.es.path, PAGES.fr.path, PAGES.de.path]) await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1)
+    for (const href of [PAGES.en.path, CA_EN, CA_FR, EU_EN, PAGES.es.path, PAGES.fr.path, PAGES.de.path]) await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1)
   }
 })
 
@@ -117,4 +119,24 @@ test('picking a language in the footer is remembered', async ({ page }) => {
   await page.locator('footer .footer-langs a[hreflang="de"]').click()
   await expect(page).toHaveURL(/\/de$/)
   expect(await page.evaluate(() => window.localStorage.getItem('ssc-lang'))).toBe('de')
+})
+
+test('the Canada pages cite the provinces, link each other and never claim a daily duty', async ({ page }) => {
+  for (const [path, lang, h1] of [[CA_EN, 'en', /Canada/], [CA_FR, 'fr', /Québec/]] as const) {
+    await page.goto(path)
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('h1')).toContainText(h1)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://softservecert.com${path}`)
+    await expect(page.locator('link[rel="alternate"][hreflang="en-CA"]')).toHaveAttribute('href', `https://softservecert.com${CA_EN}`)
+    await expect(page.locator('link[rel="alternate"][hreflang="fr-CA"]')).toHaveAttribute('href', `https://softservecert.com${CA_FR}`)
+    for (const src of ['www.ontario.ca/laws/regulation/170493', 'quebec.ca/sante/alimentation', 'inspection.canada.ca']) await expect(page.locator(`main a[href*="${src}"]`).first()).toBeAttached()
+    await expect(page.locator('main')).not.toContainText(/daily by law|FDA Food Code/)
+  }
+})
+
+test('a visitor who saved another language still sees the Canada page they opened', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('ssc-lang', 'en'))
+  await page.goto(CA_FR)
+  await expect(page).toHaveURL(new RegExp(`${CA_FR}$`))
 })

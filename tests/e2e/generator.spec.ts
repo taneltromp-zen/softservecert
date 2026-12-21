@@ -32,6 +32,24 @@ test.describe('certificate generator (signed out)', () => {
     await expect(gen.field(/^Next due/)).toHaveValue(isoDays(10))
   })
 
+  test('a Canadian province prints its own rule, with no daily duty and no FDA basis', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.chooseState('Quebec')
+    await expect(gen.form.getByRole('status')).toContainText('Provincial rule')
+    await expect(gen.field(/^Next due/)).toHaveValue(isoDays(14))
+    await expect(gen.certificate).toContainText('Province')
+    await expect(gen.certificate).toContainText('Quebec, Canada')
+    await expect(gen.certificate).toContainText('MAPAQ')
+    await expect(gen.certificate).toContainText('Canadian trade record')
+
+    await gen.chooseState('Ontario')
+    await gen.form.locator('#machineType').selectOption('standard')
+    await expect(gen.form.getByRole('status')).toContainText('set it from the machine manual')
+    await expect(gen.certificate).not.toContainText('Daily cleaning by the operator')
+    await expect(gen.certificate).toContainText('O. Reg. 493/17')
+  })
+
   test('a deficient result asks what was wrong', async ({ page, supa }) => {
     await page.goto('/#generator')
     const gen = new Generator(page)

@@ -9,6 +9,13 @@ SoftServeCert lets solo and small independent soft-serve cleaners generate profe
 - [Home / Generator](https://softservecert.com/)
 - [Verify a certificate](https://softservecert.com/verify)
 
+## Cleaning rules, with official sources
+
+- [United States, by state](https://softservecert.com/us-soft-serve-cleaning-rules)
+- [Canada, by province](https://softservecert.com/ca-soft-serve-cleaning-rules): no federal or provincial law checked sets a number of days; Ontario O. Reg. 493/17 s. 22 says "as often as is necessary"; Quebec's MAPAQ says follow the manufacturer, otherwise twice a week (refrigerated cabinet or top filling) or every two weeks (built-in pasteurizer).
+- [Québec et Canada (en français)](https://softservecert.com/fr-ca/regles-nettoyage-machines-creme-glacee-molle)
+- [European Union](https://softservecert.com/eu-soft-serve-cleaning-rules)
+
 ## What it does
 
 - Generate sequential Certificates of Service

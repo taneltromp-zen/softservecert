@@ -11,9 +11,13 @@ export const RULES = {
   de: '/de/softeis-maschinen-reinigung-vorschriften',
 }
 export const EU_RULES_EN = '/eu-soft-serve-cleaning-rules'
+export const CA_RULES_EN = '/ca-soft-serve-cleaning-rules'
+export const CA_RULES_FR = '/fr-ca/regles-nettoyage-machines-creme-glacee-molle'
 // Every cleaning-rules page, in footer order: [key, language of the page, path].
 export const RULE_PAGES = [
   ['us', 'en', RULES.en],
+  ['ca', 'en', CA_RULES_EN],
+  ['qc', 'fr', CA_RULES_FR],
   ['eu', 'en', EU_RULES_EN],
   ['es', 'es', RULES.es],
   ['fr', 'fr', RULES.fr],
@@ -25,7 +29,7 @@ export const FOOTER_TEXT = {
   en: {
     tagline: 'SoftServeCert makes numbered cleaning certificates, with a QR code anyone can check, for soft-serve and frozen-yogurt machine technicians.',
     product: 'Product', generator: 'Generator', pricing: 'Pricing', faq: 'FAQ', verify: 'Verify a certificate',
-    rules: 'Cleaning rules', rulesLinks: { us: 'United States, by state', eu: 'European Union (EU law)', es: 'Spain (in Spanish)', fr: 'France (in French)', de: 'Germany (in German)' },
+    rules: 'Cleaning rules', rulesLinks: { us: 'United States, by state', ca: 'Canada, by province', qc: 'Quebec and Canada (in French)', eu: 'European Union (EU law)', es: 'Spain (in Spanish)', fr: 'France (in French)', de: 'Germany (in German)' },
     language: 'Language',
     share: 'Share SoftServeCert', shareText: 'SoftServeCert: cleaning certificates for soft-serve machine technicians',
     email: 'Email', copy: 'Copy link', copied: 'Link copied',
@@ -37,7 +41,7 @@ export const FOOTER_TEXT = {
   es: {
     tagline: 'SoftServeCert crea registros de higiene numerados, con un código QR que cualquiera puede comprobar, para técnicos de máquinas de helado soft y de yogur helado.',
     product: 'Producto', generator: 'Generador', pricing: 'Precios', faq: 'Preguntas frecuentes', verify: 'Comprobar un certificado',
-    rules: 'Normas de limpieza', rulesLinks: { us: 'Estados Unidos, por estado (en inglés)', eu: 'Unión Europea (en inglés)', es: 'España, con fuentes oficiales', fr: 'Francia (en francés)', de: 'Alemania (en alemán)' },
+    rules: 'Normas de limpieza', rulesLinks: { us: 'Estados Unidos, por estado (en inglés)', ca: 'Canadá, por provincia (en inglés)', qc: 'Quebec y Canadá (en francés)', eu: 'Unión Europea (en inglés)', es: 'España, con fuentes oficiales', fr: 'Francia (en francés)', de: 'Alemania (en alemán)' },
     language: 'Idioma',
     share: 'Compartir SoftServeCert', shareText: 'SoftServeCert: registros de limpieza para técnicos de máquinas de helado soft',
     email: 'Correo', copy: 'Copiar enlace', copied: 'Enlace copiado',
@@ -49,7 +53,7 @@ export const FOOTER_TEXT = {
   fr: {
     tagline: 'SoftServeCert crée des enregistrements d’hygiène numérotés, avec un QR code que chacun peut vérifier, pour les techniciens des machines à glace à l’italienne et à frozen yogurt.',
     product: 'Produit', generator: 'Générateur', pricing: 'Tarifs', faq: 'Questions fréquentes', verify: 'Vérifier un certificat',
-    rules: 'Règles de nettoyage', rulesLinks: { us: 'États-Unis, par État (en anglais)', eu: 'Union européenne (en anglais)', es: 'Espagne (en espagnol)', fr: 'France, avec les sources officielles', de: 'Allemagne (en allemand)' },
+    rules: 'Règles de nettoyage', rulesLinks: { us: 'États-Unis, par État (en anglais)', ca: 'Canada, par province (en anglais)', qc: 'Québec et Canada', eu: 'Union européenne (en anglais)', es: 'Espagne (en espagnol)', fr: 'France, avec les sources officielles', de: 'Allemagne (en allemand)' },
     language: 'Langue',
     share: 'Partager SoftServeCert', shareText: 'SoftServeCert : enregistrements de nettoyage pour les techniciens de machines à glace italienne',
     email: 'E-mail', copy: 'Copier le lien', copied: 'Lien copié',
@@ -61,7 +65,7 @@ export const FOOTER_TEXT = {
   de: {
     tagline: 'SoftServeCert erstellt nummerierte Hygienenachweise mit QR-Code zur Prüfung für Reinigungstechniker von Softeis- und Frozen-Yogurt-Maschinen.',
     product: 'Produkt', generator: 'Generator', pricing: 'Preise', faq: 'Häufige Fragen', verify: 'Bescheinigung prüfen',
-    rules: 'Reinigungsvorschriften', rulesLinks: { us: 'USA, nach Bundesstaat (auf Englisch)', eu: 'Europäische Union (auf Englisch)', es: 'Spanien (auf Spanisch)', fr: 'Frankreich (auf Französisch)', de: 'Deutschland, mit amtlichen Quellen' },
+    rules: 'Reinigungsvorschriften', rulesLinks: { us: 'USA, nach Bundesstaat (auf Englisch)', ca: 'Kanada, nach Provinz (auf Englisch)', qc: 'Québec und Kanada (auf Französisch)', eu: 'Europäische Union (auf Englisch)', es: 'Spanien (auf Spanisch)', fr: 'Frankreich (auf Französisch)', de: 'Deutschland, mit amtlichen Quellen' },
     language: 'Sprache',
     share: 'SoftServeCert teilen', shareText: 'SoftServeCert: Reinigungsnachweise für Techniker von Softeismaschinen',
     email: 'E-Mail', copy: 'Link kopieren', copied: 'Link kopiert',

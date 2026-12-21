@@ -17,6 +17,14 @@
       "destination": "/terms.html"
     },
     {
+      "source": "/ca-soft-serve-cleaning-rules",
+      "destination": "/ca-soft-serve-cleaning-rules/index.html"
+    },
+    {
+      "source": "/fr-ca/regles-nettoyage-machines-creme-glacee-molle",
+      "destination": "/fr-ca/regles-nettoyage-machines-creme-glacee-molle/index.html"
+    },
+    {
       "source": "/eu-soft-serve-cleaning-rules",
       "destination": "/eu-soft-serve-cleaning-rules/index.html"
     },

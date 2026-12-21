@@ -2,7 +2,7 @@ import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, SHARE_ICONS, C
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
-import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor } from './stateRules'
+import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor, isProvince } from './stateRules'
 import StatePicker from './StatePicker'
 import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
@@ -324,7 +324,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
     [t.certLocation, data.location],
     [t.certMachine, data.machine],
     ...(data.usState ? [
-      [st.certState, stateName(data.usState)],
+      [isProvince(data.usState) ? st.certProvince : st.certState, stateName(data.usState)],
       [st.certType, data.machineType === 'heat' ? st.shortHeat : st.shortStandard],
     ] : []),
     [t.certService, formatDate(data.date, lang), true],
@@ -432,9 +432,9 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
               <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>
             </div>
           )}
-          {data.usState && data.machineType !== 'heat' && <p className="cert-rule">{st.certStaffDaily}</p>}
+          {rule && rule.days === 1 && <p className="cert-rule">{st.certStaffDaily}</p>}
           {rule && <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>}
-          <p className="cert-basis">{t.certBasis}</p>
+          <p className="cert-basis">{rule && rule.country === 'CA' ? st.certBasisCa : t.certBasis}</p>
         </>
       )}
 
@@ -1188,7 +1188,7 @@ export default function App({ initialLang } = {}) {
                       </div>
                       {formRule && (
                         <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
-                          <p className="rule-tag">{formRule.verified ? st.ruleVerified : st.ruleDefault} · {formRule.days === 1 ? st.intervalDaily : st.intervalDays(formRule.days)}</p>
+                          <p className="rule-tag">{formRule.country === 'CA' ? (formRule.verified ? st.ruleVerifiedCa : st.ruleDefaultCa) : (formRule.verified ? st.ruleVerified : st.ruleDefault)} · {formRule.days === 1 ? st.intervalDaily : formRule.days ? st.intervalDays(formRule.days) : st.intervalManual}</p>
                           <p>{formRule.text}</p>
                           {formRule.days === 1 && <p>{st.staffDaily}</p>}
                           {formRule.note && <p className="rule-note">{formRule.note}</p>}
@@ -1354,7 +1354,7 @@ export default function App({ initialLang } = {}) {
                     <div className="field-group">
                       <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
                       <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required={!eu} />
-                      <p className="help-text">{t.helpNext}</p>
+                      <p className="help-text">{formRule && formRule.country === 'CA' ? st.helpNextCa : t.helpNext}</p>
                     </div>
                   </fieldset>
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { STATES, ruleFor, stateName, stepsFor, addDays } from '../../src/stateRules.js'
+import { STATES, PROVINCES, REGIONS, ruleFor, stateName, stepsFor, addDays, isProvince } from '../../src/stateRules.js'
 
 test.describe('state cleaning rules', () => {
   test('all 50 states and DC are listed once', () => {
@@ -34,6 +34,30 @@ test.describe('state cleaning rules', () => {
         expect(r.url, `${code} ${type} url`).toMatch(/^https:\/\//)
       }
     }
+  })
+
+  test('Canadian provinces and territories are listed after the states, with no clashing codes', () => {
+    expect(PROVINCES).toHaveLength(13)
+    expect(new Set(REGIONS.map(([code]) => code)).size).toBe(64)
+    expect(stateName('ON')).toBe('Ontario, Canada')
+    expect(isProvince('QC')).toBe(true)
+    expect(isProvince('CA')).toBe(false) // California
+  })
+
+  test('no Canadian rule says daily: Ontario leaves the date to the technician, Quebec uses MAPAQ numbers', () => {
+    for (const [code] of PROVINCES) {
+      for (const type of ['heat', 'standard']) {
+        const r = ruleFor(code, type)!
+        expect(r.country, code).toBe('CA')
+        expect(r.days, `${code} ${type}`).not.toBe(1)
+        expect(r.text).not.toMatch(/FDA|daily/i)
+        expect(r.url).toMatch(/^https:\/\//)
+      }
+    }
+    expect(ruleFor('ON', 'standard')).toMatchObject({ verified: true, days: null })
+    expect(ruleFor('QC', 'standard')).toMatchObject({ verified: true, days: 3 })
+    expect(ruleFor('QC', 'heat')).toMatchObject({ verified: true, days: 14 })
+    expect(ruleFor('MB', 'standard')).toMatchObject({ verified: false, days: null })
   })
 
   test('the brush-clean timer step is only for heat-treatment machines', () => {

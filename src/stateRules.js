@@ -1,7 +1,11 @@
 // US state cleaning rules for soft-serve and frozen-yogurt machines.
 // Sources and research notes: docs/US-REGULATIONS.md (researched 2026-12-16).
 // States without an entry in VERIFIED fall back to the FDA Food Code default.
-// Text here is English only: the state picker is shown on the US form.
+// Text here is English only: the state picker is shown on the English form.
+// Canadian provinces and territories share the picker (PROVINCES, researched
+// 2026-12-21, see docs/CA-REGULATIONS.md). No province sets a soft-serve interval
+// in law, so their rules never say "daily" and use days: null (the technician sets
+// the next-due date) unless an official source gives a number.
 
 export const FDA_CODE_URL = 'https://www.fda.gov/food/fda-food-code'
 
@@ -25,6 +29,61 @@ export const STATES = [
   ['VT', 'Vermont', '2001'], ['VA', 'Virginia', '2022'], ['WA', 'Washington', '2017'],
   ['WV', 'West Virginia', '2013'], ['WI', 'Wisconsin', '2013'], ['WY', 'Wyoming', '2013'],
 ]
+
+// Canadian provinces and territories. Codes don't clash with US state codes.
+export const PROVINCES = [
+  ['AB', 'Alberta'], ['BC', 'British Columbia'], ['MB', 'Manitoba'], ['NB', 'New Brunswick'],
+  ['NL', 'Newfoundland and Labrador'], ['NS', 'Nova Scotia'], ['NT', 'Northwest Territories'],
+  ['NU', 'Nunavut'], ['ON', 'Ontario'], ['PE', 'Prince Edward Island'], ['QC', 'Quebec'],
+  ['SK', 'Saskatchewan'], ['YT', 'Yukon'],
+]
+const PROVINCE_CODES = new Set(PROVINCES.map(([c]) => c))
+export const isProvince = (code) => PROVINCE_CODES.has(code)
+
+// Everything the picker offers: US states, then Canadian provinces and territories.
+export const REGIONS = [
+  ...STATES.map(([code, name]) => [code, name, 'US']),
+  ...PROVINCES.map(([code, name]) => [code, `${name}, Canada`, 'CA']),
+]
+
+// The site's own Canada page, used as the source for provinces not checked line by line.
+export const CA_RULES_URL = 'https://softservecert.com/ca-soft-serve-cleaning-rules'
+
+// Heat-treatment machines: no province sets an interval in law, so 14 days is
+// pre-filled from heat-treatment manuals (Taylor) and must be changed to the manual's.
+const CA_HEAT_MANUAL = "No interval in the regulation. 14 days is pre-filled because heat-treatment manuals commonly allow it; change it to your machine manual's interval."
+
+const CA_VERIFIED = {
+  ON: {
+    cite: 'O. Reg. 493/17 (Food Premises), s. 22',
+    url: 'https://www.ontario.ca/laws/regulation/170493',
+    standard: { days: null, text: 'Food-contact surfaces must be cleaned and sanitized as often as necessary to keep them sanitary. No set interval: follow the machine manual and set the next-due date yourself.' },
+    heat: { days: 14, text: `Food-contact surfaces cleaned and sanitized as often as necessary. ${CA_HEAT_MANUAL}`, extra: { heatCycle: true } },
+  },
+  QC: {
+    cite: 'MAPAQ, Crème glacée molle (Québec.ca)',
+    url: 'https://www.quebec.ca/sante/alimentation/salubrite-aliments-prevention-risques/etablissements-alimentaires/precautions-aliments-dangereux/creme-glacee-molle',
+    standard: { days: 3, text: "Follow the manufacturer's frequency. If it gives none, MAPAQ says twice a week for machines with a refrigerated cabinet or top filling (3 days pre-filled). Keep cleaning records up to date and log fridge and mix-tank temperatures." },
+    heat: { days: 14, text: "Follow the manufacturer's frequency. If it gives none, MAPAQ says every two weeks for machines with a built-in pasteurizer. Keep cleaning records up to date and log fridge and mix-tank temperatures.", extra: { heatCycle: true } },
+  },
+  BC: {
+    cite: 'B.C. Reg. 210/99 (Food Premises Regulation), ss. 17, 24',
+    url: 'https://free.bcpublications.ca/civix/document/id/complete/statreg/210_99',
+    standard: { days: null, text: "The shop's written sanitation procedures must say how the machine is cleaned and sanitized, with which agents and at what strength. No set interval: follow those procedures and the manual." },
+    heat: { days: 14, text: `The shop's written sanitation procedures must cover the machine. ${CA_HEAT_MANUAL}`, extra: { heatCycle: true } },
+  },
+  NS: {
+    cite: 'Nova Scotia Food Retail & Food Services Code, 4.2.1, 4.2.3',
+    url: 'https://www.novascotia.ca/sites/default/files/documents/1-4220/nova-scotia-food-retail-food-services-code-en.pdf',
+    standard: { days: null, text: 'A written sanitation program with monitoring records is required. Food-contact surfaces are cleaned and sanitized often enough to prevent build-up; no soft-serve interval is set.' },
+    heat: { days: 14, text: `A written sanitation program with monitoring records is required. ${CA_HEAT_MANUAL}`, extra: { heatCycle: true } },
+  },
+}
+
+const CA_FALLBACK = {
+  standard: { days: null, text: "No fixed interval found in provincial rules. Follow the machine manual and the shop's written cleaning plan, and set the next-due date yourself." },
+  heat: { days: 14, text: CA_HEAT_MANUAL, extra: { heatCycle: true } },
+}
 
 // days: suggested next-due interval. extra: extra form fields for this state and machine type.
 // Field keys: heatCycle (date of last completed heat cycle), lockout (lockout tested),
@@ -92,22 +151,40 @@ const FALLBACK = {
 }
 
 export function stateName(code) {
-  const s = STATES.find(([c]) => c === code)
+  const s = REGIONS.find(([c]) => c === code)
   return s ? s[1] : ''
 }
 
+function provinceRule(code, kind) {
+  const name = PROVINCES.find(([c]) => c === code)[1]
+  const v = CA_VERIFIED[code]
+  if (v) return { verified: true, country: 'CA', cite: v.cite, url: v.url, ...v[kind], extra: v[kind].extra || {} }
+  return {
+    verified: false,
+    country: 'CA',
+    cite: `${name} food premises rules (no soft-serve interval found)`,
+    url: CA_RULES_URL,
+    ...CA_FALLBACK[kind],
+    extra: CA_FALLBACK[kind].extra || {},
+    note: `${name} rules not checked line by line yet. Your local health inspector may set more.`,
+  }
+}
+
 // Returns the rule shown on the form and the certificate for a state and machine type.
+// days is null when no source gives a number: the technician sets the next-due date.
 export function ruleFor(code, machineType) {
+  const kind = machineType === 'heat' ? 'heat' : 'standard'
+  if (isProvince(code)) return provinceRule(code, kind)
   const s = STATES.find(([c]) => c === code)
   if (!s) return null
-  const kind = machineType === 'heat' ? 'heat' : 'standard'
   const v = VERIFIED[code]
   const edition = s[2]
   if (v) {
-    return { verified: true, cite: v.cite, url: v.url, ...v[kind], extra: v[kind].extra || {} }
+    return { verified: true, country: 'US', cite: v.cite, url: v.url, ...v[kind], extra: v[kind].extra || {} }
   }
   return {
     verified: false,
+    country: 'US',
     cite: edition ? `FDA Food Code ${edition} (as adopted by ${s[1]}), 4-602.11` : `${s[1]} food code, based on FDA Food Code 4-602.11`,
     url: FDA_CODE_URL,
     ...FALLBACK[kind],
@@ -138,18 +215,21 @@ export function addDays(iso, days) {
 }
 
 export const STATE_TEXT = {
-  legend: 'State and machine',
-  labelState: 'State',
-  choose: 'Choose a state',
-  typeState: 'Type a state, e.g. York or NY',
-  noMatch: 'No state matches',
-  helpState: 'Sets the cleaning interval and adds any fields your state asks for.',
+  legend: 'State or province, and machine',
+  labelState: 'State or province',
+  choose: 'Choose a state or province',
+  typeState: 'Type a state or province, e.g. NY or Ontario',
+  noMatch: 'No state or province matches',
+  helpState: 'Sets the cleaning interval and adds any fields your state or province asks for. Canadian provinces are listed after the US states.',
   labelMachineType: 'Machine type',
   typeStandard: 'Standard',
   typeHeat: 'Heat-treatment',
   helpMachineType: 'Heat-treatment machines pasteurize the mix in the machine once a day, e.g. Taylor C709.',
   ruleVerified: 'State rule',
   ruleDefault: 'FDA default',
+  ruleVerifiedCa: 'Provincial rule',
+  ruleDefaultCa: 'Canada default',
+  intervalManual: 'Next due: set it from the machine manual',
   intervalDaily: 'Daily cleaning by your staff is still required',
   staffDaily: "This machine must be taken apart and cleaned every day by the shop's own staff. Your certificate records your service; set its next-due date yourself.",
   certStaffDaily: "Daily cleaning by the operator's staff is still required between services.",
@@ -186,6 +266,9 @@ export const STATE_TEXT = {
   yes: 'Yes',
   no: 'No',
   certState: 'State',
+  certProvince: 'Province',
+  helpNextCa: "From the machine manual or the shop's cleaning plan. No Canadian province sets a number of days in law.",
+  certBasisCa: 'Canadian trade record. Not a government form.',
   certType: 'Machine type',
   certRule: 'Cleaning rule',
   shortStandard: 'Standard',
