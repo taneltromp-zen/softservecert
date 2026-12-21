@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/iso-22000-soft-serve",
+      "destination": "/iso-22000-soft-serve/index.html"
+    },
+    {
       "source": "/soft-serve-cleaning-checklist",
       "destination": "/soft-serve-cleaning-checklist/index.html"
     },
