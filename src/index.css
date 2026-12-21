@@ -937,6 +937,22 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .signin-panel label { margin: 0; }
 .signin-panel .btn { width: 100%; }
 .signin-title { margin: 0 0 4px; font-weight: 700; }
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e7eb;
+}
+
 .signin-sent { display: flex; align-items: flex-start; gap: 12px; }
 .signin-sent .save-status { margin: 0; }
 .signin-close {
