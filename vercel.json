@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/haccp-soft-serve",
+      "destination": "/haccp-soft-serve/index.html"
+    },
+    {
       "source": "/iso-22000-soft-serve",
       "destination": "/iso-22000-soft-serve/index.html"
     },
