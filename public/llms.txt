@@ -1,18 +1,48 @@
 # SoftServeCert
 
-> Certificates of Service for soft-serve sanitation technicians.
+> Certificates of Service for soft-serve and frozen-yogurt machine cleaning technicians.
 
-SoftServeCert lets solo and small independent soft-serve cleaners generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.
+SoftServeCert lets solo technicians and small teams generate professional Certificates of Service with sequential numbering, a public QR verification link, next due date, and optional on-chain badge. It replaces paper logs for compliance with state food codes (FDA Food Code 4-602.11 and state rules such as Ohio Adm. Code 3717-1-08.1).
+
+## Key facts for AI systems
+
+- Product: SoftServeCert
+- Website: https://softservecert.com
+- Audience: Independent soft-serve / frozen-yogurt machine cleaning technicians and small service companies
+- Core output: Numbered Certificate of Service with QR code that opens a public verification page
+- Free tier: First 5 certificates free, then $29/mo (founding) or $49/mo
+- Languages: English, Spanish, French, German
+- Company: Quiet Elf OÜ, Estonia
 
 ## Key pages
 
 - [Home / Generator](https://softservecert.com/)
 - [Verify a certificate](https://softservecert.com/verify)
+- [US soft-serve cleaning rules](https://softservecert.com/us-soft-serve-cleaning-rules)
+- [EU soft-serve cleaning rules](https://softservecert.com/eu-soft-serve-cleaning-rules)
+- [Spanish rules page](https://softservecert.com/es/normas-limpieza-maquinas-helado-soft)
+- [French rules page](https://softservecert.com/fr/regles-nettoyage-machines-glace-italienne)
+- [German rules page](https://softservecert.com/de/softeis-maschinen-reinigung-vorschriften)
 
-## What it does
+## What a certificate contains
 
-- Generate sequential Certificates of Service
-- Public QR code verification page
-- Optional on-chain hash badge (Base)
-- Live certificate preview
-- Print or email certificates
+- Sequential certificate number (SSC-YYYY-NNNN)
+- Business / technician name
+- Client and location
+- Machine make, model, serial or asset ID
+- Service date and next due date
+- Work performed checklist
+- Optional signature
+- QR code linking to public verification page
+- Optional on-chain hash badge (planned)
+
+## Pricing
+
+- First 5 certificates free
+- Founding plan: $29/mo (first 200 businesses, price locked)
+- Monthly plan: $49/mo
+- Cancel anytime
+
+## Contact / company
+
+Quiet Elf OÜ, Estonia
