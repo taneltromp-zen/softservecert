@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/soft-serve-vs-frozen-yogurt-cleaning",
+      "destination": "/soft-serve-vs-frozen-yogurt-cleaning/index.html"
+    },
+    {
+      "source": "/heat-treatment-soft-serve-machines",
+      "destination": "/heat-treatment-soft-serve-machines/index.html"
+    },
+    {
       "source": "/what-is-certificate-of-service",
       "destination": "/what-is-certificate-of-service/index.html"
     },
