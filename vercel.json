@@ -1,6 +1,30 @@
 {
   "rewrites": [
     {
+      "source": "/es/haccp-soft-serve",
+      "destination": "/es/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/es/iso-22000-soft-serve",
+      "destination": "/es/iso-22000-soft-serve/index.html"
+    },
+    {
+      "source": "/fr/haccp-soft-serve",
+      "destination": "/fr/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/fr/iso-22000-soft-serve",
+      "destination": "/fr/iso-22000-soft-serve/index.html"
+    },
+    {
+      "source": "/de/haccp-soft-serve",
+      "destination": "/de/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/de/iso-22000-soft-serve",
+      "destination": "/de/iso-22000-soft-serve/index.html"
+    },
+    {
       "source": "/haccp-soft-serve",
       "destination": "/haccp-soft-serve/index.html"
     },

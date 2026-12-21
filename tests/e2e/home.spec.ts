@@ -51,14 +51,14 @@ test.describe('home page', () => {
     await expect(pricing).toContainText('Jan 14, 2026')
   })
 
-  test('sign-in sends a magic link to the typed address', async ({ page, supa }) => {
+  test('sign-in with email and password works', async ({ page, supa }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.getByLabel('Your email').fill('new.tech@example.test')
-    await page.getByRole('button', { name: 'Email me a sign-in link' }).click()
-    await expect(page.getByText('Check your inbox. We sent a sign-in link to')).toContainText('new.tech@example.test')
-    const [otp] = supa.requests('POST', '/auth/v1/otp')
-    expect(otp.body).toMatchObject({ email: 'new.tech@example.test' })
+    await page.getByLabel('Password').fill('testpass123')
+    await page.getByRole('button', { name: 'Sign in', exact: true }).nth(1).click()
+    // Fake Supabase accepts the password sign-in
+    await expect(page.getByRole('button', { name: /My records|Records/i })).toBeVisible()
   })
 
   test('the sample certificate links to its verify page', async ({ page, supa }) => {

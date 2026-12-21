@@ -953,6 +953,19 @@ export default function App({ initialLang } = {}) {
                 <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
               ))}
             </nav>
+            <div className="rules-search">
+              <label htmlFor="rules-country">{lang === 'es' ? 'Normas por país' : lang === 'fr' ? 'Règles par pays' : lang === 'de' ? 'Regeln nach Land' : 'Rules by country'}</label>
+              <select id="rules-country" defaultValue="" onChange={(e) => { if (e.target.value) { window.location.href = e.target.value; setMenuOpen(false) } }}>
+                <option value="">{lang === 'es' ? 'Elegir país…' : lang === 'fr' ? 'Choisir un pays…' : lang === 'de' ? 'Land wählen…' : 'Choose country…'}</option>
+                <option value="/us-soft-serve-cleaning-rules">United States</option>
+                <option value="/ca-soft-serve-cleaning">Canada</option>
+                <option value="/uk-soft-serve-cleaning">United Kingdom</option>
+                <option value="/es/normas-limpieza-maquinas-helado-soft">España</option>
+                <option value="/fr/regles-nettoyage-machines-glace-italienne">France</option>
+                <option value="/de/softeis-maschinen-reinigung-vorschriften">Deutschland</option>
+                <option value="/eu-soft-serve-cleaning-rules">European Union</option>
+              </select>
+            </div>
             <div className="lang-switch" role="group" aria-label="Language">
               {langs.map(([code, name]) => (
                 <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
