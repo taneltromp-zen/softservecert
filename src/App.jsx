@@ -555,6 +555,7 @@ export default function App({ initialLang } = {}) {
   }
   const [session, setSession] = useState(null)
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -633,23 +634,45 @@ export default function App({ initialLang } = {}) {
     }
   }, [signInOpen])
 
-  const sendLink = async (e) => {
+  const handleAuth = async (e) => {
     e.preventDefault()
+    if (!email.trim() || password.length < 6) {
+      setSaveState('error')
+      return
+    }
     setSaveState('sending')
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: authMode === 'signup',
-        emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
-      },
+    const redirectTo = `${window.location.origin}${window.location.pathname}${window.location.search}`
+    if (authMode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { emailRedirectTo: redirectTo },
+      })
+      if (error) {
+        setSaveState('error')
+        return
+      }
+      // If email confirmation is required, Supabase returns a user with no session.
+      if (data.session) {
+        setPassword('')
+        closeSignIn()
+      } else {
+        setSentKind('signup')
+        setSaveState('sent')
+      }
+      return
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
     })
     if (error) {
-      const missing = authMode === 'signin' && (error.code === 'otp_disabled' || /signups not allowed/i.test(error.message || ''))
+      const missing = /invalid login credentials/i.test(error.message || '')
       setSaveState(missing ? 'no-account' : 'error')
       return
     }
-    setSentKind(authMode)
-    setSaveState('sent')
+    setPassword('')
+    closeSignIn()
   }
 
   const signInGoogle = async () => {
@@ -936,12 +959,16 @@ export default function App({ initialLang } = {}) {
                         <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
                       </div>
                     ) : (
-                      <form className="signin" onSubmit={sendLink}>
+                      <form className="signin" onSubmit={handleAuth}>
                         <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
                         <label htmlFor="signin-email">{t.signInLabel}</label>
                         <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnSendSignUp : t.btnSendLink}</button>
+                        <label htmlFor="signin-password">{t.labelPassword}</label>
+                        <input id="signin-password" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnCreateAccount : t.btnSignIn}</button>
                         <p className="help-text">{authMode === 'signup' ? t.signUpHelp : t.signInHelp}</p>
+                        <div className="auth-or"><span>{t.or}</span></div>
+                        <button type="button" className="btn btn-quiet" onClick={signInGoogle} disabled={saveState === 'sending'}>{t.btnGoogle}</button>
                         <button type="button" className="link-btn" onClick={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setSaveState('idle') }}>
                           {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
                         </button>
