@@ -59,3 +59,34 @@ Quiet Elf OÜ, Estonia
 
 - [Soft-serve vs frozen-yogurt machine cleaning differences](https://softservecert.com/soft-serve-vs-frozen-yogurt-cleaning)
 - [Heat-treatment soft-serve machines — when the 14-day rule applies](https://softservecert.com/heat-treatment-soft-serve-machines)
+
+
+## Country-specific cleaning pages
+
+### English
+- [Soft-serve cleaning checklist](https://softservecert.com/soft-serve-cleaning-checklist)
+- [What inspectors look for](https://softservecert.com/what-inspectors-look-for)
+- [How to verify a certificate](https://softservecert.com/how-to-verify-certificate)
+- [Canada cleaning rules](https://softservecert.com/ca-soft-serve-cleaning)
+- [United Kingdom cleaning rules](https://softservecert.com/uk-soft-serve-cleaning)
+
+### Spanish
+- [Lista de limpieza](https://softservecert.com/es/lista-limpieza-soft-serve)
+- [Qué buscan los inspectores](https://softservecert.com/es/que-buscan-los-inspectores)
+- [Cómo verificar un certificado](https://softservecert.com/es/como-verificar-certificado)
+- [Soft-serve vs yogur helado](https://softservecert.com/es/diferencias-soft-serve-yogurt-helado)
+- [Máquinas de tratamiento térmico](https://softservecert.com/es/maquinas-tratamiento-termico)
+
+### French
+- [Liste de nettoyage](https://softservecert.com/fr/liste-nettoyage-soft-serve)
+- [Ce que recherchent les inspecteurs](https://softservecert.com/fr/ce-que-recherchent-les-inspecteurs)
+- [Comment vérifier un certificat](https://softservecert.com/fr/comment-verifier-un-certificat)
+- [Soft-serve vs yaourt glacé](https://softservecert.com/fr/differences-soft-serve-yaourt-glace)
+- [Machines à traitement thermique](https://softservecert.com/fr/machines-traitement-thermique)
+
+### German
+- [Reinigungscheckliste](https://softservecert.com/de/reinigungscheckliste-soft-serve)
+- [Was Inspektoren prüfen](https://softservecert.com/de/was-inspektoren-pruefen)
+- [Zertifikat verifizieren](https://softservecert.com/de/zertifikat-verifizieren)
+- [Soft-Serve vs Frozen Yogurt](https://softservecert.com/de/unterschiede-soft-serve-frozen-yogurt)
+- [Wärmebehandlungsmaschinen](https://softservecert.com/de/waermebehandlungs-soft-serve-maschinen)
