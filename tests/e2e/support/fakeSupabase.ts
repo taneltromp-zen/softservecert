@@ -112,6 +112,18 @@ export class FakeSupabase {
     const p = url.pathname
     // Auth
     if (p === '/auth/v1/otp') return json(200, {})
+    if (p === '/auth/v1/signup') {
+      // Accept any email/password for tests; return a session.
+      return json(200, fakeSession(this.user))
+    }
+    if (p === '/auth/v1/token' && query.grant_type === 'password') {
+      return json(200, fakeSession(this.user))
+    }
+    if (p === '/auth/v1/authorize') {
+      // Google OAuth: redirect back with a fake code (the app will exchange it).
+      const redirect = query.redirect_to || '/'
+      return route.fulfill({ status: 302, headers: { location: redirect + '#access_token=e2e&refresh_token=e2e' } })
+    }
     if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
     if (p === '/auth/v1/user') return json(200, fakeSession(this.user).user)
 
@@ -129,7 +141,20 @@ export class FakeSupabase {
       const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object')
       const rows = this.rowsOf(table)
       if (!rows) return this.miss(route, req)
-      if (req.method() === 'GET' || req.method() === 'HEAD') return json(200, rows)
+      if (req.method() === 'GET' || req.method() === 'HEAD') {
+        const prefer = req.headers()['prefer'] || ''
+        const wantCount = prefer.includes('count=exact')
+        if (wantCount && req.method() === 'HEAD') {
+          return route.fulfill({
+            status: 200,
+            headers: {
+              'access-control-allow-origin': '*',
+              'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}`,
+            },
+          })
+        }
+        return json(200, rows, wantCount ? { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` } : {})
+      }
       if (req.method() === 'POST') {
         const items = (Array.isArray(body) ? body : [body]) as Record<string, unknown>[]
         const made = items.map((item) => this.insert(table, item, query.on_conflict))
