@@ -16,4 +16,9 @@ if (typeof window !== 'undefined' && window.location.hash.includes('access_token
   }
 }
 
-export const supabase = url && key ? createClient(url, key) : null
+export const supabase = url && key
+  ? createClient(url, key, {
+      auth: { persistSession: typeof window !== 'undefined', autoRefreshToken: typeof window !== 'undefined' },
+      realtime: { transport: typeof window !== 'undefined' ? undefined : class NoopWS {} },
+    })
+  : null

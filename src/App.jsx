@@ -521,7 +521,6 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
   )
 }
 
-export default 
 function RulesSearch({ lang, onNavigate }) {
   const [q, setQ] = useState('')
   const matches = matchCountries(q, lang)
@@ -552,7 +551,7 @@ function RulesSearch({ lang, onNavigate }) {
   )
 }
 
-function App({ initialLang } = {}) {
+export default function App({ initialLang } = {}) {
   const [form, setForm] = useState({
     template: 'standard',
     operation: 'clean',
