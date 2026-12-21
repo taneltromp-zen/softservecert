@@ -591,7 +591,7 @@ export default function App({ initialLang } = {}) {
       if (event === 'SIGNED_IN' && (window.__sscFromEmail || sessionStorage.getItem('ssc.oauth'))) {
         window.__sscFromEmail = false
         try { sessionStorage.removeItem('ssc.oauth') } catch { /* the session is what matters */ }
-        setPanel('account')
+        setPanel('records')
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
       }
     })
@@ -924,7 +924,7 @@ export default function App({ initialLang } = {}) {
               {session && (
                 <>
                   <button type="button" className="nav-link" aria-expanded={panel === 'account'} onClick={() => { setPanel((p) => (p === 'account' ? null : 'account')); setMenuOpen(false) }}>{t.accountNav}</button>
-                  <button type="button" className="nav-link" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
+                  <button type="button" className="btn btn-small" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
                 </>
               )}
               {[...(session ? [] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
