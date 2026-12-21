@@ -1433,9 +1433,9 @@ body.menu-open .site-menu {
   z-index: 101;
 }
 
-.rules-search { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.rules-search { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; position: relative; }
 .rules-search label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
-.rules-search select {
+.rules-search input {
   min-height: 40px;
   padding: 0 10px;
   border: 1px solid var(--rule);
@@ -1444,3 +1444,21 @@ body.menu-open .site-menu {
   color: var(--ink);
   font: 500 0.95rem var(--sans);
 }
+.rules-results {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  max-height: 220px;
+  overflow: auto;
+}
+.rules-results a {
+  display: block;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rules-results a:hover { background: var(--steel); }
+.rules-empty { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }

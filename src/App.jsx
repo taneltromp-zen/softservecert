@@ -10,6 +10,51 @@ import { BUILDER_TEXT } from './builderText'
 import Records, { todayIso, daysBetween } from './Records'
 import { RECORDS_TEXT } from './recordsText'
 
+
+// Tiny fuzzy match for the country rules search (Levenshtein).
+function levenshtein(a, b) {
+  const m = a.length, n = b.length
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0))
+  for (let i = 0; i <= m; i++) dp[i][0] = i
+  for (let j = 0; j <= n; j++) dp[0][j] = j
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    }
+  }
+  return dp[m][n]
+}
+
+const RULES_COUNTRIES = [
+  { label: 'United States', aliases: ['usa', 'us', 'america', 'estados unidos', 'états-unis', 'vereinigte staaten'], path: '/us-soft-serve-cleaning-rules' },
+  { label: 'Canada', aliases: ['canadá', 'kanada'], path: '/ca-soft-serve-cleaning' },
+  { label: 'United Kingdom', aliases: ['uk', 'britain', 'england', 'reino unido', 'royaume-uni', 'vereinigtes königreich'], path: '/uk-soft-serve-cleaning' },
+  { label: 'España', aliases: ['spain', 'espagne', 'spanien', 'españa'], path: '/es/normas-limpieza-maquinas-helado-soft' },
+  { label: 'France', aliases: ['francia', 'frankreich', 'frança'], path: '/fr/regles-nettoyage-machines-glace-italienne' },
+  { label: 'Deutschland', aliases: ['germany', 'alemania', 'allemagne', 'germany'], path: '/de/softeis-maschinen-reinigung-vorschriften' },
+  { label: 'European Union', aliases: ['eu', 'unión europea', 'union européenne', 'europäische union'], path: '/eu-soft-serve-cleaning-rules' },
+]
+
+function matchCountries(query) {
+  const q = query.trim().toLowerCase()
+  if (!q) return RULES_COUNTRIES
+  return RULES_COUNTRIES
+    .map((c) => {
+      const targets = [c.label, ...c.aliases]
+      const best = Math.min(...targets.map((t) => {
+        const tl = t.toLowerCase()
+        if (tl.includes(q)) return 0
+        return levenshtein(q, tl.slice(0, Math.max(q.length, 4)))
+      }))
+      return { ...c, score: best }
+    })
+    .filter((c) => c.score <= 2)
+    .sort((a, b) => a.score - b.score)
+}
+
+
 const FOUNDING_CHECKOUT = 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01'
 const MONTHLY_CHECKOUT = 'https://buy.stripe.com/eVq9AVd267qcd25cFA7bW02'
 const TRIAL_DAYS = 14
@@ -464,7 +509,38 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
   )
 }
 
-export default function App({ initialLang } = {}) {
+export default 
+function RulesSearch({ lang, onNavigate }) {
+  const [q, setQ] = useState('')
+  const matches = matchCountries(q)
+  const placeholder = lang === 'es' ? 'Buscar país…' : lang === 'fr' ? 'Rechercher un pays…' : lang === 'de' ? 'Land suchen…' : 'Search country…'
+  const label = lang === 'es' ? 'Normas por país' : lang === 'fr' ? 'Règles par pays' : lang === 'de' ? 'Regeln nach Land' : 'Rules by country'
+  return (
+    <div className="rules-search">
+      <label htmlFor="rules-country">{label}</label>
+      <input
+        id="rules-country"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={placeholder}
+        autoComplete="off"
+      />
+      {matches.length > 0 && (
+        <ul className="rules-results" role="listbox">
+          {matches.map((c) => (
+            <li key={c.path}>
+              <a href={c.path} onClick={onNavigate}>{c.label}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {q && matches.length === 0 && <p className="rules-empty">No match</p>}
+    </div>
+  )
+}
+
+function App({ initialLang } = {}) {
   const [form, setForm] = useState({
     template: 'standard',
     operation: 'clean',
@@ -953,19 +1029,7 @@ export default function App({ initialLang } = {}) {
                 <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
               ))}
             </nav>
-            <div className="rules-search">
-              <label htmlFor="rules-country">{lang === 'es' ? 'Normas por país' : lang === 'fr' ? 'Règles par pays' : lang === 'de' ? 'Regeln nach Land' : 'Rules by country'}</label>
-              <select id="rules-country" defaultValue="" onChange={(e) => { if (e.target.value) { window.location.href = e.target.value; setMenuOpen(false) } }}>
-                <option value="">{lang === 'es' ? 'Elegir país…' : lang === 'fr' ? 'Choisir un pays…' : lang === 'de' ? 'Land wählen…' : 'Choose country…'}</option>
-                <option value="/us-soft-serve-cleaning-rules">United States</option>
-                <option value="/ca-soft-serve-cleaning">Canada</option>
-                <option value="/uk-soft-serve-cleaning">United Kingdom</option>
-                <option value="/es/normas-limpieza-maquinas-helado-soft">España</option>
-                <option value="/fr/regles-nettoyage-machines-glace-italienne">France</option>
-                <option value="/de/softeis-maschinen-reinigung-vorschriften">Deutschland</option>
-                <option value="/eu-soft-serve-cleaning-rules">European Union</option>
-              </select>
-            </div>
+            <RulesSearch lang={lang} onNavigate={() => setMenuOpen(false)} />
             <div className="lang-switch" role="group" aria-label="Language">
               {langs.map(([code, name]) => (
                 <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
