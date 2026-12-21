@@ -1415,3 +1415,20 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .footer-share a, .footer-share button { display: inline-flex; align-items: center; gap: 8px; }
 .footer-share .share-icon { flex: none; width: 18px; height: 18px; }
 @media (forced-colors: active) { .footer-share .share-icon { color: CanvasText !important; } }
+
+/* Mobile menu open: lock scroll and blur content */
+body.menu-open {
+  overflow: hidden;
+}
+body.menu-open .site-header {
+  z-index: 100;
+}
+body.menu-open main,
+body.menu-open .site-footer {
+  filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+body.menu-open .site-menu {
+  z-index: 101;
+}

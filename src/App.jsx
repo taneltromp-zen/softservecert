@@ -561,6 +561,17 @@ export default function App({ initialLang } = {}) {
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
   const [signInOpen, setSignInOpen] = useState(false)
+
+  // Lock body scroll and mark menu open (mobile)
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 860px)').matches
+    if (menuOpen && mobile) {
+      document.body.classList.add('menu-open')
+    } else {
+      document.body.classList.remove('menu-open')
+    }
+    return () => document.body.classList.remove('menu-open')
+  }, [menuOpen])
   const [authMode, setAuthMode] = useState('signin')
   const [sentKind, setSentKind] = useState('signin')
   const [cancelAsk, setCancelAsk] = useState(false)
