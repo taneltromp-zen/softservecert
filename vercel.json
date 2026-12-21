@@ -71,6 +71,17 @@
   ],
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "softservecert.vercel.app"
+        }
+      ],
+      "destination": "https://softservecert.com/$1",
+      "permanent": true
+    },
+    {
       "source": "/soft-serve-cleaning-rules",
       "destination": "/us-soft-serve-cleaning-rules",
       "permanent": true
