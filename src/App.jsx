@@ -13,6 +13,7 @@ import { RECORDS_TEXT } from './recordsText'
 const FOUNDING_CHECKOUT = 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01'
 const MONTHLY_CHECKOUT = 'https://buy.stripe.com/eVq9AVd267qcd25cFA7bW02'
 const TRIAL_DAYS = 14
+const FREE_CERT_LIMIT = 5
 
 function trialOf(user) {
   const start = new Date(user.created_at)
@@ -696,6 +697,17 @@ export default function App({ initialLang } = {}) {
 
   const saveCertificate = async () => {
     setSaveState('saving')
+    // First 5 certificates are free. After that a paid plan is required.
+    const { count, error: countError } = await supabase
+      .from('certificates')
+      .select('id', { count: 'exact', head: true })
+    if (countError) { setSaveState('error'); return }
+    const trial = session ? trialOf(session.user) : null
+    const isPaid = trial && !trial.ended && !trial.cancelledAt  // placeholder: treat active trial as allowed; later replace with real Stripe status
+    if ((count || 0) >= FREE_CERT_LIMIT && !isPaid) {
+      setSaveState('limit')
+      return
+    }
     const { template, ...rest } = form
     // Drop state fields that the chosen state and machine type don't use.
     const r = ruleFor(form.usState, form.machineType)
@@ -974,6 +986,11 @@ export default function App({ initialLang } = {}) {
                         </button>
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
                         {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
+                  {saveState === 'limit' && (
+                    <p className="save-error" role="alert">
+                      {t.freeLimitReached} <a href="#pricing">{t.seePricing}</a>
+                    </p>
+                  )}
                       </form>
                     )}
                   </div>
