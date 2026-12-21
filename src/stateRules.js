@@ -3,7 +3,7 @@
 // States without an entry in VERIFIED fall back to the FDA Food Code default.
 // Text here is English only: the state picker is shown on the US form.
 
-export const FDA_CODE_URL = 'https://www.fda.gov/food/fda-food-code'
+export const FDA_CODE_URL = 'https://www.fda.gov/food/retail-food-protection/fda-food-code'
 
 // FDA Food Code edition per state, from FDA's 2025 adoption report.
 export const STATES = [
