@@ -1168,10 +1168,6 @@ export default function App({ initialLang } = {}) {
               <li>{t.why3}</li>
             </ul>
             <div className="proof">
-              <figure className="founder-note">
-                <blockquote>{t.founderNote}</blockquote>
-                <figcaption>{t.founderName}</figcaption>
-              </figure>
               <a className="proof-link" href={verifyLink(sampleNum)}>{t.proofSample} →</a>
             </div>
           </div>
