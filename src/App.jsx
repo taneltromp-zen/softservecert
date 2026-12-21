@@ -521,36 +521,6 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
   )
 }
 
-function RulesSearch({ lang, onNavigate }) {
-  const [q, setQ] = useState('')
-  const matches = matchCountries(q, lang)
-  const placeholder = lang === 'es' ? 'País o tema…' : lang === 'fr' ? 'Pays ou sujet…' : lang === 'de' ? 'Land oder Thema…' : 'Country or topic…'
-  const label = lang === 'es' ? 'Buscar normas y temas' : lang === 'fr' ? 'Rechercher règles et sujets' : lang === 'de' ? 'Regeln und Themen suchen' : 'Search rules and topics'
-  return (
-    <div className="rules-search">
-      <label htmlFor="rules-country">{label}</label>
-      <input
-        id="rules-country"
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={placeholder}
-        autoComplete="off"
-      />
-      {matches.length > 0 && (
-        <ul className="rules-results" role="listbox">
-          {matches.map((c) => (
-            <li key={c.path}>
-              <a href={c.path} onClick={onNavigate}>{c.label}</a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {q && matches.length === 0 && <p className="rules-empty">No match</p>}
-    </div>
-  )
-}
-
 export default function App({ initialLang } = {}) {
   const [form, setForm] = useState({
     template: 'standard',
@@ -1040,7 +1010,6 @@ export default function App({ initialLang } = {}) {
                 <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
               ))}
             </nav>
-            <RulesSearch lang={lang} onNavigate={() => setMenuOpen(false)} />
             <div className="lang-switch" role="group" aria-label="Language">
               {langs.map(([code, name]) => (
                 <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>

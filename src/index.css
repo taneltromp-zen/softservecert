@@ -1433,17 +1433,6 @@ body.menu-open .site-menu {
   z-index: 101;
 }
 
-.rules-search { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; position: relative; }
-.rules-search label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
-.rules-search input {
-  min-height: 40px;
-  padding: 0 10px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font: 500 0.95rem var(--sans);
-}
 .rules-results {
   list-style: none;
   margin: 4px 0 0;
