@@ -58,6 +58,19 @@ test.describe('certificate generator (signed out)', () => {
     await expect(gen.form.locator('#correctiveUs')).toBeVisible()
   })
 
+  test('"Other" work can be ticked and described, and shows on the certificate', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await expect(gen.form.locator('#stepsOther')).toHaveCount(0)
+    await gen.form.getByRole('checkbox', { name: 'Other' }).check()
+    await expect(gen.form.locator('#stepsOther')).toBeFocused()
+    await gen.form.locator('#stepsOther').fill('Replaced drive belt')
+    await expect(gen.certificate).toContainText('Other: Replaced drive belt')
+    await gen.form.getByRole('checkbox', { name: 'Other' }).uncheck()
+    await expect(gen.form.locator('#stepsOther')).toHaveCount(0)
+    await expect(gen.certificate).not.toContainText('Replaced drive belt')
+  })
+
   test('signing in is offered to issue the certificate', async ({ page, supa }) => {
     await page.goto('/#generator')
     await page.getByRole('button', { name: 'Sign in to issue certificate' }).click()

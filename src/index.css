@@ -1037,6 +1037,8 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   cursor: pointer;
   min-height: 28px;
 }
+.check-other { margin: -2px 0 0 28px; }
+.check-other input { width: 100%; }
 .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--stamp); }
 .field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
 .field-row.field-row-2 { grid-template-columns: 1fr 1fr; }
@@ -1408,7 +1410,36 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   .footer-inner { grid-template-columns: 1fr; }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 420px) { .footer-cols { grid-template-columns: 1fr; } }
+/* Phones: left-aligned, two link columns side by side, share as one row of icons */
+@media (max-width: 640px) {
+  .site-footer { padding: 36px 0 28px; text-align: left; }
+  .footer-inner { gap: 28px; }
+  .footer-brand .logo { margin: 0 0 10px; }
+  .footer-brand p { margin-left: 0; margin-right: 0; }
+  .site-footer ul { justify-items: start; gap: 0; }
+  .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "product lang" "rules rules"; gap: 24px 16px; justify-items: stretch; }
+  .footer-cols > div:nth-child(1) { grid-area: product; }
+  .footer-cols > div:nth-child(2) { grid-area: rules; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .footer-cols > div:nth-child(3) { grid-area: lang; }
+  .footer-cols a { display: inline-block; padding: 7px 0; line-height: 1.35; }
+  .footer-h { margin-bottom: 4px; }
+  .footer-share { padding-top: 20px; }
+  .footer-share ul { justify-content: flex-start; gap: 8px; }
+  .footer-share li { position: relative; }
+  .footer-share a, .footer-share button { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .footer-share .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .footer-share .is-copied .share-label {
+    width: auto; height: auto; clip: auto; overflow: visible; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    padding: 4px 8px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 0.75rem; z-index: 1;
+  }
+  .footer-legal { justify-content: flex-start; gap: 6px 20px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .footer-legal span { flex-basis: 100%; }
+  .footer-legal a { display: inline-block; padding: 6px 0; }
+}
+@media (max-width: 360px) {
+  .footer-share ul { gap: 6px; }
+  .footer-share a, .footer-share button { width: 40px; height: 40px; min-height: 40px; }
+}
 @media print { .site-footer { display: none; } }
 .footer-share a, .footer-share button { display: inline-flex; align-items: center; gap: 8px; }
 .footer-share .share-icon { flex: none; width: 18px; height: 18px; }
