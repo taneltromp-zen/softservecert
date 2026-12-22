@@ -23,6 +23,24 @@ export const RULE_PAGES = [
   ['fr', 'fr', RULES.fr],
   ['de', 'de', RULES.de],
 ]
+// Info pages ("More guides" in the footer): [key, path per language]. English is the
+// fallback for languages without their own version.
+export const GUIDE_PAGES = [
+  ['checklist', { en: '/soft-serve-cleaning-checklist', es: '/es/lista-limpieza-soft-serve', fr: '/fr/liste-nettoyage-soft-serve', de: '/de/reinigungscheckliste-soft-serve' }],
+  ['inspectors', { en: '/what-inspectors-look-for', es: '/es/que-buscan-los-inspectores', fr: '/fr/ce-que-recherchent-les-inspecteurs', de: '/de/was-inspektoren-pruefen' }],
+  ['heat', { en: '/heat-treatment-soft-serve-machines', es: '/es/maquinas-tratamiento-termico', fr: '/fr/machines-traitement-thermique', de: '/de/waermebehandlungs-soft-serve-maschinen' }],
+  ['yogurt', { en: '/soft-serve-vs-frozen-yogurt-cleaning', es: '/es/diferencias-soft-serve-yogurt-helado', fr: '/fr/differences-soft-serve-yaourt-glace', de: '/de/unterschiede-soft-serve-frozen-yogurt' }],
+  ['verifyHow', { en: '/how-to-verify-certificate', es: '/es/como-verificar-certificado', fr: '/fr/comment-verifier-un-certificat', de: '/de/zertifikat-verifizieren' }],
+  ['haccp', { en: '/haccp-soft-serve', es: '/es/haccp-soft-serve', fr: '/fr/haccp-soft-serve', de: '/de/haccp-soft-serve' }],
+  ['iso', { en: '/iso-22000-soft-serve', es: '/es/iso-22000-soft-serve', fr: '/fr/iso-22000-soft-serve', de: '/de/iso-22000-soft-serve' }],
+  ['uk', { en: '/uk-soft-serve-cleaning' }],
+  ['au', { en: '/au-soft-serve-cleaning' }],
+]
+/** Footer guide links for a language: [key, path, language of the page]. */
+export function guidePagesFor(lang) {
+  return GUIDE_PAGES.map(([key, paths]) => [key, paths[lang] || paths.en, paths[lang] ? lang : 'en'])
+}
+
 export const LANG_NAMES = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' }
 
 export const FOOTER_TEXT = {
@@ -30,6 +48,7 @@ export const FOOTER_TEXT = {
     tagline: 'SoftServeCert makes numbered cleaning certificates, with a QR code anyone can check, for soft-serve and frozen-yogurt machine technicians.',
     product: 'Product', generator: 'Generator', pricing: 'Pricing', faq: 'FAQ', verify: 'Verify a certificate',
     rules: 'Cleaning rules', rulesLinks: { us: 'United States, by state', ca: 'Canada, by province', qc: 'Quebec and Canada (in French)', eu: 'European Union (EU law)', es: 'Spain (in Spanish)', fr: 'France (in French)', de: 'Germany (in German)' },
+    guides: 'More guides', guideLinks: { checklist: 'Cleaning checklist', inspectors: 'What inspectors look for', heat: 'Heat-treatment machines', yogurt: 'Soft-serve vs frozen yogurt', verifyHow: 'How to verify a certificate', haccp: 'HACCP and soft-serve', iso: 'ISO 22000 and soft-serve', uk: 'United Kingdom rules', au: 'Australia rules' },
     language: 'Language',
     share: 'Share SoftServeCert', shareText: 'SoftServeCert: cleaning certificates for soft-serve machine technicians',
     email: 'Email', copy: 'Copy link', copied: 'Link copied',
@@ -42,6 +61,7 @@ export const FOOTER_TEXT = {
     tagline: 'SoftServeCert crea registros de higiene numerados, con un código QR que cualquiera puede comprobar, para técnicos de máquinas de helado soft y de yogur helado.',
     product: 'Producto', generator: 'Generador', pricing: 'Precios', faq: 'Preguntas frecuentes', verify: 'Comprobar un certificado',
     rules: 'Normas de limpieza', rulesLinks: { us: 'Estados Unidos, por estado (en inglés)', ca: 'Canadá, por provincia (en inglés)', qc: 'Quebec y Canadá (en francés)', eu: 'Unión Europea (en inglés)', es: 'España, con fuentes oficiales', fr: 'Francia (en francés)', de: 'Alemania (en alemán)' },
+    guides: 'Más guías', guideLinks: { checklist: 'Lista de limpieza', inspectors: 'Qué buscan los inspectores', heat: 'Máquinas de tratamiento térmico', yogurt: 'Helado soft y yogur helado', verifyHow: 'Cómo verificar un certificado', haccp: 'APPCC (HACCP)', iso: 'ISO 22000', uk: 'Reino Unido (en inglés)', au: 'Australia (en inglés)' },
     language: 'Idioma',
     share: 'Compartir SoftServeCert', shareText: 'SoftServeCert: registros de limpieza para técnicos de máquinas de helado soft',
     email: 'Correo', copy: 'Copiar enlace', copied: 'Enlace copiado',
@@ -54,6 +74,7 @@ export const FOOTER_TEXT = {
     tagline: 'SoftServeCert crée des enregistrements d’hygiène numérotés, avec un QR code que chacun peut vérifier, pour les techniciens des machines à glace à l’italienne et à frozen yogurt.',
     product: 'Produit', generator: 'Générateur', pricing: 'Tarifs', faq: 'Questions fréquentes', verify: 'Vérifier un certificat',
     rules: 'Règles de nettoyage', rulesLinks: { us: 'États-Unis, par État (en anglais)', ca: 'Canada, par province (en anglais)', qc: 'Québec et Canada', eu: 'Union européenne (en anglais)', es: 'Espagne (en espagnol)', fr: 'France, avec les sources officielles', de: 'Allemagne (en allemand)' },
+    guides: 'Autres guides', guideLinks: { checklist: 'Liste de nettoyage', inspectors: 'Ce que recherchent les inspecteurs', heat: 'Machines à traitement thermique', yogurt: 'Glace italienne et yaourt glacé', verifyHow: 'Vérifier un certificat', haccp: 'HACCP', iso: 'ISO 22000', uk: 'Royaume-Uni (en anglais)', au: 'Australie (en anglais)' },
     language: 'Langue',
     share: 'Partager SoftServeCert', shareText: 'SoftServeCert : enregistrements de nettoyage pour les techniciens de machines à glace italienne',
     email: 'E-mail', copy: 'Copier le lien', copied: 'Lien copié',
@@ -66,6 +87,7 @@ export const FOOTER_TEXT = {
     tagline: 'SoftServeCert erstellt nummerierte Hygienenachweise mit QR-Code zur Prüfung für Reinigungstechniker von Softeis- und Frozen-Yogurt-Maschinen.',
     product: 'Produkt', generator: 'Generator', pricing: 'Preise', faq: 'Häufige Fragen', verify: 'Bescheinigung prüfen',
     rules: 'Reinigungsvorschriften', rulesLinks: { us: 'USA, nach Bundesstaat (auf Englisch)', ca: 'Kanada, nach Provinz (auf Englisch)', qc: 'Québec und Kanada (auf Französisch)', eu: 'Europäische Union (auf Englisch)', es: 'Spanien (auf Spanisch)', fr: 'Frankreich (auf Französisch)', de: 'Deutschland, mit amtlichen Quellen' },
+    guides: 'Weitere Ratgeber', guideLinks: { checklist: 'Reinigungscheckliste', inspectors: 'Was Kontrolleure prüfen', heat: 'Maschinen mit Wärmebehandlung', yogurt: 'Softeis und Frozen Yogurt', verifyHow: 'Nachweis prüfen', haccp: 'HACCP', iso: 'ISO 22000', uk: 'Vereinigtes Königreich (auf Englisch)', au: 'Australien (auf Englisch)' },
     language: 'Sprache',
     share: 'SoftServeCert teilen', shareText: 'SoftServeCert: Reinigungsnachweise für Techniker von Softeismaschinen',
     email: 'E-Mail', copy: 'Link kopieren', copied: 'Link kopiert',

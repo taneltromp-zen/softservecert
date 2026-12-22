@@ -297,6 +297,7 @@ ${json(crumbs)}
   <body>
     ${header(lang, inHreflangSet)}
     <main class="guide container narrow">
+      <div data-rules-search></div>
       <p class="guide-crumbs"><a href="${home}">SoftServeCert</a> › ${esc(p.crumb)}</p>
       <h1>${esc(p.h1)}</h1>
       <p class="guide-meta">${p.meta}</p>
@@ -341,6 +342,7 @@ ${p.countries ? `      <h2>${esc(p.countriesH)}</h2>
     </main>
     ${footer(lang, path)}
     ${languageSaveScript()}
+    <script src="/rules-search.js" defer></script>
   </body>
 </html>
 `

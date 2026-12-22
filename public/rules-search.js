@@ -42,43 +42,104 @@
   function labelOf(item) { return item.labels[lang] || item.labels.en; }
   function pathOf(item) { return item.paths[lang] || item.paths.en; }
 
+  function score(item, q) {
+    var targets = [labelOf(item)].concat(Object.keys(item.labels).map(function (k) { return item.labels[k]; })).concat(item.aliases);
+    var best = Infinity;
+    targets.forEach(function (t) {
+      var tl = (t || '').toLowerCase();
+      var s = (tl.indexOf(q) === 0 || tl.indexOf(' ' + q) !== -1) ? 0 : tl.indexOf(q) !== -1 ? 1 : 2 + lev(q, tl.slice(0, Math.max(q.length, 4)));
+      if (s < best) best = s;
+    });
+    return best;
+  }
+
+  // Spelling mistakes (up to 2 letters off) count only when nothing contains the text.
   function match(q) {
     q = (q || '').trim().toLowerCase();
     if (!q) return items;
-    return items.map(function (item) {
-      var targets = [labelOf(item)].concat(Object.keys(item.labels).map(function (k) { return item.labels[k]; })).concat(item.aliases);
-      var best = Infinity;
-      targets.forEach(function (t) {
-        var tl = (t || '').toLowerCase();
-        var s = tl.indexOf(q) !== -1 ? 0 : lev(q, tl.slice(0, Math.max(q.length, 4)));
-        if (s < best) best = s;
-      });
-      return { item: item, score: best };
-    }).filter(function (x) { return x.score <= 2; }).sort(function (a, b) { return a.score - b.score; }).map(function (x) { return x.item; });
+    var scored = items.map(function (item) { return { item: item, score: score(item, q) }; });
+    // Words that start with the text, then text inside a word, then near spellings.
+    var starts = scored.filter(function (x) { return x.score === 0; });
+    var inside = scored.filter(function (x) { return x.score === 1; });
+    var pool = starts.length ? starts : inside.length ? inside : (q.length >= 3 ? scored.filter(function (x) { return x.score <= 4; }) : []);
+    return pool.sort(function (a, b) { return a.score - b.score; }).map(function (x) { return x.item; });
   }
 
-  var label = lang === 'es' ? 'Buscar normas y temas' : lang === 'fr' ? 'Rechercher règles et sujets' : lang === 'de' ? 'Regeln und Themen suchen' : 'Search rules and topics';
-  var ph = lang === 'es' ? 'País o tema…' : lang === 'fr' ? 'Pays ou sujet…' : lang === 'de' ? 'Land oder Thema…' : 'Country or topic…';
+  var text = {
+    en: ['Search rules and guides', 'Country or topic, e.g. Canada', 'No match. Try a country name.'],
+    es: ['Buscar normas y guías', 'País o tema, p. ej. Canadá', 'Sin resultados. Pruebe con un país.'],
+    fr: ['Rechercher règles et guides', 'Pays ou sujet, p. ex. Canada', 'Aucun résultat. Essayez un pays.'],
+    de: ['Regeln und Ratgeber suchen', 'Land oder Thema, z. B. Kanada', 'Kein Treffer. Versuchen Sie ein Land.'],
+  }[lang];
+
+  // Styles live here so the box looks the same on every page, whatever stylesheet it has.
+  var css = ''
+    + '.rules-search{position:relative;max-width:480px;margin:0 0 24px;font-family:"Public Sans",system-ui,sans-serif}'
+    + '.rules-search label{display:block;margin:0 0 6px;font:600 .78rem/1.2 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#55626a}'
+    + '.rules-search-field{position:relative}'
+    + '.rules-search-field svg{position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;color:#55626a;pointer-events:none}'
+    + '.rules-search input{box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:10px 12px 10px 40px;border:1px solid #a9b4ba;border-radius:4px;background:#fbfcfc;color:#1a2024;font:inherit;font-size:1rem;-webkit-appearance:none;appearance:none}'
+    + '.rules-search input::placeholder{color:#7a868d}'
+    + '.rules-search input:hover{border-color:#55626a}'
+    + '.rules-search input:focus{outline:3px solid rgba(43,58,140,.35);outline-offset:0;border-color:#2b3a8c;background:#fff}'
+    + '.rules-search input::-webkit-search-cancel-button{cursor:pointer}'
+    + '.rules-results{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #c3ccd1;border-radius:4px;box-shadow:0 8px 24px rgba(26,32,36,.12);max-height:min(320px,60vh);overflow:auto}'
+    + '.rules-results[hidden]{display:none}'
+    + '.rules-results li{margin:0;padding:0}'
+    + '.rules-results a{display:block;padding:9px 14px;color:#1a2024;text-decoration:none;line-height:1.35}'
+    + '.rules-results a:hover,.rules-results a.is-active{background:#e7ebed;color:#2b3a8c}'
+    + '.rules-empty{margin:0;padding:9px 14px;color:#55626a;font-size:.9rem}';
+  var style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
 
   var box = document.createElement('div');
   box.className = 'rules-search';
-  box.innerHTML = '<label for="rules-country">' + label + '</label><input id="rules-country" type="search" placeholder="' + ph + '" autocomplete="off"><ul class="rules-results" role="listbox"></ul><p class="rules-empty" hidden>No match</p>';
+  box.setAttribute('role', 'search');
+  box.innerHTML = '<label for="rules-country">' + text[0] + '</label>'
+    + '<div class="rules-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    + '<input id="rules-country" type="search" placeholder="' + text[1] + '" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rules-results"></div>'
+    + '<ul class="rules-results" id="rules-results" role="listbox" hidden></ul>';
 
+  // Placement: a [data-rules-search] slot if the page has one, else under the logo.
+  var slot = document.querySelector('[data-rules-search]');
   var brand = document.querySelector('.brand');
-  if (brand && brand.parentNode) brand.parentNode.insertBefore(box, brand.nextSibling);
+  if (slot) slot.appendChild(box);
+  else if (brand && brand.parentNode) brand.parentNode.insertBefore(box, brand.nextSibling);
   else document.body.insertBefore(box, document.body.firstChild);
 
   var input = box.querySelector('input');
   var list = box.querySelector('.rules-results');
-  var empty = box.querySelector('.rules-empty');
+  var active = -1;
 
+  function open(show) {
+    list.hidden = !show;
+    input.setAttribute('aria-expanded', show ? 'true' : 'false');
+  }
+  function setActive(i) {
+    var links = list.querySelectorAll('a');
+    active = Math.max(-1, Math.min(i, links.length - 1));
+    for (var k = 0; k < links.length; k++) links[k].classList.toggle('is-active', k === active);
+    if (active >= 0) { links[active].scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', links[active].id); }
+    else input.removeAttribute('aria-activedescendant');
+  }
   function render() {
     var ms = match(input.value);
-    list.innerHTML = ms.map(function (item) {
-      return '<li><a href="' + pathOf(item) + '">' + labelOf(item) + '</a></li>';
-    }).join('');
-    empty.hidden = !input.value || ms.length > 0;
+    list.innerHTML = ms.length
+      ? ms.map(function (item, i) { return '<li role="presentation"><a role="option" id="rules-opt-' + i + '" href="' + pathOf(item) + '">' + labelOf(item) + '</a></li>'; }).join('')
+      : '<li role="presentation"><p class="rules-empty">' + text[2] + '</p></li>';
+    active = -1;
+    open(true);
   }
   input.addEventListener('input', render);
-  render();
+  input.addEventListener('focus', render);
+  input.addEventListener('keydown', function (e) {
+    var links = list.querySelectorAll('a');
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) render(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter') { var target = links[active >= 0 ? active : 0]; if (target && input.value.trim()) { e.preventDefault(); location.href = target.getAttribute('href'); } }
+    else if (e.key === 'Escape') { e.preventDefault(); open(false); }
+  });
+  document.addEventListener('click', function (e) { if (!box.contains(e.target)) open(false); });
+  box.addEventListener('focusout', function () { setTimeout(function () { if (!box.contains(document.activeElement)) open(false); }, 0); });
 })();
