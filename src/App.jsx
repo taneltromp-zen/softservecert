@@ -354,9 +354,9 @@ function SiteFooter({ lang }) {
           <h2 className="footer-h">{f.share}</h2>
           <ul>
             {shareLinks(lang).map(([name, href, key]) => (
-              <li key={name}><a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer nofollow"><ShareIcon name={key} />{name}</a></li>
+              <li key={name}><a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer nofollow"><ShareIcon name={key} /><span className="share-label">{name}</span></a></li>
             ))}
-            <li><button type="button" onClick={copy}><ShareIcon name="copy" /><span>{copied ? f.copied : f.copy}</span></button></li>
+            <li><button type="button" onClick={copy} className={copied ? 'is-copied' : undefined} aria-live="polite"><ShareIcon name="copy" /><span className="share-label">{copied ? f.copied : f.copy}</span></button></li>
           </ul>
         </div>
         <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span> <a href="/privacy">{f.privacy}</a> <a href="/terms">{f.terms}</a></p>

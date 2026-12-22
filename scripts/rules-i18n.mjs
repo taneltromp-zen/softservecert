@@ -92,7 +92,7 @@ export function footer(lang, currentPath = RULES_PATHS[lang]) {
   const hash = (id) => (home === '/' ? `/#${id}` : `${home}#${id}`)
   const langs = Object.keys(HOME_PATHS).map((code) => `<li><a href="${HOME_PATHS[code]}" hreflang="${code}" lang="${code}" data-lang="${code}"${code === lang ? ' aria-current="page"' : ''}>${esc(FOOTER_LANG_NAMES[code])}</a></li>`).join('')
   const rules = rulePagesFor(lang).map(([key, pageLang, path]) => `<li><a href="${path}" hreflang="${pageLang}"${pageLang === lang ? '' : ` data-lang="${pageLang}"`}${path === currentPath ? ' aria-current="page"' : ''}>${esc(f.rulesLinks[key])}</a></li>`).join('')
-  const share = shareLinks(lang).map(([name, href, key]) => `<li><a href="${esc(href)}"${href.startsWith('mailto:') ? '' : ' target="_blank"'} rel="noopener noreferrer nofollow">${shareIconSvg(key)}${esc(name)}</a></li>`).join('')
+  const share = shareLinks(lang).map(([name, href, key]) => `<li><a href="${esc(href)}"${href.startsWith('mailto:') ? '' : ' target="_blank"'} rel="noopener noreferrer nofollow">${shareIconSvg(key)}<span class="share-label">${esc(name)}</span></a></li>`).join('')
   return `<footer class="site-footer"><div class="container footer-inner">
       <div class="footer-brand">
         <a class="logo" href="${home}"><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
@@ -106,9 +106,9 @@ export function footer(lang, currentPath = RULES_PATHS[lang]) {
       </nav>
       <div class="footer-share">
         <h2 class="footer-h">${esc(f.share)}</h2>
-        <ul>${share}<li><button type="button" data-copy="${SITE}${home === '/' ? '/' : home}" data-copied="${esc(f.copied)}">${shareIconSvg('copy')}<span>${esc(f.copy)}</span></button></li></ul>
+        <ul>${share}<li><button type="button" aria-live="polite" data-copy="${SITE}${home === '/' ? '/' : home}" data-copied="${esc(f.copied)}">${shareIconSvg('copy')}<span class="share-label">${esc(f.copy)}</span></button></li></ul>
       </div>
       <p class="footer-legal"><span>© 2026 SoftServeCert</span> <span>${esc(f.disclaimer)}</span> <a href="/privacy">${esc(f.privacy)}</a> <a href="/terms">${esc(f.terms)}</a></p>
     </div></footer>
-    <script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){var s=b.querySelector('span'),t=s.textContent;s.textContent=b.getAttribute('data-copied');setTimeout(function(){s.textContent=t},2000)})})});document.querySelectorAll('.footer-cols a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
+    <script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){var s=b.querySelector('span'),t=s.textContent;s.textContent=b.getAttribute('data-copied');b.classList.add('is-copied');setTimeout(function(){s.textContent=t;b.classList.remove('is-copied')},2000)})})});document.querySelectorAll('.footer-cols a[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ssc-lang',a.getAttribute('data-lang'))}catch(e){}})})</script>`
 }
