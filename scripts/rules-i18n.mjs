@@ -4,7 +4,7 @@
 // the right one, and a visitor who picked a language on the site is sent to that
 // language's page instead of seeing another country's rules.
 
-import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks, rulePagesFor, EU_RULES_EN, shareIconSvg, CONTACT } from '../src/footerText.js'
+import { FOOTER_TEXT, LANG_NAMES as FOOTER_LANG_NAMES, shareLinks, rulePagesFor, guidePagesFor, EU_RULES_EN, shareIconSvg, CONTACT } from '../src/footerText.js'
 
 export { EU_RULES_EN }
 
@@ -92,6 +92,7 @@ export function footer(lang, currentPath = RULES_PATHS[lang]) {
   const hash = (id) => (home === '/' ? `/#${id}` : `${home}#${id}`)
   const langs = Object.keys(HOME_PATHS).map((code) => `<li><a href="${HOME_PATHS[code]}" hreflang="${code}" lang="${code}" data-lang="${code}"${code === lang ? ' aria-current="page"' : ''}>${esc(FOOTER_LANG_NAMES[code])}</a></li>`).join('')
   const rules = rulePagesFor(lang).map(([key, pageLang, path]) => `<li><a href="${path}" hreflang="${pageLang}"${pageLang === lang ? '' : ` data-lang="${pageLang}"`}${path === currentPath ? ' aria-current="page"' : ''}>${esc(f.rulesLinks[key])}</a></li>`).join('')
+  const guides = guidePagesFor(lang).map(([key, path, pageLang]) => `<li><a href="${path}" hreflang="${pageLang}">${esc(f.guideLinks[key])}</a></li>`).join('')
   const share = shareLinks(lang).map(([name, href, key]) => `<li><a href="${esc(href)}"${href.startsWith('mailto:') ? '' : ' target="_blank"'} rel="noopener noreferrer nofollow">${shareIconSvg(key)}<span class="share-label">${esc(name)}</span></a></li>`).join('')
   return `<footer class="site-footer"><div class="container footer-inner">
       <div class="footer-brand">
@@ -102,6 +103,7 @@ export function footer(lang, currentPath = RULES_PATHS[lang]) {
       <nav class="footer-cols" aria-label="${esc(f.product)}">
         <div><h2 class="footer-h">${esc(f.product)}</h2><ul><li><a href="${hash('generator')}">${esc(f.generator)}</a></li><li><a href="${hash('pricing')}">${esc(f.pricing)}</a></li><li><a href="${hash('faq')}">${esc(f.faq)}</a></li><li><a href="/verify">${esc(f.verify)}</a></li></ul></div>
         <div><h2 class="footer-h">${esc(f.rules)}</h2><ul>${rules}</ul></div>
+        <div><h2 class="footer-h">${esc(f.guides)}</h2><ul>${guides}</ul></div>
         <div><h2 class="footer-h">${esc(f.language)}</h2><ul class="footer-langs">${langs}</ul></div>
       </nav>
       <div class="footer-share">

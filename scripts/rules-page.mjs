@@ -92,6 +92,7 @@ ${json(crumbs)}
   <body>
     ${header('en')}
     <main class="guide container narrow">
+      <div data-rules-search></div>
       <p class="guide-crumbs"><a href="/">SoftServeCert</a> › Cleaning rules by state</p>
       <h1>Soft-serve machine cleaning rules by US state</h1>
       <p class="guide-meta">Updated <time datetime="${UPDATED}">18 December 2026</time>. Research summary from official codes, not legal advice. Your local health department enforces these rules and can ask for more.</p>
@@ -142,6 +143,7 @@ ${json(crumbs)}
     </main>
     ${footer('en')}
     ${languageSaveScript()}
+    <script src="/rules-search.js" defer></script>
   </body>
 </html>
 `

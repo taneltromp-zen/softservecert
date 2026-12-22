@@ -1389,7 +1389,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .footer-brand p { max-width: 36ch; line-height: 1.55; margin-left: auto; margin-right: auto; }
 .footer-contact { margin-top: 12px; }
 .footer-contact a { color: var(--ink); font-weight: 600; }
-.footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; justify-items: center; }
+.footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; justify-items: center; }
 .footer-h { font: 600 0.78rem/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 10px; }
 .site-footer ul { list-style: none; display: grid; gap: 8px; justify-items: center; }
 .site-footer a { color: var(--muted); text-decoration: none; }
@@ -1417,10 +1417,11 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   .footer-brand .logo { margin: 0 0 10px; }
   .footer-brand p { margin-left: 0; margin-right: 0; }
   .site-footer ul { justify-items: start; gap: 0; }
-  .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "product lang" "rules rules"; gap: 24px 16px; justify-items: stretch; }
+  .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "product lang" "rules rules" "guides guides"; gap: 24px 16px; justify-items: stretch; }
   .footer-cols > div:nth-child(1) { grid-area: product; }
   .footer-cols > div:nth-child(2) { grid-area: rules; border-top: 1px solid var(--rule); padding-top: 20px; }
-  .footer-cols > div:nth-child(3) { grid-area: lang; }
+  .footer-cols > div:nth-child(3) { grid-area: guides; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .footer-cols > div:nth-child(4) { grid-area: lang; }
   .footer-cols a { display: inline-block; padding: 7px 0; line-height: 1.35; }
   .footer-h { margin-bottom: 4px; }
   .footer-share { padding-top: 20px; }
@@ -1462,21 +1463,3 @@ body.menu-open .site-menu {
   z-index: 101;
 }
 
-.rules-results {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  max-height: 220px;
-  overflow: auto;
-}
-.rules-results a {
-  display: block;
-  padding: 8px 12px;
-  color: var(--ink);
-  text-decoration: none;
-}
-.rules-results a:hover { background: var(--steel); }
-.rules-empty { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
