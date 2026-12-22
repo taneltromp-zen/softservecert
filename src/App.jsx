@@ -2,7 +2,7 @@ import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, SHARE_ICONS, C
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
-import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor, otherStepLabel } from './stateRules'
+import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor, isProvince, otherStepLabel } from './stateRules'
 import StatePicker from './StatePicker'
 import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
@@ -29,7 +29,7 @@ function levenshtein(a, b) {
 
 const SEARCH_ITEMS = [
   { labels: { en: 'United States', es: 'Estados Unidos', fr: 'États-Unis', de: 'Vereinigte Staaten' }, aliases: ['usa', 'us', 'america'], paths: { en: '/us-soft-serve-cleaning-rules' } },
-  { labels: { en: 'Canada', es: 'Canadá', fr: 'Canada', de: 'Kanada' }, aliases: ['canadá', 'kanada'], paths: { en: '/ca-soft-serve-cleaning' } },
+  { labels: { en: 'Canada', es: 'Canadá', fr: 'Canada', de: 'Kanada' }, aliases: ['canadá', 'kanada', 'quebec', 'québec', 'ontario'], paths: { en: '/ca-soft-serve-cleaning-rules', fr: '/fr-ca/regles-nettoyage-machines-creme-glacee-molle' } },
   { labels: { en: 'United Kingdom', es: 'Reino Unido', fr: 'Royaume-Uni', de: 'Vereinigtes Königreich' }, aliases: ['uk', 'britain', 'england'], paths: { en: '/uk-soft-serve-cleaning' } },
   { labels: { en: 'Spain', es: 'España', fr: 'Espagne', de: 'Spanien' }, aliases: ['españa', 'spain'], paths: { en: '/es/normas-limpieza-maquinas-helado-soft', es: '/es/normas-limpieza-maquinas-helado-soft' } },
   { labels: { en: 'France', es: 'Francia', fr: 'France', de: 'Frankreich' }, aliases: ['francia', 'frankreich'], paths: { en: '/fr/regles-nettoyage-machines-glace-italienne', fr: '/fr/regles-nettoyage-machines-glace-italienne' } },
@@ -382,7 +382,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
     [t.certLocation, data.location],
     [t.certMachine, data.machine],
     ...(data.usState ? [
-      [st.certState, stateName(data.usState)],
+      [isProvince(data.usState) ? st.certProvince : st.certState, stateName(data.usState)],
       [st.certType, data.machineType === 'heat' ? st.shortHeat : st.shortStandard],
     ] : []),
     [t.certService, formatDate(data.date, lang), true],
@@ -491,9 +491,9 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
               <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>
             </div>
           )}
-          {data.usState && data.machineType !== 'heat' && <p className="cert-rule">{st.certStaffDaily}</p>}
+          {rule && rule.days === 1 && <p className="cert-rule">{st.certStaffDaily}</p>}
           {rule && <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>}
-          <p className="cert-basis">{t.certBasis}</p>
+          <p className="cert-basis">{rule && rule.country === 'CA' ? st.certBasisCa : t.certBasis}</p>
         </>
       )}
 
@@ -1309,7 +1309,7 @@ export default function App({ initialLang } = {}) {
                       </div>
                       {formRule && (
                         <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
-                          <p className="rule-tag">{formRule.verified ? st.ruleVerified : st.ruleDefault} · {formRule.days === 1 ? st.intervalDaily : st.intervalDays(formRule.days)}</p>
+                          <p className="rule-tag">{formRule.country === 'CA' ? (formRule.verified ? st.ruleVerifiedCa : st.ruleDefaultCa) : (formRule.verified ? st.ruleVerified : st.ruleDefault)} · {formRule.days === 1 ? st.intervalDaily : formRule.days ? st.intervalDays(formRule.days) : st.intervalManual}</p>
                           <p>{formRule.text}</p>
                           {formRule.days === 1 && <p>{st.staffDaily}</p>}
                           {formRule.note && <p className="rule-note">{formRule.note}</p>}
@@ -1501,7 +1501,7 @@ export default function App({ initialLang } = {}) {
                     <div className="field-group">
                       <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
                       <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required={!eu} />
-                      <p className="help-text">{t.helpNext}</p>
+                      <p className="help-text">{formRule && formRule.country === 'CA' ? st.helpNextCa : t.helpNext}</p>
                     </div>
                   </fieldset>
 

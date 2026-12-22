@@ -61,10 +61,6 @@
       "destination": "/how-to-verify-certificate/index.html"
     },
     {
-      "source": "/ca-soft-serve-cleaning",
-      "destination": "/ca-soft-serve-cleaning/index.html"
-    },
-    {
       "source": "/uk-soft-serve-cleaning",
       "destination": "/uk-soft-serve-cleaning/index.html"
     },
@@ -165,6 +161,14 @@
       "destination": "/terms.html"
     },
     {
+      "source": "/ca-soft-serve-cleaning-rules",
+      "destination": "/ca-soft-serve-cleaning-rules/index.html"
+    },
+    {
+      "source": "/fr-ca/regles-nettoyage-machines-creme-glacee-molle",
+      "destination": "/fr-ca/regles-nettoyage-machines-creme-glacee-molle/index.html"
+    },
+    {
       "source": "/eu-soft-serve-cleaning-rules",
       "destination": "/eu-soft-serve-cleaning-rules/index.html"
     },
@@ -232,6 +236,11 @@
     {
       "source": "/soft-serve-cleaning-rules",
       "destination": "/us-soft-serve-cleaning-rules",
+      "permanent": true
+    },
+    {
+      "source": "/ca-soft-serve-cleaning",
+      "destination": "/ca-soft-serve-cleaning-rules",
       "permanent": true
     }
   ]

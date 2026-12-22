@@ -1,5 +1,5 @@
 import { useState, useRef, useId } from 'react'
-import { STATES, stateName } from './stateRules'
+import { REGIONS as STATES, stateName } from './stateRules'
 
 // Type-to-filter state field (ARIA combobox with a listbox popup).
 // Matches anywhere in the name ("york" finds New York) or the two-letter code ("NY").

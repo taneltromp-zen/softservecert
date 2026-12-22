@@ -42,6 +42,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://softservecert.com/us-soft-serve-cleaning-rules"/>
   </url>
   <url>
+    <loc>https://softservecert.com/ca-soft-serve-cleaning-rules</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://softservecert.com/ca-soft-serve-cleaning-rules"/>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://softservecert.com/fr-ca/regles-nettoyage-machines-creme-glacee-molle"/>
+  </url>
+  <url>
+    <loc>https://softservecert.com/fr-ca/regles-nettoyage-machines-creme-glacee-molle</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://softservecert.com/ca-soft-serve-cleaning-rules"/>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://softservecert.com/fr-ca/regles-nettoyage-machines-creme-glacee-molle"/>
+  </url>
+  <url>
     <loc>https://softservecert.com/eu-soft-serve-cleaning-rules</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -131,11 +145,6 @@
   </url>
   <url>
     <loc>https://softservecert.com/how-to-verify-certificate</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://softservecert.com/ca-soft-serve-cleaning</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
