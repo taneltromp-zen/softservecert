@@ -10,9 +10,67 @@ import { BUILDER_TEXT } from './builderText'
 import Records, { todayIso, daysBetween } from './Records'
 import { RECORDS_TEXT } from './recordsText'
 
+
+// Tiny fuzzy match for the country rules search (Levenshtein).
+function levenshtein(a, b) {
+  const m = a.length, n = b.length
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0))
+  for (let i = 0; i <= m; i++) dp[i][0] = i
+  for (let j = 0; j <= n; j++) dp[0][j] = j
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    }
+  }
+  return dp[m][n]
+}
+
+const SEARCH_ITEMS = [
+  { labels: { en: 'United States', es: 'Estados Unidos', fr: 'États-Unis', de: 'Vereinigte Staaten' }, aliases: ['usa', 'us', 'america'], paths: { en: '/us-soft-serve-cleaning-rules' } },
+  { labels: { en: 'Canada', es: 'Canadá', fr: 'Canada', de: 'Kanada' }, aliases: ['canadá', 'kanada', 'quebec', 'québec', 'ontario'], paths: { en: '/ca-soft-serve-cleaning-rules', fr: '/fr-ca/regles-nettoyage-machines-creme-glacee-molle' } },
+  { labels: { en: 'United Kingdom', es: 'Reino Unido', fr: 'Royaume-Uni', de: 'Vereinigtes Königreich' }, aliases: ['uk', 'britain', 'england'], paths: { en: '/uk-soft-serve-cleaning' } },
+  { labels: { en: 'Spain', es: 'España', fr: 'Espagne', de: 'Spanien' }, aliases: ['españa', 'spain'], paths: { en: '/es/normas-limpieza-maquinas-helado-soft', es: '/es/normas-limpieza-maquinas-helado-soft' } },
+  { labels: { en: 'France', es: 'Francia', fr: 'France', de: 'Frankreich' }, aliases: ['francia', 'frankreich'], paths: { en: '/fr/regles-nettoyage-machines-glace-italienne', fr: '/fr/regles-nettoyage-machines-glace-italienne' } },
+  { labels: { en: 'Germany', es: 'Alemania', fr: 'Allemagne', de: 'Deutschland' }, aliases: ['alemania', 'allemagne', 'deutschland'], paths: { en: '/de/softeis-maschinen-reinigung-vorschriften', de: '/de/softeis-maschinen-reinigung-vorschriften' } },
+  { labels: { en: 'European Union', es: 'Unión Europea', fr: 'Union européenne', de: 'Europäische Union' }, aliases: ['eu'], paths: { en: '/eu-soft-serve-cleaning-rules' } },
+  { labels: { en: 'Cleaning checklist', es: 'Lista de limpieza', fr: 'Liste de nettoyage', de: 'Reinigungscheckliste' }, aliases: ['checklist', 'checkliste', 'lista'], paths: { en: '/soft-serve-cleaning-checklist', es: '/es/lista-limpieza-soft-serve', fr: '/fr/liste-nettoyage-soft-serve', de: '/de/reinigungscheckliste-soft-serve' } },
+  { labels: { en: 'What inspectors look for', es: 'Qué buscan los inspectores', fr: 'Ce que recherchent les inspecteurs', de: 'Was Inspektoren prüfen' }, aliases: ['inspectors', 'inspectores', 'inspecteurs', 'inspektoren'], paths: { en: '/what-inspectors-look-for', es: '/es/que-buscan-los-inspectores', fr: '/fr/ce-que-recherchent-les-inspecteurs', de: '/de/was-inspektoren-pruefen' } },
+  { labels: { en: 'How to verify a certificate', es: 'Cómo verificar un certificado', fr: 'Comment vérifier un certificat', de: 'Zertifikat verifizieren' }, aliases: ['verify', 'verificar', 'vérifier', 'verifizieren', 'qr'], paths: { en: '/how-to-verify-certificate', es: '/es/como-verificar-certificado', fr: '/fr/comment-verifier-un-certificat', de: '/de/zertifikat-verifizieren' } },
+  { labels: { en: 'Soft-serve vs frozen yogurt', es: 'Soft-serve vs yogur helado', fr: 'Soft-serve vs yaourt glacé', de: 'Soft-Serve vs Frozen Yogurt' }, aliases: ['yogurt', 'yogur', 'yaourt'], paths: { en: '/soft-serve-vs-frozen-yogurt-cleaning', es: '/es/diferencias-soft-serve-yogurt-helado', fr: '/fr/differences-soft-serve-yaourt-glace', de: '/de/unterschiede-soft-serve-frozen-yogurt' } },
+  { labels: { en: 'Heat-treatment machines', es: 'Máquinas de tratamiento térmico', fr: 'Machines à traitement thermique', de: 'Wärmebehandlungsmaschinen' }, aliases: ['heat', 'térmico', 'thermique', 'wärme'], paths: { en: '/heat-treatment-soft-serve-machines', es: '/es/maquinas-tratamiento-termico', fr: '/fr/machines-traitement-thermique', de: '/de/waermebehandlungs-soft-serve-maschinen' } },
+  { labels: { en: 'HACCP principles', es: 'Principios HACCP', fr: 'Principes HACCP', de: 'HACCP-Grundsätze' }, aliases: ['haccp'], paths: { en: '/haccp-soft-serve', es: '/es/haccp-soft-serve', fr: '/fr/haccp-soft-serve', de: '/de/haccp-soft-serve' } },
+  { labels: { en: 'ISO 22000', es: 'ISO 22000', fr: 'ISO 22000', de: 'ISO 22000' }, aliases: ['iso', '22000'], paths: { en: '/iso-22000-soft-serve', es: '/es/iso-22000-soft-serve', fr: '/fr/iso-22000-soft-serve', de: '/de/iso-22000-soft-serve' } },
+  { labels: { en: 'Australia', es: 'Australia', fr: 'Australie', de: 'Australien' }, aliases: ['au', 'oz', 'fsanz'], paths: { en: '/au-soft-serve-cleaning' } },
+  { labels: { en: 'ISO 22002 prerequisite programmes', es: 'ISO 22002 programas de prerrequisitos', fr: 'ISO 22002 programmes prérequis', de: 'ISO 22002 Präventivprogramme' }, aliases: ['iso 22002', 'prp', 'prps', '22002'], paths: { en: '/iso-22002-soft-serve' } },
+  { labels: { en: 'Codex CXC 1-1969', es: 'Codex CXC 1-1969', fr: 'Codex CXC 1-1969', de: 'Codex CXC 1-1969' }, aliases: ['codex', 'cxc', 'food hygiene'], paths: { en: '/codex-food-hygiene-soft-serve' } },
+  { labels: { en: 'NSF/ANSI 6 dispensing freezers', es: 'NSF/ANSI 6 congeladores dispensadores', fr: 'NSF/ANSI 6 congélateurs distributeurs', de: 'NSF/ANSI 6 Spendergefriergeräte' }, aliases: ['nsf', 'ansi 6', 'dispensing freezer'], paths: { en: '/nsf-ansi-6-dispensing-freezers' } },
+]
+
+function matchCountries(query, lang) {
+  const code = ['en', 'es', 'fr', 'de'].includes(lang) ? lang : 'en'
+  const labelOf = (item) => item.labels[code] || item.labels.en
+  const pathOf = (item) => item.paths[code] || item.paths.en
+  const q = query.trim().toLowerCase()
+  const scored = SEARCH_ITEMS.map((item) => {
+    const targets = [labelOf(item), ...Object.values(item.labels), ...item.aliases]
+    const best = Math.min(...targets.map((t) => {
+      const tl = (t || '').toLowerCase()
+      if (tl.includes(q)) return 0
+      return levenshtein(q, tl.slice(0, Math.max(q.length, 4)))
+    }))
+    return { label: labelOf(item), path: pathOf(item), score: best }
+  })
+  if (!q) return scored.map(({ label, path }) => ({ label, path }))
+  return scored.filter((c) => c.score <= 2).sort((a, b) => a.score - b.score).map(({ label, path }) => ({ label, path }))
+}
+
+
 const FOUNDING_CHECKOUT = 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01'
 const MONTHLY_CHECKOUT = 'https://buy.stripe.com/eVq9AVd267qcd25cFA7bW02'
 const TRIAL_DAYS = 14
+const FREE_CERT_LIMIT = 5
 
 function trialOf(user) {
   const start = new Date(user.created_at)
@@ -555,10 +613,22 @@ export default function App({ initialLang } = {}) {
   }
   const [session, setSession] = useState(null)
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
   const [pane, setPane] = useState('form')
   const [menuOpen, setMenuOpen] = useState(false)
   const [signInOpen, setSignInOpen] = useState(false)
+
+  // Lock body scroll and mark menu open (mobile)
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 860px)').matches
+    if (menuOpen && mobile) {
+      document.body.classList.add('menu-open')
+    } else {
+      document.body.classList.remove('menu-open')
+    }
+    return () => document.body.classList.remove('menu-open')
+  }, [menuOpen])
   const [authMode, setAuthMode] = useState('signin')
   const [sentKind, setSentKind] = useState('signin')
   const [cancelAsk, setCancelAsk] = useState(false)
@@ -589,7 +659,7 @@ export default function App({ initialLang } = {}) {
       if (event === 'SIGNED_IN' && (window.__sscFromEmail || sessionStorage.getItem('ssc.oauth'))) {
         window.__sscFromEmail = false
         try { sessionStorage.removeItem('ssc.oauth') } catch { /* the session is what matters */ }
-        setPanel('account')
+        setPanel('records')
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
       }
     })
@@ -633,23 +703,45 @@ export default function App({ initialLang } = {}) {
     }
   }, [signInOpen])
 
-  const sendLink = async (e) => {
+  const handleAuth = async (e) => {
     e.preventDefault()
+    if (!email.trim() || password.length < 8) {
+      setSaveState('error')
+      return
+    }
     setSaveState('sending')
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: authMode === 'signup',
-        emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
-      },
+    const redirectTo = `${window.location.origin}${window.location.pathname}${window.location.search}`
+    if (authMode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { emailRedirectTo: redirectTo },
+      })
+      if (error) {
+        setSaveState('error')
+        return
+      }
+      // If email confirmation is required, Supabase returns a user with no session.
+      if (data.session) {
+        setPassword('')
+        closeSignIn()
+      } else {
+        setSentKind('signup')
+        setSaveState('sent')
+      }
+      return
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
     })
     if (error) {
-      const missing = authMode === 'signin' && (error.code === 'otp_disabled' || /signups not allowed/i.test(error.message || ''))
+      const missing = /invalid login credentials/i.test(error.message || '')
       setSaveState(missing ? 'no-account' : 'error')
       return
     }
-    setSentKind(authMode)
-    setSaveState('sent')
+    setPassword('')
+    closeSignIn()
   }
 
   const signInGoogle = async () => {
@@ -673,6 +765,20 @@ export default function App({ initialLang } = {}) {
 
   const saveCertificate = async () => {
     setSaveState('saving')
+    // First 5 certificates are free. After that a paid plan is required.
+    const { count, error: countError } = await supabase
+      .from('certificates')
+      .select('id', { count: 'exact', head: true })
+    if (countError) { setSaveState('error'); return }
+    // Real paid status comes from the Stripe webhook (raw_app_meta_data.paid).
+    // Keep the old trial check only as a temporary fallback for users created before the webhook.
+    const paidFlag = session?.user?.app_metadata?.paid === true || session?.user?.app_metadata?.paid === 'true'
+    const trial = session ? trialOf(session.user) : null
+    const isPaid = paidFlag || (trial && !trial.ended && !trial.cancelledAt)
+    if ((count || 0) >= FREE_CERT_LIMIT && !isPaid) {
+      setSaveState('limit')
+      return
+    }
     const { template, ...rest } = form
     // Drop state fields that the chosen state and machine type don't use.
     const r = ruleFor(form.usState, form.machineType)
@@ -862,6 +968,14 @@ export default function App({ initialLang } = {}) {
     document.documentElement.lang = code === 'en' ? 'en' : code
   }
 
+
+  const checkoutUrl = (base) => {
+    if (!session?.user?.id) return base
+    const url = new URL(base)
+    url.searchParams.set('client_reference_id', session.user.id)
+    return url.toString()
+  }
+
   const sample = { ...SAMPLE, notes: t.sampleNotes, parts: t.sampleParts || SAMPLE.parts }
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
@@ -889,7 +1003,7 @@ export default function App({ initialLang } = {}) {
               {session && (
                 <>
                   <button type="button" className="nav-link" aria-expanded={panel === 'account'} onClick={() => { setPanel((p) => (p === 'account' ? null : 'account')); setMenuOpen(false) }}>{t.accountNav}</button>
-                  <button type="button" className="nav-link" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
+                  <button type="button" className="btn btn-small" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
                 </>
               )}
               {[...(session ? [] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
@@ -936,17 +1050,26 @@ export default function App({ initialLang } = {}) {
                         <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
                       </div>
                     ) : (
-                      <form className="signin" onSubmit={sendLink}>
+                      <form className="signin" onSubmit={handleAuth}>
                         <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
                         <label htmlFor="signin-email">{t.signInLabel}</label>
                         <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnSendSignUp : t.btnSendLink}</button>
+                        <label htmlFor="signin-password">{t.labelPassword}</label>
+                        <input id="signin-password" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+                        <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnCreateAccount : t.btnSignIn}</button>
                         <p className="help-text">{authMode === 'signup' ? t.signUpHelp : t.signInHelp}</p>
+                        <div className="auth-or"><span>{t.or}</span></div>
+                        <button type="button" className="btn btn-quiet" onClick={signInGoogle} disabled={saveState === 'sending'}>{t.btnGoogle}</button>
                         <button type="button" className="link-btn" onClick={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setSaveState('idle') }}>
                           {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
                         </button>
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
                         {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
+                  {saveState === 'limit' && (
+                    <p className="save-error" role="alert">
+                      {t.freeLimitReached} <a href="#pricing">{t.seePricing}</a>
+                    </p>
+                  )}
                       </form>
                     )}
                   </div>
@@ -993,8 +1116,8 @@ export default function App({ initialLang } = {}) {
                   )}
                   <p className="help-text">{t.choosePlan}</p>
                   <p className="account-plans">
-                    <a className="btn btn-small" href={FOUNDING_CHECKOUT}>{t.chooseFounding}</a>
-                    <a className="btn btn-quiet btn-small" href={MONTHLY_CHECKOUT}>{t.chooseMonthly}</a>
+                    <a className="btn btn-small" href={checkoutUrl(FOUNDING_CHECKOUT)}>{t.chooseFounding}</a>
+                    <a className="btn btn-quiet btn-small" href={checkoutUrl(MONTHLY_CHECKOUT)}>{t.chooseMonthly}</a>
                   </p>
                 </div>
               )
@@ -1045,10 +1168,6 @@ export default function App({ initialLang } = {}) {
               <li>{t.why3}</li>
             </ul>
             <div className="proof">
-              <figure className="founder-note">
-                <blockquote>{t.founderNote}</blockquote>
-                <figcaption>{t.founderName}</figcaption>
-              </figure>
               <a className="proof-link" href={verifyLink(sampleNum)}>{t.proofSample} →</a>
             </div>
           </div>
@@ -1141,7 +1260,7 @@ export default function App({ initialLang } = {}) {
 
                   {custom ? (
                     <>
-                      <Builder layout={layout} setLayout={setLayout} t={t} lang={lang} />
+                      <Builder layout={layout} setLayout={setLayout} t={t} lang={lang} session={session} />
                       <fieldset className="form-section">
                         <legend>{b.legendFill}</legend>
                         <div className="field-group">
@@ -1502,7 +1621,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featFirst}</li>
                   <li>{t.featSupport}</li>
                 </ul>
-                <a href={FOUNDING_CHECKOUT} className="btn">{session ? t.btnClaimIn : t.btnClaim}</a>
+                <a href={checkoutUrl(FOUNDING_CHECKOUT)} className="btn">{session ? t.btnClaimIn : t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -1515,7 +1634,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href={MONTHLY_CHECKOUT} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
+                <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
               </div>
             </div>
             <p className="help-text price-note">{session ? t.trialNoteSignedIn.replace('{date}', new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trialOf(session.user).end)) : t.trialNote}</p>

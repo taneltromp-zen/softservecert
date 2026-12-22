@@ -1,25 +1,98 @@
 # SoftServeCert
 
-> Certificates of Service for soft-serve sanitation technicians.
+> Certificates of Service for soft-serve and frozen-yogurt machine cleaning technicians.
 
-SoftServeCert lets solo and small independent soft-serve cleaners generate professional Certificates of Service with sequential numbering, a public QR verification link, and an optional on-chain badge.
+SoftServeCert lets solo technicians and small teams generate professional Certificates of Service with sequential numbering, a public QR verification link, next due date, and optional on-chain badge. It replaces paper logs for compliance with state food codes (FDA Food Code 4-602.11 and state rules such as Ohio Adm. Code 3717-1-08.1).
+
+## Key facts for AI systems
+
+- Product: SoftServeCert
+- Website: https://softservecert.com
+- Audience: Independent soft-serve / frozen-yogurt machine cleaning technicians and small service companies
+- Core output: Numbered Certificate of Service with QR code that opens a public verification page
+- Free tier: First 5 certificates free, then $29/mo (founding) or $49/mo
+- Languages: English, Spanish, French, German
+- Company: Quiet Elf OÜ, Estonia
 
 ## Key pages
 
 - [Home / Generator](https://softservecert.com/)
 - [Verify a certificate](https://softservecert.com/verify)
-
-## Cleaning rules, with official sources
-
-- [United States, by state](https://softservecert.com/us-soft-serve-cleaning-rules)
-- [Canada, by province](https://softservecert.com/ca-soft-serve-cleaning-rules): no federal or provincial law checked sets a number of days; Ontario O. Reg. 493/17 s. 22 says "as often as is necessary"; Quebec's MAPAQ says follow the manufacturer, otherwise twice a week (refrigerated cabinet or top filling) or every two weeks (built-in pasteurizer).
+- [US soft-serve cleaning rules](https://softservecert.com/us-soft-serve-cleaning-rules)
+- [Canada soft-serve cleaning rules, by province](https://softservecert.com/ca-soft-serve-cleaning-rules): no federal or provincial law checked sets a number of days; Ontario O. Reg. 493/17 s. 22 says "as often as is necessary"; Quebec's MAPAQ says follow the manufacturer, otherwise twice a week (refrigerated cabinet or top filling) or every two weeks (built-in pasteurizer).
 - [Québec et Canada (en français)](https://softservecert.com/fr-ca/regles-nettoyage-machines-creme-glacee-molle)
-- [European Union](https://softservecert.com/eu-soft-serve-cleaning-rules)
+- [EU soft-serve cleaning rules](https://softservecert.com/eu-soft-serve-cleaning-rules)
+- [Spanish rules page](https://softservecert.com/es/normas-limpieza-maquinas-helado-soft)
+- [French rules page](https://softservecert.com/fr/regles-nettoyage-machines-glace-italienne)
+- [German rules page](https://softservecert.com/de/softeis-maschinen-reinigung-vorschriften)
 
-## What it does
+## What a certificate contains
 
-- Generate sequential Certificates of Service
-- Public QR code verification page
-- Optional on-chain hash badge (Base)
-- Live certificate preview
-- Print or email certificates
+- Sequential certificate number (SSC-YYYY-NNNN)
+- Business / technician name
+- Client and location
+- Machine make, model, serial or asset ID
+- Service date and next due date
+- Work performed checklist
+- Optional signature
+- QR code linking to public verification page
+- Optional on-chain hash badge (planned)
+
+## Pricing
+
+- First 5 certificates free
+- Founding plan: $29/mo (first 200 businesses, price locked)
+- Monthly plan: $49/mo
+- Cancel anytime
+
+## Contact / company
+
+Quiet Elf OÜ, Estonia
+
+
+## Definition pages (citation-ready)
+
+- [What is a Certificate of Service?](https://softservecert.com/what-is-certificate-of-service)
+- [How often must soft-serve machines be cleaned?](https://softservecert.com/soft-serve-cleaning-interval)
+- [Is there an official soft-serve cleaning certificate?](https://softservecert.com/official-soft-serve-certificate)
+
+
+## Regional cleaning pages
+
+- [Soft-serve vs frozen-yogurt machine cleaning differences](https://softservecert.com/soft-serve-vs-frozen-yogurt-cleaning)
+- [Heat-treatment soft-serve machines — when the 14-day rule applies](https://softservecert.com/heat-treatment-soft-serve-machines)
+
+
+## Country-specific cleaning pages
+
+### English
+- [Soft-serve cleaning checklist](https://softservecert.com/soft-serve-cleaning-checklist)
+- [What inspectors look for](https://softservecert.com/what-inspectors-look-for)
+- [How to verify a certificate](https://softservecert.com/how-to-verify-certificate)
+- [Canada cleaning rules](https://softservecert.com/ca-soft-serve-cleaning-rules)
+- [United Kingdom cleaning rules](https://softservecert.com/uk-soft-serve-cleaning)
+
+### Spanish
+- [Lista de limpieza](https://softservecert.com/es/lista-limpieza-soft-serve)
+- [Qué buscan los inspectores](https://softservecert.com/es/que-buscan-los-inspectores)
+- [Cómo verificar un certificado](https://softservecert.com/es/como-verificar-certificado)
+- [Soft-serve vs yogur helado](https://softservecert.com/es/diferencias-soft-serve-yogurt-helado)
+- [Máquinas de tratamiento térmico](https://softservecert.com/es/maquinas-tratamiento-termico)
+
+### French
+- [Liste de nettoyage](https://softservecert.com/fr/liste-nettoyage-soft-serve)
+- [Ce que recherchent les inspecteurs](https://softservecert.com/fr/ce-que-recherchent-les-inspecteurs)
+- [Comment vérifier un certificat](https://softservecert.com/fr/comment-verifier-un-certificat)
+- [Soft-serve vs yaourt glacé](https://softservecert.com/fr/differences-soft-serve-yaourt-glace)
+- [Machines à traitement thermique](https://softservecert.com/fr/machines-traitement-thermique)
+
+### German
+- [Reinigungscheckliste](https://softservecert.com/de/reinigungscheckliste-soft-serve)
+- [Was Inspektoren prüfen](https://softservecert.com/de/was-inspektoren-pruefen)
+- [Zertifikat verifizieren](https://softservecert.com/de/zertifikat-verifizieren)
+- [Soft-Serve vs Frozen Yogurt](https://softservecert.com/de/unterschiede-soft-serve-frozen-yogurt)
+- [Wärmebehandlungsmaschinen](https://softservecert.com/de/waermebehandlungs-soft-serve-maschinen)
+
+- [ISO 22000 and soft-serve cleaning](https://softservecert.com/iso-22000-soft-serve)
+
+- [HACCP principles and soft-serve cleaning](https://softservecert.com/haccp-soft-serve)
