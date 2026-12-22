@@ -1,6 +1,154 @@
 {
   "rewrites": [
     {
+      "source": "/iso-22002-soft-serve",
+      "destination": "/iso-22002-soft-serve/index.html"
+    },
+    {
+      "source": "/codex-food-hygiene-soft-serve",
+      "destination": "/codex-food-hygiene-soft-serve/index.html"
+    },
+    {
+      "source": "/nsf-ansi-6-dispensing-freezers",
+      "destination": "/nsf-ansi-6-dispensing-freezers/index.html"
+    },
+    {
+      "source": "/au-soft-serve-cleaning",
+      "destination": "/au-soft-serve-cleaning/index.html"
+    },
+    {
+      "source": "/es/haccp-soft-serve",
+      "destination": "/es/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/es/iso-22000-soft-serve",
+      "destination": "/es/iso-22000-soft-serve/index.html"
+    },
+    {
+      "source": "/fr/haccp-soft-serve",
+      "destination": "/fr/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/fr/iso-22000-soft-serve",
+      "destination": "/fr/iso-22000-soft-serve/index.html"
+    },
+    {
+      "source": "/de/haccp-soft-serve",
+      "destination": "/de/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/de/iso-22000-soft-serve",
+      "destination": "/de/iso-22000-soft-serve/index.html"
+    },
+    {
+      "source": "/haccp-soft-serve",
+      "destination": "/haccp-soft-serve/index.html"
+    },
+    {
+      "source": "/iso-22000-soft-serve",
+      "destination": "/iso-22000-soft-serve/index.html"
+    },
+    {
+      "source": "/soft-serve-cleaning-checklist",
+      "destination": "/soft-serve-cleaning-checklist/index.html"
+    },
+    {
+      "source": "/what-inspectors-look-for",
+      "destination": "/what-inspectors-look-for/index.html"
+    },
+    {
+      "source": "/how-to-verify-certificate",
+      "destination": "/how-to-verify-certificate/index.html"
+    },
+    {
+      "source": "/ca-soft-serve-cleaning",
+      "destination": "/ca-soft-serve-cleaning/index.html"
+    },
+    {
+      "source": "/uk-soft-serve-cleaning",
+      "destination": "/uk-soft-serve-cleaning/index.html"
+    },
+    {
+      "source": "/es/lista-limpieza-soft-serve",
+      "destination": "/es/lista-limpieza-soft-serve/index.html"
+    },
+    {
+      "source": "/es/que-buscan-los-inspectores",
+      "destination": "/es/que-buscan-los-inspectores/index.html"
+    },
+    {
+      "source": "/es/como-verificar-certificado",
+      "destination": "/es/como-verificar-certificado/index.html"
+    },
+    {
+      "source": "/es/diferencias-soft-serve-yogurt-helado",
+      "destination": "/es/diferencias-soft-serve-yogurt-helado/index.html"
+    },
+    {
+      "source": "/es/maquinas-tratamiento-termico",
+      "destination": "/es/maquinas-tratamiento-termico/index.html"
+    },
+    {
+      "source": "/fr/liste-nettoyage-soft-serve",
+      "destination": "/fr/liste-nettoyage-soft-serve/index.html"
+    },
+    {
+      "source": "/fr/ce-que-recherchent-les-inspecteurs",
+      "destination": "/fr/ce-que-recherchent-les-inspecteurs/index.html"
+    },
+    {
+      "source": "/fr/comment-verifier-un-certificat",
+      "destination": "/fr/comment-verifier-un-certificat/index.html"
+    },
+    {
+      "source": "/fr/differences-soft-serve-yaourt-glace",
+      "destination": "/fr/differences-soft-serve-yaourt-glace/index.html"
+    },
+    {
+      "source": "/fr/machines-traitement-thermique",
+      "destination": "/fr/machines-traitement-thermique/index.html"
+    },
+    {
+      "source": "/de/reinigungscheckliste-soft-serve",
+      "destination": "/de/reinigungscheckliste-soft-serve/index.html"
+    },
+    {
+      "source": "/de/was-inspektoren-pruefen",
+      "destination": "/de/was-inspektoren-pruefen/index.html"
+    },
+    {
+      "source": "/de/zertifikat-verifizieren",
+      "destination": "/de/zertifikat-verifizieren/index.html"
+    },
+    {
+      "source": "/de/unterschiede-soft-serve-frozen-yogurt",
+      "destination": "/de/unterschiede-soft-serve-frozen-yogurt/index.html"
+    },
+    {
+      "source": "/de/waermebehandlungs-soft-serve-maschinen",
+      "destination": "/de/waermebehandlungs-soft-serve-maschinen/index.html"
+    },
+    {
+      "source": "/soft-serve-vs-frozen-yogurt-cleaning",
+      "destination": "/soft-serve-vs-frozen-yogurt-cleaning/index.html"
+    },
+    {
+      "source": "/heat-treatment-soft-serve-machines",
+      "destination": "/heat-treatment-soft-serve-machines/index.html"
+    },
+    {
+      "source": "/what-is-certificate-of-service",
+      "destination": "/what-is-certificate-of-service/index.html"
+    },
+    {
+      "source": "/soft-serve-cleaning-interval",
+      "destination": "/soft-serve-cleaning-interval/index.html"
+    },
+    {
+      "source": "/official-soft-serve-certificate",
+      "destination": "/official-soft-serve-certificate/index.html"
+    },
+    {
       "source": "/verify",
       "destination": "/verify.html"
     },

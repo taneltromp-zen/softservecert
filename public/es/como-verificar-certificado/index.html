@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo verificar un certificado de servicio — SoftServeCert</title>
+<meta name="description" content="Cómo funciona el código QR de un certificado de servicio SoftServeCert. Escanéelo para abrir la página de verificación pública.">
+<link rel="canonical" href="https://softservecert.com/es/como-verificar-certificado">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap">
+<style>
+  :root { --steel:#e7ebed; --paper:#fff; --ink:#1a2024; --muted:#55626a; --rule:#c3ccd1; --stamp:#2b3a8c; --serif:'Zilla Slab',Georgia,serif; --sans:'Public Sans',system-ui,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--sans); background:var(--steel); color:var(--ink); line-height:1.6; padding:32px 20px 64px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; font-family:var(--serif); font-weight:700; font-size:1.2rem; color:var(--ink); text-decoration:none; margin-bottom:24px; }
+  .brand img { width:30px; height:30px; }
+  .sheet { background:var(--paper); border:1px solid var(--rule); padding:32px 28px; }
+  h1 { font-family:var(--serif); font-size:2rem; line-height:1.15; margin-bottom:8px; }
+  .updated { color:var(--muted); margin-bottom:22px; }
+  h2 { font-family:var(--serif); font-size:1.35rem; margin:26px 0 8px; }
+  p, li { margin-bottom:10px; }
+  ul { padding-left:1.2em; }
+  a { color:var(--stamp); }
+  .nav { margin-top:28px; padding-top:16px; border-top:1px solid var(--rule); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/es"><img src="/logo.svg" alt="">SoftServeCert</a>
+  <article class="sheet">
+    <h1>Cómo verificar un certificado de servicio</h1>
+    <p class="updated">Actualizado el 21 de diciembre de 2026</p>
+
+    <p>Cada certificado de servicio SoftServeCert tiene un código QR. Al escanearlo se abre una página de verificación pública que muestra el mismo registro que creó el técnico: número, cliente, máquina, fecha de servicio, próxima fecha y trabajo realizado.</p>
+
+    <h2>Cómo funciona</h2>
+    <ul>
+      <li>El técnico genera el certificado en SoftServeCert.</li>
+      <li>El certificado recibe un número secuencial y un código único.</li>
+      <li>Se imprime un código QR que apunta a una URL pública en softservecert.com.</li>
+      <li>Cualquiera con el certificado puede escanear el QR o introducir el número y el código.</li>
+      <li>La página muestra el registro si el número y el código coinciden. Un código incorrecto no muestra nada.</li>
+    </ul>
+
+    <p>La verificación no demuestra que una autoridad pública haya aprobado la limpieza. Solo confirma que el registro existe en SoftServeCert y no ha sido alterado.</p>
+    <p><a href="/verify">Abrir la página de verificación →</a></p>
+    <p><a href="/es">Generar un certificado de servicio con SoftServeCert →</a></p>
+
+    <div class="nav">
+      <a href="/es">Inicio</a> ·
+      <a href="/es/lista-limpieza-soft-serve">Lista de limpieza</a>
+    </div>
+  </article>
+</main>
+<script src="/rules-search.js" defer></script>
+</body>
+</html>

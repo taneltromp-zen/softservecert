@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { supabase } from './supabase'
+import { useState, useEffect } from 'react'
 import { BUILDER_TEXT } from './builderText'
 
 // Fields a technician can put on a "Build from scratch" form. Business, service
@@ -98,12 +99,42 @@ export function FieldInput({ f, form, onChange, t, b }) {
   )
 }
 
-export function Builder({ layout, setLayout, t, lang }) {
+export function Builder({ layout, setLayout, t, lang, session }) {
   const b = BUILDER_TEXT[lang]
   const [pick, setPick] = useState('')
   const [own, setOwn] = useState('')
   const [name, setName] = useState('')
   const [saved, setSaved] = useState(() => (typeof window === 'undefined' ? [] : read(SAVED_KEY, [])))
+  const signedIn = !!(session && supabase)
+
+  // Load account templates when signed in; keep localStorage as the offline fallback.
+  useEffect(() => {
+    if (!signedIn) return
+    let cancelled = false
+    supabase.from('saved_templates').select('name, layout').order('updated_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (cancelled || error || !Array.isArray(data)) return
+        setSaved(data.map((r) => ({ name: r.name, layout: clean(r.layout) })))
+      })
+    return () => { cancelled = true }
+  }, [signedIn])
+
+  // Persist: account when signed in, otherwise this browser.
+  const persist = async (next, nameToSave, layoutToSave) => {
+    setSaved(next)
+    write(SAVED_KEY, next)
+    if (!signedIn) return
+    if (nameToSave) {
+      await supabase.from('saved_templates').upsert(
+        { owner_id: session.user.id, name: nameToSave, layout: layoutToSave, updated_at: new Date().toISOString() },
+        { onConflict: 'owner_id,name' }
+      )
+    }
+  }
+  const removeFromAccount = async (name) => {
+    if (!signedIn) return
+    await supabase.from('saved_templates').delete().eq('name', name)
+  }
   const [justSaved, setJustSaved] = useState('')
   const [deleted, setDeleted] = useState(null) // { form, index } until undone or replaced
 
@@ -132,8 +163,7 @@ export function Builder({ layout, setLayout, t, lang }) {
     const n = name.trim().slice(0, 40)
     if (!n) return
     const next = [{ name: n, layout }, ...saved.filter((s) => s.name !== n)]
-    setSaved(next)
-    write(SAVED_KEY, next)
+    persist(next, n, layout)
     setName('')
     setDeleted(null)
     setJustSaved(n)
@@ -141,8 +171,8 @@ export function Builder({ layout, setLayout, t, lang }) {
   const removeSaved = (n) => {
     const index = saved.findIndex((s) => s.name === n)
     const next = saved.filter((s) => s.name !== n)
-    setSaved(next)
-    write(SAVED_KEY, next)
+    persist(next)
+    removeFromAccount(n)
     setJustSaved('')
     if (index >= 0) setDeleted({ form: saved[index], index })
   }
@@ -150,8 +180,7 @@ export function Builder({ layout, setLayout, t, lang }) {
     if (!deleted) return
     const rest = saved.filter((s) => s.name !== deleted.form.name)
     const next = [...rest.slice(0, deleted.index), deleted.form, ...rest.slice(deleted.index)]
-    setSaved(next)
-    write(SAVED_KEY, next)
+    persist(next, deleted.form.name, deleted.form.layout)
     setDeleted(null)
   }
   const same = (a, z) => JSON.stringify(a) === JSON.stringify(z)
@@ -230,7 +259,7 @@ export function Builder({ layout, setLayout, t, lang }) {
           </div>
           <p className="help-text" role="status">
             {deleted ? <>{b.formDeleted}: {deleted.form.name}. <button type="button" className="link-btn" onClick={undoDelete}>{b.btnUndo}</button> </> : justSaved ? `${b.formSaved}: ${justSaved}. ` : ''}
-            {b.savedHelp}
+            {signedIn ? (lang === 'es' ? 'Guardado en tu cuenta.' : lang === 'fr' ? 'Enregistré sur votre compte.' : lang === 'de' ? 'In Ihrem Konto gespeichert.' : 'Saved to your account.') : b.savedHelp}
           </p>
         </div>
       </div>
