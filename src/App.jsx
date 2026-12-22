@@ -2,7 +2,7 @@ import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, SHARE_ICONS, C
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
-import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor } from './stateRules'
+import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor, otherStepLabel } from './stateRules'
 import StatePicker from './StatePicker'
 import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
@@ -396,6 +396,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
   const yn = (v) => (v === 'yes' ? st.yes : v === 'no' ? st.no : '')
   const stepSet = (data.steps || '').split(',')
   const doneSteps = stepsFor(data.machineType).filter(([k]) => stepSet.includes(k))
+  if (otherStepLabel(data)) doneSteps.push(['other', otherStepLabel(data)])
   const usState = rule ? [
     rule.extra.heatCycle && [st.labelHeatCycle, formatDate(data.heatCycle, lang)],
     rule.extra.lockout && [st.labelLockout, yn(data.lockout)],
@@ -532,6 +533,7 @@ export default function App({ initialLang } = {}) {
     usState: '',
     machineType: 'heat',
     steps: '',
+    stepsOther: '',
     result: '',
     techId: '',
     phone: '',
@@ -793,7 +795,7 @@ export default function App({ initialLang } = {}) {
           // Label and value in the technician's order, so the verify page can show fields it doesn't know.
           custom: customRows(form, layout, t, BUILDER_TEXT[lang], formatDate, lang).filter(([, , v]) => v).map(([, label, v]) => [label, v]),
         }
-      : Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k]))))
+      : Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k])) && (k !== 'stepsOther' || form.steps.split(',').includes('other'))))
     const { data, error } = await supabase
       .from('certificates')
       .insert({ lang, fields })
@@ -1386,6 +1388,32 @@ export default function App({ initialLang } = {}) {
                             </label>
                           )
                         })}
+                        {(() => {
+                          const on = form.steps.split(',').includes('other')
+                          return (
+                            <>
+                              <label className="check">
+                                <input
+                                  type="checkbox"
+                                  checked={on}
+                                  onChange={() => {
+                                    const cur = form.steps.split(',').filter(Boolean)
+                                    const nextSteps = on ? cur.filter((x) => x !== 'other') : [...cur, 'other']
+                                    handleChange({ target: { name: 'steps', value: nextSteps.join(',') } })
+                                    if (!on) setTimeout(() => document.getElementById('stepsOther')?.focus(), 0)
+                                  }}
+                                />
+                                <span>{st.labelOtherStep}</span>
+                              </label>
+                              {on && (
+                                <div className="check-other">
+                                  <label htmlFor="stepsOther" className="sr-only">{st.labelOtherStepText}</label>
+                                  <input type="text" id="stepsOther" name="stepsOther" value={form.stepsOther} onChange={handleChange} placeholder={st.phOtherStep} maxLength={200} />
+                                </div>
+                              )}
+                            </>
+                          )
+                        })()}
                       </div>
                       <div className="field-group">
                         <label htmlFor="sanitizerUs">{st.labelSanitizerUs}</label>

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { STATES, ruleFor, stateName, stepsFor, addDays } from '../../src/stateRules.js'
+import { STATES, ruleFor, stateName, stepsFor, addDays, otherStepLabel } from '../../src/stateRules.js'
 
 test.describe('state cleaning rules', () => {
   test('all 50 states and DC are listed once', () => {
@@ -39,6 +39,12 @@ test.describe('state cleaning rules', () => {
   test('the brush-clean timer step is only for heat-treatment machines', () => {
     expect(stepsFor('heat').map(([k]) => k)).toContain('brushTimer')
     expect(stepsFor('standard').map(([k]) => k)).not.toContain('brushTimer')
+  })
+
+  test('the "Other" step shows its text only when ticked', () => {
+    expect(otherStepLabel({ steps: 'drained,other', stepsOther: ' New belt ' })).toBe('Other: New belt')
+    expect(otherStepLabel({ steps: 'other' })).toBe('Other')
+    expect(otherStepLabel({ steps: 'drained', stepsOther: 'New belt' })).toBe('')
   })
 
   test('addDays', () => {

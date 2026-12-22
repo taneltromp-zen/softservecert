@@ -130,6 +130,14 @@ export const STEPS = [
 ]
 export const stepsFor = (machineType) => STEPS.filter(([, , only]) => !only || only === machineType)
 
+// The free-text "Other" step: ticked as 'other' in steps, its text kept in stepsOther.
+export function otherStepLabel(data) {
+  const steps = (data.steps || '').split(',')
+  if (!steps.includes('other')) return ''
+  const text = (data.stepsOther || '').trim()
+  return text ? `Other: ${text}` : 'Other'
+}
+
 export function addDays(iso, days) {
   if (!iso) return ''
   const d = new Date(`${iso}T12:00:00Z`)
@@ -167,6 +175,9 @@ export const STATE_TEXT = {
   certDeficient: 'PROBLEMS FOUND',
   certTechId: 'Technician ID',
   certPhone: 'Phone',
+  labelOtherStep: 'Other',
+  phOtherStep: 'Describe the other work done',
+  labelOtherStepText: 'Other work done',
   helpWork: 'Tick what you did. These steps follow health-department cleaning procedures for soft-serve machines.',
   certWork: 'Work performed',
   labelSanitizerUs: 'Sanitizer used',
