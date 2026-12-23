@@ -94,6 +94,24 @@ test.describe('certificate generator (signed out)', () => {
     await expect(page.getByText('We brought back the certificate you were filling in.')).toHaveCount(0)
   })
 
+  test('technician fields stay on one line when a label wraps', async ({ page, supa }) => {
+    // Narrow enough that "Technician initials" takes two lines, wide enough for three columns.
+    await page.setViewportSize({ width: 900, height: 900 })
+    await page.goto('/#generator')
+    const { form } = new Generator(page)
+    await expect(form.locator('#techId')).toBeVisible()
+    // Read in one go: the page may still be scrolling to #generator.
+    const { heights, tops } = await form.evaluate((el) => {
+      const ids = ['techId', 'initialsUs', 'phone']
+      return {
+        heights: ids.map((id) => el.querySelector(`label[for="${id}"]`)!.getBoundingClientRect().height),
+        tops: ids.map((id) => el.querySelector(`#${id}`)!.getBoundingClientRect().top),
+      }
+    })
+    expect(Math.max(...heights), 'one label wraps').toBeGreaterThan(Math.min(...heights))
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1)
+  })
+
   test('"Build from scratch" shows the field builder', async ({ page, supa }) => {
     await page.goto('/#generator')
     const gen = new Generator(page)

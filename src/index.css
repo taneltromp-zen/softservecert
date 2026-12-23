@@ -1040,9 +1040,10 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .check-other { margin: -2px 0 0 28px; }
 .check-other input { width: 100%; }
 .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--stamp); }
-.field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+/* end: when one label wraps to two lines, the inputs still line up */
+.field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; align-items: end; }
 .field-row.field-row-2 { grid-template-columns: 1fr 1fr; }
-@media (max-width: 520px) { .field-row { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 520px) { .field-row { grid-template-columns: 1fr; gap: 0 12px; } }
 
 .cert-work { margin-top: 12px; font-size: 0.82rem; }
 .cert-work-title { font-weight: 600; margin: 0 0 4px; }
