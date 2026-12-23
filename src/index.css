@@ -535,6 +535,55 @@ section { padding: 88px 0; }
 
 .cert-chain-note { font-size: 0.75em; color: var(--muted); margin-top: 4px; }
 
+/* Draft lines are live: each one opens its field, and the field being filled lights its line.
+   Every mark is inside "screen", so a printed draft stays plain paper. */
+.cert-line {
+  display: block;
+  width: 100%;
+  min-height: 1.55em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cert-add-print { display: none; }
+@media screen {
+  .cert-line { position: relative; }
+  /* the whole row is the target, not only the value */
+  .cert-line::after { content: ""; position: absolute; inset: -6px 0 -6px calc(-9.5em - 12px); }
+  .record-table .cert-line::after { inset: -7px -10px; }
+  .cert-line:hover { color: var(--stamp); text-decoration: underline; text-underline-offset: 3px; }
+  .cert-line:focus-visible { outline: 0; }
+  .cert-line:focus-visible::after { outline: 3px solid var(--stamp); outline-offset: -1px; }
+  .cert-add {
+    display: block;
+    padding: 0 8px;
+    border-bottom: 2px solid var(--stamp);
+    background: #eef0f8;
+    color: var(--stamp);
+  }
+  .certificate .is-active { background: #eef0f8; box-shadow: -8px 0 0 #eef0f8, -11px 0 0 var(--stamp), 8px 0 0 #eef0f8; }
+  .record-table .is-active th, .record-table .is-active td { background: #eef0f8; }
+  .record-table tr.is-active { box-shadow: -3px 0 0 var(--stamp); }
+  .cert-fields > div, .record-meta > div { transition: background-color 160ms ease; }
+}
+@media print {
+  .cert-add { display: none; }
+  .cert-add-print { display: inline; color: #a6b0b5; font-weight: 400; }
+}
+@media (prefers-reduced-motion: reduce) { .cert-fields > div, .record-meta > div { transition: none; } }
+
+/* Smallest phones: long German titles stay inside the paper */
+@media (max-width: 360px) { .gen-preview .cert-title { font-size: 1.45em; } }
+
+.missing-note { font-weight: 600; }
+.missing-note.is-ready { color: var(--pass); }
+
 /* ---------- How it works ---------- */
 .steps {
   list-style: none;
@@ -576,12 +625,18 @@ section { padding: 88px 0; }
   align-items: start;
 }
 
-.gen-form {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: 8px 28px 24px;
+/* The form lies straight on the counter; the certificate is the only sheet of paper. */
+.gen-form { min-width: 0; }
+.gen-form input:not([type="checkbox"]), .gen-form select, .gen-form textarea, .gen-form .sig-canvas { background-color: var(--paper); }
+
+.template-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  padding-bottom: 20px;
 }
+.template-row label { margin: 0; }
 
 .gen-preview {
   position: sticky;
@@ -603,8 +658,6 @@ section { padding: 88px 0; }
   margin: 0;
 }
 
-.form-section:first-of-type { border-top: 0; }
-
 .form-section legend {
   font-family: var(--serif);
   font-weight: 700;
@@ -617,19 +670,25 @@ section { padding: 88px 0; }
 
 .form-section legend + * { clear: both; }
 
-.optional-section legend { color: var(--muted); }
-
 .req { color: #b42318; font-weight: 700; margin-left: 2px; }
 
 label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.92rem; }
 
 .field-group { margin-bottom: 18px; }
 
+/* Two fields side by side: labels, inputs and help texts share the same three rows */
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.field-pair > .field-group { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+.field-pair > .field-group > label { align-self: end; }
+.rule-note-eu { margin: -8px 0 18px; }
+@media (max-width: 520px) {
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
+  .template-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 .optional { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
 
 .help-text { font-size: 0.82rem; color: var(--muted); margin-top: 5px; }
-
-.form-live { margin-top: 8px; }
 
 input, textarea, select {
   width: 100%;
@@ -655,7 +714,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 @media (max-width: 860px) {
   section { padding: 64px 0; }
-  .gen-grid { grid-template-columns: 1fr; gap: 0; }
+  .gen-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .gen-preview { position: static; }
 
   .pane-tabs {
@@ -685,11 +744,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .show-form .gen-preview { display: none; }
   .show-preview .gen-form { display: none; }
 
-  .gen-form { padding: 4px 18px 20px; }
   .certificate { padding: 22px 18px 20px; }
   .paper-wrap .certificate { padding: 38px 16px 16px; }
   .clipboard { margin: 0 auto; }
   .cert-fields > div, .record-meta > div { grid-template-columns: 7.5em 1fr; }
+  .gen-preview .cert-fields > div, .gen-preview .record-meta > div { padding: 10px 0; }
 }
 
 /* ---------- Pricing ---------- */
@@ -810,7 +869,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 
 /* ---------- Saving certificates ---------- */
-.save-box { margin-top: 14px; display: grid; gap: 8px; justify-items: start; }
+.save-box { margin-bottom: 18px; display: grid; gap: 8px; justify-items: start; }
 .save-status { font-weight: 600; }
 .save-error { color: #b42318; font-weight: 600; }
 .signin { width: 100%; }
@@ -979,7 +1038,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .rule-box {
   border: 1px solid var(--rule);
   border-left: 3px solid var(--muted);
-  background: var(--steel);
+  background: var(--paper);
   border-radius: var(--radius);
   padding: 10px 12px;
   margin: 0 0 18px;
@@ -1027,19 +1086,26 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 
 /* Work performed checklist (US form) */
 .work-help { margin: -4px 0 12px; }
-.checks { display: grid; gap: 8px; margin-bottom: 18px; }
+/* A paper checklist: ruled rows, each one a full-width target */
+.checks { margin-bottom: 18px; border-top: 1px solid var(--rule); }
 .check {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.35;
   margin: 0;
+  padding: 8px 4px;
   cursor: pointer;
-  min-height: 28px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule);
 }
-.check-other { margin: -2px 0 0 28px; }
+.check:hover { background: rgba(255, 255, 255, 0.55); }
+.check:has(input:checked) { font-weight: 600; }
+.check-other { padding: 10px 0 0 34px; }
 .check-other input { width: 100%; }
-.check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--stamp); }
+.check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--stamp); }
 /* end: when one label wraps to two lines, the inputs still line up */
 .field-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; align-items: end; }
 .field-row.field-row-2 { grid-template-columns: 1fr 1fr; }
@@ -1127,12 +1193,12 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .builder-empty { margin: 0 0 18px; }
 .builder-saved { border-top: 1px dashed var(--rule); padding-top: 14px; }
 .save-box .preview-actions { margin-top: 4px; }
-.draft-print { justify-self: stretch; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 2px; justify-items: start; }
+.draft-print { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.draft-print .help-text { margin: 0; }
 
 /* Phones: the form ends with a step to the preview, where the certificate is issued */
 .form-next { display: none; }
 @media (max-width: 860px) {
-  .form-live { display: none; }
   .form-next { display: inline-flex; width: 100%; justify-content: center; margin-top: 16px; }
   .sig-clear { min-height: 44px; }
 }

@@ -205,6 +205,7 @@ export class FakeSupabase {
 
   private rowsOf(table: string): unknown[] | null {
     switch (table) {
+      case 'saved_templates': return []
       case 'certificates': return [...this.certificates].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(({ owner_id, ...c }) => c)
       case 'clients': return this.clients
       case 'reminders': return this.reminders

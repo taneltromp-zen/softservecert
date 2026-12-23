@@ -71,6 +71,32 @@ test.describe('certificate generator (signed out)', () => {
     await expect(gen.certificate).not.toContainText('Replaced drive belt')
   })
 
+  test('blank required lines are counted and open their field', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    const note = gen.section.locator('.missing-note')
+    await expect(note).toContainText('6 required lines are still blank')
+    await gen.certificate.getByRole('button', { name: 'Client: Add' }).click()
+    await expect(gen.field('Client name')).toBeFocused()
+    await expect(gen.certificate.locator('.is-active')).toContainText('Client')
+
+    await gen.fill(OHIO_VISIT) // Ohio also sets the next due date
+    await expect(note).toHaveText('Every required line is filled in.')
+    await expect(gen.certificate.locator('.cert-line.is-missing')).toHaveCount(0)
+
+    // A filled line can be changed the same way.
+    await gen.certificate.getByRole('button', { name: `Machine: ${OHIO_VISIT.machine}` }).click()
+    await expect(gen.field('Machine / Asset ID')).toBeFocused()
+  })
+
+  test('a printed draft shows a dash, not the "Add" marks', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    await page.emulateMedia({ media: 'print' })
+    const line = new Generator(page).certificate.locator('.cert-line.is-missing').first()
+    await expect(line.locator('.cert-add')).toBeHidden()
+    await expect(line).toContainText('—')
+  })
+
   test('signing in is offered to issue the certificate', async ({ page, supa }) => {
     await page.goto('/#generator')
     await page.getByRole('button', { name: 'Sign in to issue certificate' }).click()
@@ -129,5 +155,12 @@ test.describe('EU hygiene record', () => {
     await expect(gen.form.getByRole('combobox', { name: 'State' })).toHaveCount(0)
     await gen.field(/^Name des Kunden/).fill('Eiscafé Venezia')
     await expect(gen.certificate).toContainText('Eiscafé Venezia')
+
+    // "How" holds four required answers: the line stays marked until all are given.
+    await gen.form.locator('#sanitizer').fill('Peressigsäure')
+    const how = gen.certificate.getByRole('button', { name: /^Wie: Peressigsäure/ })
+    await expect(how).toHaveClass(/is-missing/)
+    await how.click()
+    await expect(gen.form.locator('#concentration')).toBeFocused()
   })
 })
