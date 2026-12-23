@@ -73,6 +73,33 @@ test.describe('my records (signed in)', () => {
     await expect((await new Records(page).open()).dueItem(OHIO_VISIT.machine)).toBeVisible()
   })
 
+  test('a certificate with blank required lines is not issued', async ({ page, signedIn }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill({ ...OHIO_VISIT, location: '' })
+    await gen.issueButton().click()
+    await expect(gen.field(/^Location/)).toBeFocused()
+    expect(signedIn.requests('POST', '/rest/v1/certificates')).toHaveLength(0)
+
+    await gen.field(/^Location/).fill(OHIO_VISIT.location)
+    await gen.issueButton().click()
+    await expect(page.getByText(/^Saved as/)).toBeVisible()
+  })
+
+  test('a custom form asks for the signature before issuing', async ({ page, signedIn }) => {
+    await page.goto('/?template=custom')
+    const gen = new Generator(page)
+    await gen.field(/^Your business name/).fill(OHIO_VISIT.business)
+    await gen.field('Technician name').fill(OHIO_VISIT.tech)
+    await gen.issueButton().click()
+    await expect(gen.form.getByRole('alert')).toHaveText('Sign here before you issue the certificate.')
+    expect(signedIn.requests('POST', '/rest/v1/certificates')).toHaveLength(0)
+    await gen.sign()
+    await expect(gen.form.getByRole('alert')).toHaveCount(0)
+    await gen.issueButton().click()
+    await expect(page.getByText(/^Saved as/)).toBeVisible()
+  })
+
   test('"Next machine at this client" keeps the client and clears the machine', async ({ page, signedIn }) => {
     await page.goto('/#generator')
     const gen = new Generator(page)

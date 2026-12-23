@@ -793,6 +793,12 @@ export default function App({ initialLang } = {}) {
   }
 
   const saveCertificate = async () => {
+    // An issued certificate can't be changed, so every required line must be filled in first.
+    if (missing.length) {
+      setSaveState('incomplete')
+      editField(missing[0], { explain: true })
+      return
+    }
     setSaveState('saving')
     // First 5 certificates are free. After that a paid plan is required.
     const { count, error: countError } = await supabase
@@ -958,7 +964,8 @@ export default function App({ initialLang } = {}) {
   const missing = required.filter((k) => !form[k].trim())
   const [activeField, setActiveField] = useState('')
   // A line on the certificate was chosen: go to its field (on phones, back to the form pane).
-  const editField = (name) => {
+  // explain: also show the browser's own "fill in this field" message.
+  const editField = (name, { explain = false } = {}) => {
     setPane('form')
     setTimeout(() => {
       const root = document.getElementById('pane-form')
@@ -968,6 +975,8 @@ export default function App({ initialLang } = {}) {
       el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
       const target = el.matches('input, select, textarea') ? el : el.querySelector('input, canvas')
       target?.focus({ preventScroll: true })
+      // After the scroll: some browsers close the message when the page moves.
+      if (explain && !target?.value) setTimeout(() => target?.reportValidity?.(), calm ? 0 : 600)
     }, 0)
   }
 
@@ -1317,6 +1326,7 @@ export default function App({ initialLang } = {}) {
                         <div className="field-group">
                           <span className="label">{t.labelSignature} <span className="req">*</span></span>
                           <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
+                          {saveState === 'incomplete' && !form.signature && <p className="save-error" role="alert">{t.signatureNeeded}</p>}
                         </div>
                       </fieldset>
                     </>
