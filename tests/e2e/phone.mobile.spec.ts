@@ -43,6 +43,15 @@ test.describe('on a phone', () => {
     await expect(gen.field('Client name')).toBeVisible()
   })
 
+  test('tapping a blank line in the preview goes back to its field', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await page.getByRole('tab', { name: 'Preview' }).click()
+    await gen.certificate.getByRole('button', { name: 'Location: Add' }).click()
+    await expect(page.getByRole('tab', { name: 'Form' })).toHaveAttribute('aria-selected', 'true')
+    await expect(gen.field(/^Location/)).toBeFocused()
+  })
+
   test('sign-in from the menu', async ({ page, supa }) => {
     await page.goto('/')
     await new Header(page).menuButton().click()

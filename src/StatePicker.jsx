@@ -3,7 +3,7 @@ import { REGIONS as STATES, stateName } from './stateRules'
 
 // Type-to-filter state field (ARIA combobox with a listbox popup).
 // Matches anywhere in the name ("york" finds New York) or the two-letter code ("NY").
-export default function StatePicker({ value, onChange, label, placeholder, help, emptyText }) {
+export default function StatePicker({ name, value, onChange, label, placeholder, help, emptyText }) {
   const [text, setText] = useState(null) // null = show the selected state's name
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -64,6 +64,7 @@ export default function StatePicker({ value, onChange, label, placeholder, help,
       <input
         ref={inputRef}
         id={`${listId}-input`}
+        name={name}
         type="text"
         role="combobox"
         aria-autocomplete="list"
