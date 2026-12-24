@@ -116,3 +116,12 @@ test('the state cleaning rules page is served', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByText('Ohio').first()).toBeVisible()
 })
+
+test('About and Contact open from the footer', async ({ page }) => {
+  for (const [path, heading] of [['/about', 'About SoftServeCert'], ['/contact', 'Contact SoftServeCert']]) {
+    await page.goto('/')
+    await page.locator(`footer a[href="${path}"]`).click()
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+  }
+})

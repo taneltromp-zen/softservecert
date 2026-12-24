@@ -1,0 +1,78 @@
+// Finishes the static info pages (public/<slug>/index.html, public/<lang>/<slug>/)
+// at build time, so each page file only holds its own text: short <title>, share
+// tags, hreflang links to its translations, Article + BreadcrumbList data, a visible
+// breadcrumb and About/Contact links. Pages themselves are hand-written HTML.
+import { GUIDE_PAGES, FOOTER_TEXT, HOME, SITE } from '../src/footerText.js'
+import { esc, json } from './rules-i18n.mjs'
+
+export const TITLE_MAX = 65
+const SUFFIX = ' — SoftServeCert'
+const LOCALES = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', de: 'de_DE' }
+const MONTHS = [
+  ['january', 'enero', 'janvier', 'januar'], ['february', 'febrero', 'février', 'februar'], ['march', 'marzo', 'mars', 'märz'],
+  ['april', 'abril', 'avril'], ['may', 'mayo', 'mai'], ['june', 'junio', 'juin', 'juni'],
+  ['july', 'julio', 'juillet', 'juli'], ['august', 'agosto', 'août'], ['september', 'septiembre', 'septembre'],
+  ['october', 'octubre', 'octobre', 'oktober'], ['november', 'noviembre', 'novembre'], ['december', 'diciembre', 'décembre', 'dezember'],
+]
+
+export const isGuide = (html) => html.includes('<article class="sheet">') && html.includes('class="updated"')
+const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+/** "Aktualisiert am 21. Dezember 2026. …" → "2026-12-21" */
+export function pageDate(text) {
+  const m = text.match(/(\d{1,2})\.?\s+(?:de\s+)?(\p{L}+)\s+(?:de\s+)?(\d{4})/u)
+  const month = m ? MONTHS.findIndex((names) => names.includes(m[2].toLowerCase())) + 1 : 0
+  if (!month) throw new Error(`guide-seo: no date in "${text}"`)
+  return `${m[3]}-${String(month).padStart(2, '0')}-${m[1].padStart(2, '0')}`
+}
+
+function pick(html, re, what, path) {
+  const m = html.match(re)
+  if (!m) throw new Error(`guide-seo: ${path} has no ${what}`)
+  return m[1]
+}
+
+export function finishGuide(html, path) {
+  const lang = pick(html, /<html lang="([a-z]+)"/, 'lang', path)
+  const f = FOOTER_TEXT[lang]
+  const url = SITE + path
+  const fullTitle = decode(pick(html, /<title>([^<]*)<\/title>/, 'title', path))
+  const title = fullTitle.length > TITLE_MAX && fullTitle.endsWith(SUFFIX) ? fullTitle.slice(0, -SUFFIX.length) : fullTitle
+  const desc = decode(pick(html, /<meta name="description" content="([^"]*)"/, 'description', path))
+  const h1 = decode(pick(html, /<h1>([^<]*)<\/h1>/, 'h1', path))
+  const modified = pageDate(pick(html, /class="updated">([^<]*)</, 'date', path))
+  const home = SITE + HOME[lang]
+  const org = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'SoftServeCert', url: `${SITE}/`, logo: `${SITE}/logo.png` }
+
+  const versions = GUIDE_PAGES.map(([, paths]) => paths).find((paths) => Object.values(paths).includes(path))
+  const alternates = versions && Object.keys(versions).length > 1
+    ? [...Object.entries(versions), ['x-default', versions.en]].map(([code, p]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${p}">`)
+    : []
+
+  const article = {
+    '@context': 'https://schema.org', '@type': 'Article', headline: h1, description: desc, inLanguage: lang,
+    dateModified: modified, mainEntityOfPage: url, image: `${SITE}/og-image.png`, author: org, publisher: org,
+  }
+  const crumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SoftServeCert', item: home }, { '@type': 'ListItem', position: 2, name: h1, item: url }],
+  }
+  const head = [
+    ...alternates,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:image" content="${SITE}/og-image.png">`,
+    `<meta property="og:url" content="${url}">`,
+    '<meta property="og:type" content="article">',
+    `<meta property="og:locale" content="${LOCALES[lang]}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<script type="application/ld+json">\n${json(article)}\n</script>`,
+    `<script type="application/ld+json">\n${json(crumbs)}\n</script>`,
+  ].join('\n')
+
+  return html
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
+    .replace('</head>', () => `${head}\n</head>`)
+    .replace('<h1>', () => `<p class="crumbs" style="color:var(--muted);font-size:.9rem"><a href="${HOME[lang]}">SoftServeCert</a> › ${esc(h1)}</p>\n    <h1>`)
+    .replace(/(<div class="nav">[\s\S]*?)(\s*<\/div>)/, (_m, nav, end) => `${nav} · <a href="/about">${esc(f.about)}</a> · <a href="/contact">${esc(f.contact)}</a>${end}`)
+}

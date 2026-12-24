@@ -368,7 +368,7 @@ function SiteFooter({ lang }) {
             <li><button type="button" onClick={copy} className={copied ? 'is-copied' : undefined} aria-live="polite"><ShareIcon name="copy" /><span className="share-label">{copied ? f.copied : f.copy}</span></button></li>
           </ul>
         </div>
-        <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span> <a href="/privacy">{f.privacy}</a> <a href="/terms">{f.terms}</a></p>
+        <p className="footer-legal"><span>© 2026 SoftServeCert</span> <span>{f.disclaimer}</span> <a href="/about">{f.about}</a> <a href="/contact">{f.contact}</a> <a href="/privacy">{f.privacy}</a> <a href="/terms">{f.terms}</a></p>
       </div>
     </footer>
   )
@@ -457,7 +457,7 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
           <span className="cert-number-label">{{ en: 'No.', es: 'N.º', fr: 'N°', de: 'Nr.' }[lang]}</span> {certNum}
         </div>
       </header>
-      <h3 className="cert-title">{t.certTitle}</h3>
+      <p className="cert-title">{t.certTitle}</p>
       {!eu && data.result === 'deficient' && <p className="cert-flag">{st.certDeficient}</p>}
       <p className="cert-sub">{t.certSub}</p>
 
