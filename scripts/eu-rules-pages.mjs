@@ -27,8 +27,8 @@ const a = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`
 const PAGES = {
   es: {
     locale: 'es-ES',
-    title: 'Normas de limpieza de máquinas de helado soft en España (2026) — SoftServeCert',
-    desc: 'Cada cuánto hay que limpiar una máquina de helado soft o de yogur helado en España: lo que exigen el Reglamento (CE) 852/2004 y el Real Decreto 1021/2022, con enlaces a las fuentes oficiales.',
+    title: 'Normas de limpieza de máquinas de helado soft en España (2026)',
+    desc: 'Cada cuánto limpiar una máquina de helado soft en España: lo que exigen el Reglamento (CE) 852/2004 y el Real Decreto 1021/2022, con fuentes oficiales.',
     h1: 'Normas de limpieza de máquinas de helado soft y yogur helado en España',
     crumb: 'Normas de limpieza',
     meta: `Actualizado el <time datetime="${UPDATED}">18 de diciembre de 2026</time>. Resumen de textos oficiales de la UE y del BOE, no asesoramiento jurídico. El control corresponde a la autoridad sanitaria de su comunidad autónoma, que puede exigir más.`,
@@ -74,8 +74,8 @@ const PAGES = {
 
   fr: {
     locale: 'fr-FR',
-    title: 'Nettoyage des machines à glace italienne : règles en France (2026) — SoftServeCert',
-    desc: 'À quelle fréquence nettoyer une machine à glace italienne ou à frozen yogurt en France : ce qu’exigent le règlement (CE) 852/2004 et les autorités françaises, avec les sources officielles.',
+    title: 'Nettoyage des machines à glace italienne : règles en France (2026)',
+    desc: 'À quelle fréquence nettoyer une machine à glace italienne en France : ce qu’exigent le règlement (CE) 852/2004 et les autorités, avec sources officielles.',
     h1: 'Règles de nettoyage des machines à glace italienne et à frozen yogurt en France',
     crumb: 'Règles de nettoyage',
     meta: `Mis à jour le <time datetime="${UPDATED}">18 décembre 2026</time>. Synthèse de textes officiels de l’UE et de l’État, pas un conseil juridique. Le contrôle relève de la DDPP (ou DDETSPP) de votre département, qui peut exiger davantage.`,
@@ -122,8 +122,8 @@ const PAGES = {
 
   de: {
     locale: 'de-DE',
-    title: 'Softeismaschine reinigen: Vorschriften in Deutschland (2026) — SoftServeCert',
-    desc: 'Wie oft eine Softeis- oder Frozen-Yogurt-Maschine in Deutschland gereinigt werden muss: was die Verordnung (EG) 852/2004 und die Lebensmittelüberwachung verlangen, mit amtlichen Quellen.',
+    title: 'Softeismaschine reinigen: Vorschriften in Deutschland (2026)',
+    desc: 'Wie oft eine Softeismaschine in Deutschland gereinigt werden muss: was Verordnung (EG) 852/2004 und Lebensmittelüberwachung verlangen, mit amtlichen Quellen.',
     h1: 'Reinigungsvorschriften für Softeis- und Frozen-Yogurt-Maschinen in Deutschland',
     crumb: 'Reinigungsvorschriften',
     meta: `Aktualisiert am <time datetime="${UPDATED}">18. Dezember 2026</time>. Zusammenfassung amtlicher Texte der EU und deutscher Behörden, keine Rechtsberatung. Zuständig ist die Lebensmittelüberwachung Ihres Kreises oder Ihrer Stadt; sie kann mehr verlangen.`,
@@ -175,8 +175,8 @@ const PAGES = {
 // English. Not part of the hreflang set (the English page there is the US one).
 const EU_PAGE = {
   locale: 'en',
-  title: 'Soft-serve machine cleaning rules in the EU (2026) — SoftServeCert',
-  desc: 'How often a soft-serve or frozen-yogurt machine must be cleaned in the European Union: what Regulation (EC) 852/2004 and 2073/2005 require, how Spain, France and Germany apply them, with official sources.',
+  title: 'Soft-serve machine cleaning rules in the EU (2026)',
+  desc: 'How often a soft-serve machine must be cleaned in the EU: what Regulations (EC) 852/2004 and 2073/2005 require, and how Spain, France and Germany apply them.',
   h1: 'Soft-serve and frozen-yogurt machine cleaning rules in the European Union',
   crumb: 'EU cleaning rules',
   meta: `Updated <time datetime="${UPDATED}">18 December 2026</time>. A summary of official EU and national texts, not legal advice. Your local food inspection authority enforces the rules and may ask for more.`,

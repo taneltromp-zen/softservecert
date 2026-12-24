@@ -40,7 +40,7 @@ function editionRows() {
 export function rulesPage(assetTags) {
   const url = SITE + RULES_PATH
   const title = 'Soft-Serve Machine Cleaning Rules by US State (2026) — SoftServeCert'
-  const desc = 'How often soft-serve and frozen-yogurt machines must be cleaned in the US: daily for standard machines, up to 14 days for heat-treatment machines. FDA Food Code 4-602.11 and state rules, with sources.'
+  const desc = 'US soft-serve cleaning rules: daily for standard machines, up to 14 days for heat-treatment machines. FDA Food Code 4-602.11 and state rules, with sources.'
   const article = {
     '@context': 'https://schema.org',
     '@type': 'Article',

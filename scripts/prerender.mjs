@@ -1,12 +1,14 @@
 // Writes static HTML for each language after `vite build`, so search engines and
 // AI crawlers that don't run JavaScript (GPTBot, ClaudeBot, PerplexityBot) see the
 // full page, and each language has its own URL, title, description and canonical.
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { rulesPage, RULES_PATH } from './rules-page.mjs'
 import { euRulesPage, euEnglishPage, EU_RULES_LANGS } from './eu-rules-pages.mjs'
 import { RULES_PATHS, EU_RULES_EN } from './rules-i18n.mjs'
+import { finishGuide, isGuide } from './guide-seo.mjs'
+import { homeMarkdown } from './home-markdown.mjs'
 import { caEnglishPage, caFrenchPage, CA_RULES_EN, CA_RULES_FR } from './ca-rules-pages.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -85,5 +87,21 @@ for (const [path, page] of [[CA_RULES_EN, caEnglishPage], [CA_RULES_FR, caFrench
   writeFileSync(out, page(cssTags))
   console.log(`prerendered ${path} → ${out.replace(root + '/', '')}`)
 }
+
+// Static info pages copied from public/: share tags, hreflang and structured data.
+let guides = 0
+for (const entry of readdirSync(dist, { recursive: true })) {
+  const rel = String(entry).replaceAll('\\', '/')
+  if (!rel.endsWith('/index.html')) continue
+  const file = resolve(dist, rel)
+  const html = readFileSync(file, 'utf8')
+  if (!isGuide(html)) continue
+  writeFileSync(file, finishGuide(html, `/${rel.replace(/\/index\.html$/, '')}`))
+  guides++
+}
+console.log(`finished ${guides} info pages`)
+
+// Markdown copy of the English home page, served by middleware.js to AI agents that ask for it.
+writeFileSync(resolve(dist, 'index.md'), homeMarkdown(translations.en, readFileSync(resolve(dist, 'llms.txt'), 'utf8')))
 
 rmSync(resolve(root, 'dist-ssr'), { recursive: true, force: true })

@@ -1,4 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Zilla+Slab:wght@500;600;700&display=swap');
+/* Self-hosted fonts: Google Fonts added a second blocking request chain before first paint. */
+@import '@fontsource-variable/public-sans/wght.css';
+@import '@fontsource-variable/public-sans/wght-italic.css';
+@import '@fontsource/zilla-slab/latin-500.css';
+@import '@fontsource/zilla-slab/latin-ext-500.css';
+@import '@fontsource/zilla-slab/latin-600.css';
+@import '@fontsource/zilla-slab/latin-ext-600.css';
+@import '@fontsource/zilla-slab/latin-700.css';
+@import '@fontsource/zilla-slab/latin-ext-700.css';
 
 /*
   SoftServeCert: paper on stainless.
@@ -19,7 +27,7 @@
   --board-deep: #6f5236;
 
   --serif: 'Zilla Slab', Rockwell, 'Roboto Slab', Georgia, serif;
-  --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'Public Sans Variable', 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --radius: 4px;
 }

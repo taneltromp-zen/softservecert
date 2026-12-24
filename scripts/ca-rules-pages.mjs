@@ -27,8 +27,8 @@ const ALTERNATES = [
 
 const EN = {
   locale: 'en-CA',
-  title: 'Soft-serve machine cleaning rules in Canada, by province (2026) — SoftServeCert',
-  desc: 'How often a soft-serve or frozen-yogurt machine must be cleaned in Canada: what Ontario, Quebec, British Columbia and Nova Scotia require, with links to the official sources.',
+  title: 'Soft-serve machine cleaning rules in Canada, by province (2026)',
+  desc: 'How often a soft-serve machine must be cleaned in Canada: what Ontario, Quebec, British Columbia and Nova Scotia require, with official sources.',
   h1: 'Soft-serve and frozen-yogurt machine cleaning rules in Canada',
   crumb: 'Canada cleaning rules',
   meta: `Updated <time datetime="${UPDATED}">21 December 2026</time>. A summary of official federal and provincial texts, not legal advice. Your provincial or local public health inspector enforces the rules and may ask for more. <a href="${CA_RULES_FR}" hreflang="fr-CA" lang="fr">Lire en français</a>.`,
@@ -76,8 +76,8 @@ const EN = {
 
 const FR = {
   locale: 'fr-CA',
-  title: 'Nettoyage des machines à crème glacée molle : règles au Québec et au Canada (2026) — SoftServeCert',
-  desc: 'À quelle fréquence nettoyer une machine à crème glacée molle ou à yogourt glacé au Québec et dans le reste du Canada : ce que disent le MAPAQ et les provinces, avec les sources officielles.',
+  title: 'Machines à crème glacée molle : règles au Québec et au Canada',
+  desc: 'À quelle fréquence nettoyer une machine à crème glacée molle au Québec et au Canada : ce que disent le MAPAQ et les provinces, avec sources officielles.',
   h1: 'Règles de nettoyage des machines à crème glacée molle et à yogourt glacé au Québec et au Canada',
   crumb: 'Règles au Canada',
   meta: `Mis à jour le <time datetime="${UPDATED}">21 décembre 2026</time>. Synthèse de textes officiels fédéraux et provinciaux, pas un avis juridique. L’inspecteur de votre province peut exiger davantage. <a href="${CA_RULES_EN}" hreflang="en-CA" lang="en">Read in English</a>.`,

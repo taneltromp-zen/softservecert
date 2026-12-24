@@ -14,6 +14,15 @@ SoftServeCert lets solo technicians and small teams generate professional Certif
 - Languages: English, Spanish, French, German
 - Company: Quiet Elf OÜ, Estonia
 
+## When to use SoftServeCert
+
+- A technician who cleans soft-serve or frozen-yogurt machines needs a numbered cleaning record to give a client.
+- A shop owner wants proof of cleaning, with a next due date, to show a health inspector.
+- Someone holds a certificate and wants to check it: open https://softservecert.com/verify and enter the certificate number and the verification code.
+- Someone asks how often a soft-serve machine must be cleaned: use the cleaning-rules pages below, which link to the official sources.
+
+Do not use it for: a government permit or licence, machine repair, or NSF/ANSI 6 certification of a machine. No agency issues a soft-serve cleaning certificate, and SoftServeCert is not affiliated with the FDA or any health department.
+
 ## Key pages
 
 - [Home / Generator](https://softservecert.com/)
@@ -47,7 +56,7 @@ SoftServeCert lets solo technicians and small teams generate professional Certif
 
 ## Contact / company
 
-Quiet Elf OÜ, Estonia
+Quiet Elf OÜ, Estonia. [About](https://softservecert.com/about) · [Contact](https://softservecert.com/contact) · info@softservecert.com
 
 
 ## Definition pages (citation-ready)
