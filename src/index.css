@@ -89,9 +89,11 @@ a { color: var(--stamp); }
 
 .logo img { border-radius: var(--radius); }
 
-.site-menu { display: flex; align-items: center; gap: 12px; flex: none; flex-wrap: nowrap; }
+.site-menu { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: nowrap; }
 
 .nav { display: flex; gap: 2px; flex-wrap: nowrap; }
+
+.site-menu .nav-link { padding: 8px; }
 
 .menu-toggle { display: none; }
 
@@ -168,7 +170,9 @@ button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
   color: var(--paper);
 }
 
-@media (max-width: 860px) {
+/* The full menu needs about 1190px in Spanish, signed in. Below that it folds into the
+   Menu button. Same width as MENU_FOLDS in App.jsx. */
+@media (max-width: 1200px) {
   .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -225,15 +229,16 @@ button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
 
   .site-menu .nav { flex-direction: column; gap: 0; }
 
-  .nav-link {
+  .site-menu .nav-link {
     padding: 14px 0;
     font-size: 1.05rem;
+    text-align: left;
     border-bottom: 1px solid var(--rule);
     border-radius: 0;
   }
 
-  .lang-switch { align-self: flex-start; }
-  .lang-switch button { min-width: 48px; min-height: 44px; font-size: 0.85rem; }
+  .site-menu .lang-switch { align-self: flex-start; }
+  .site-menu .lang-switch button { min-width: 48px; min-height: 44px; font-size: 0.85rem; }
 }
 
 /* ---------- Type ---------- */
@@ -943,7 +948,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .account-actions { display: flex; gap: 8px; }
 .btn-small { min-height: 36px; padding: 6px 14px; font-size: 0.9rem; }
 .account-signed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
-.account-email { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+.account-email { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .account-sheet { display: grid; gap: 0; max-width: 520px; margin: 0 0 18px; border-top: 1px solid var(--rule); }
 .account-sheet div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .account-sheet dt { color: var(--muted); }
@@ -1033,12 +1038,13 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   margin: -6px -6px 0 0;
   cursor: pointer;
 }
-@media (max-width: 860px) {
+@media (max-width: 1200px) {
   .account { border-top: 1px solid var(--rule); padding-top: 16px; }
   .account .btn-small { width: auto; min-height: 44px; }
-  .account-actions { width: 100%; }
+  .account-actions { width: 100%; max-width: 420px; }
   .account-actions .btn-small { flex: 1; }
   .account-signed { justify-content: space-between; width: 100%; }
+  .account-email { max-width: 32ch; }
   .signin-panel { position: static; width: auto; margin-top: 12px; box-shadow: none; }
 }
 
