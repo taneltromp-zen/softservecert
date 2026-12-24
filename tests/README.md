@@ -14,6 +14,7 @@ Three suites, one runner ([Playwright Test](https://playwright.dev)). All of the
 - Supabase is answered by an in-memory fake (`tests/e2e/support/fakeSupabase.ts`). The real supabase-js client runs in the page; every `*.supabase.co` request is caught, and any other outside host is blocked. Tests seed records with `signedIn.addCertificate(...)` and check what the app sent with `signedIn.requests('POST', '/rest/v1/certificates')`.
 - Fixtures: `supa` (signed out) or `signedIn` (a technician session is already in the browser). A request the fake doesn't know fails the test.
 - Page objects in `tests/e2e/support/app.ts` (`Generator`, `Records`, `Header`).
+- `walkthrough.both.spec.ts` is the whole visit in one go: sign in, fill in and sign, issue, find the record again after a reload and a new sign-in, scan the QR code, and check it as a signed-out inspector. `scanQr(locator)` in `support/qr.ts` reads the code from a screenshot, so a QR code that looks right but doesn't scan fails.
 - File names: `*.spec.ts` runs on desktop, `*.mobile.spec.ts` on the phone, `*.both.spec.ts` on both.
 - Useful: `npm run test:e2e:ui` (watch mode), `E2E_SKIP_BUILD=1` to reuse an existing `dist/`, `PW_CHANNEL=chrome` to use an installed Chrome, `E2E_BASE_URL=https://…` to point at a running site (e.g. a Vercel preview).
 

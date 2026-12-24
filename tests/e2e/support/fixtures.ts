@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 import { FakeSupabase } from './fakeSupabase'
 
 type Fixtures = {
@@ -8,6 +8,13 @@ type Fixtures = {
   signedIn: FakeSupabase
   /** Browser console errors and uncaught page errors seen during the test. */
   consoleErrors: string[]
+}
+
+// Hermetic: only the local build answers. Every other host is cut off,
+// production Supabase included. Install the fake Supabase after this: later
+// routes win, so it answers Supabase calls.
+export async function blockOutsideHosts(page: Page) {
+  await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)[^/]+\//, (route) => route.abort())
 }
 
 export const test = base.extend<Fixtures>({
@@ -22,10 +29,7 @@ export const test = base.extend<Fixtures>({
   },
 
   page: async ({ page }, use) => {
-    // Hermetic: only the local build answers. Every other host is cut off,
-    // production Supabase included; the supa/signedIn fixtures register their
-    // fake afterwards, and later routes win, so it answers Supabase calls.
-    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)[^/]+\//, (route) => route.abort())
+    await blockOutsideHosts(page)
     await use(page)
   },
 
@@ -46,9 +50,10 @@ export const test = base.extend<Fixtures>({
 
 export { expect }
 
-/** YYYY-MM-DD, n days from today in the browser's (local) time zone. */
+/** YYYY-MM-DD, n days from today in the browser's time zone (timezoneId in playwright.config.ts), whatever the machine's own zone is. */
 export function isoDays(n: number) {
-  const d = new Date()
-  d.setDate(d.getDate() + n)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+  const d = new Date(`${today}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
 }

@@ -54,6 +54,7 @@ export class FakeSupabase {
   reminders: Reminder[] = []
   uploads: Upload[] = []
   files = new Map<string, number>() // storage path -> size
+  qrImages = new Map<string, Buffer>() // certificate-qr path -> the PNG the app uploaded
   calls: Call[] = []
   unhandled: string[] = []
   /** Set to make one table answer with an error (e.g. to test error states). */
@@ -188,6 +189,8 @@ export class FakeSupabase {
       const path = decodeURIComponent(qr[1])
       if (req.method() === 'POST' || req.method() === 'PUT') {
         this.files.set(path, Number(req.headers()['content-length'] || 0))
+        const png = pngIn(req.postDataBuffer())
+        if (png) this.qrImages.set(path, png)
         return json(200, { Key: `certificate-qr/${path}`, Id: path })
       }
       if (req.method() === 'GET' || req.method() === 'HEAD') {
@@ -195,7 +198,8 @@ export class FakeSupabase {
           status: 200,
           contentType: 'image/png',
           headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=31536000' },
-          body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
+          // The uploaded image; a certificate seeded by a test has none, so it gets a 1x1 placeholder.
+          body: this.qrImages.get(path) ?? Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
         })
       }
     }
@@ -236,6 +240,14 @@ export class FakeSupabase {
     this.unhandled.push(`${req.method()} ${new URL(req.url()).pathname}`)
     return route.fulfill({ status: 501, contentType: 'application/json', body: JSON.stringify({ message: 'not faked in e2e' }) })
   }
+}
+
+// supabase-js uploads a Blob as multipart form data: cut the PNG out of it.
+function pngIn(body: Buffer | null): Buffer | null {
+  if (!body) return null
+  const start = body.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  const iend = body.indexOf('IEND', start)
+  return start < 0 || iend < 0 ? null : body.subarray(start, iend + 8)
 }
 
 function parseBody(req: Request): unknown {
