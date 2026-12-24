@@ -170,6 +170,8 @@ button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
   color: var(--paper);
 }
 
+@media (min-width: 1201px) { .site-menu .lang-switch button { padding: 6px 7px; } }
+
 /* The full menu needs about 1190px in Spanish, signed in. Below that it folds into the
    Menu button. Same width as MENU_FOLDS in App.jsx. */
 @media (max-width: 1200px) {
@@ -948,7 +950,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .account-actions { display: flex; gap: 8px; }
 .btn-small { min-height: 36px; padding: 6px 14px; font-size: 0.9rem; }
 .account-signed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
-.account-email { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+.account-email { max-width: 10ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .account-sheet { display: grid; gap: 0; max-width: 520px; margin: 0 0 18px; border-top: 1px solid var(--rule); }
 .account-sheet div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .account-sheet dt { color: var(--muted); }
