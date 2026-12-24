@@ -303,6 +303,9 @@ const SAMPLE = {
   photo: '',
 }
 
+// Up to this width the header menu is behind the Menu button. Same width as in index.css.
+const MENU_FOLDS = '(max-width: 1200px)'
+
 function SiteFooter({ lang }) {
   const f = FOOTER_TEXT[lang]
   const home = HOME[lang]
@@ -650,7 +653,7 @@ export default function App({ initialLang } = {}) {
 
   // Lock body scroll and mark menu open (mobile)
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 860px)').matches
+    const mobile = window.matchMedia(MENU_FOLDS).matches
     if (menuOpen && mobile) {
       document.body.classList.add('menu-open')
     } else {
@@ -677,7 +680,7 @@ export default function App({ initialLang } = {}) {
     setAuthMode(mode)
     setSaveState('idle')
     setSignInOpen(true)
-    if (window.matchMedia('(max-width: 860px)').matches) setMenuOpen(true)
+    if (window.matchMedia(MENU_FOLDS).matches) setMenuOpen(true)
   }
 
   useEffect(() => {
@@ -1083,7 +1086,7 @@ export default function App({ initialLang } = {}) {
               <div className="account" ref={accountRef}>
                 {session ? (
                   <span className="account-signed">
-                    <button type="button" className="account-email link-btn" onClick={() => setPanel('account')}>{session.user.email}</button>
+                    <button type="button" className="account-email link-btn" title={session.user.email} onClick={() => setPanel('account')}>{session.user.email}</button>
                     <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button>
                   </span>
                 ) : (
