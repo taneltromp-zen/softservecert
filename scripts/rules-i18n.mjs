@@ -75,7 +75,7 @@ export function header(lang, markCurrent = true) {
       <a class="logo" href="${home}"><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
       <div class="guide-tools">
         <nav class="nav" aria-label="Main navigation"><a class="nav-link" href="${homeHash}#generator">${esc(n.gen)}</a><a class="nav-link" href="${homeHash}#pricing">${esc(n.pricing)}</a></nav>
-        <div class="lang-switch" role="group" aria-label="${esc(n.lang)}">${links}</div>
+        <div class="lang-switch" translate="no" role="group" aria-label="${esc(n.lang)}">${links}</div>
       </div>
     </div></header>`
 }
@@ -104,7 +104,7 @@ export function footer(lang, currentPath = RULES_PATHS[lang]) {
         <div><h2 class="footer-h">${esc(f.product)}</h2><ul><li><a href="${hash('generator')}">${esc(f.generator)}</a></li><li><a href="${hash('pricing')}">${esc(f.pricing)}</a></li><li><a href="${hash('faq')}">${esc(f.faq)}</a></li><li><a href="/verify">${esc(f.verify)}</a></li></ul></div>
         <div><h2 class="footer-h">${esc(f.rules)}</h2><ul>${rules}</ul></div>
         <div><h2 class="footer-h">${esc(f.guides)}</h2><ul>${guides}</ul></div>
-        <div><h2 class="footer-h">${esc(f.language)}</h2><ul class="footer-langs">${langs}</ul></div>
+        <div><h2 class="footer-h">${esc(f.language)}</h2><ul class="footer-langs" translate="no">${langs}</ul></div>
       </nav>
       <div class="footer-share">
         <h2 class="footer-h">${esc(f.share)}</h2>

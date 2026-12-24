@@ -352,7 +352,7 @@ function SiteFooter({ lang }) {
           </div>
           <div>
             <h2 className="footer-h">{f.language}</h2>
-            <ul className="footer-langs">
+            <ul className="footer-langs" translate="no">
               {Object.keys(HOME).map((code) => (
                 <li key={code}><a href={HOME[code]} hrefLang={code} lang={code} aria-current={code === lang ? 'page' : undefined} onClick={saveLang(code)}>{LANG_NAMES[code]}</a></li>
               ))}
@@ -1026,6 +1026,8 @@ export default function App({ initialLang } = {}) {
     const qs = params.toString()
     window.history.pushState({}, '', path + (qs ? `?${qs}` : '') + window.location.hash)
     document.documentElement.lang = code === 'en' ? 'en' : code
+    // Picked on purpose: the browser must not translate it back (see scripts/no-translate.mjs).
+    document.documentElement.setAttribute('translate', 'no')
   }
 
 
@@ -1070,7 +1072,7 @@ export default function App({ initialLang } = {}) {
                 <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
               ))}
             </nav>
-            <div className="lang-switch" role="group" aria-label="Language">
+            <div className="lang-switch" translate="no" role="group" aria-label="Language">
               {langs.map(([code, name]) => (
                 <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
                   <span className="flag">{FLAGS[code]}</span>{code.toUpperCase()}<span className="sr-only">, {name}</span>
