@@ -60,6 +60,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+          # Looks up the latest version signed in; the anonymous limit is shared and runs out.
+          github-token: ${{ github.token }}
       - name: Start Supabase with this repo's migrations and functions
         run: supabase start -x studio,imgproxy,logflare,vector,supavisor,realtime,postgres-meta
       - name: Point the API tests at the local stack
