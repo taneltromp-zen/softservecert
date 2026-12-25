@@ -1469,13 +1469,15 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .footer-brand .logo { margin: 0 auto 10px; width: fit-content; }
 .footer-brand p { max-width: 36ch; line-height: 1.55; margin-left: auto; margin-right: auto; }
 .footer-contact { margin-top: 12px; }
-.footer-contact a { color: var(--ink); font-weight: 600; }
+.footer-contact a { font-weight: 600; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; justify-items: center; }
 .footer-h { font: 600 0.78rem/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 10px; }
 .site-footer ul { list-style: none; display: grid; gap: 8px; justify-items: center; }
 .site-footer a { color: var(--muted); text-decoration: none; }
 .site-footer a:hover { color: var(--stamp); text-decoration: underline; text-underline-offset: 3px; }
-.site-footer a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.footer-cols a, .footer-contact a { color: var(--stamp); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--stamp) 40%, transparent); text-underline-offset: 3px; }
+.footer-cols a:hover, .footer-contact a:hover { text-decoration-color: currentColor; }
+.site-footer a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
 .footer-brand .logo, .footer-brand .logo:hover { color: var(--ink); text-decoration: none; }
 .footer-share { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 24px; }
 .footer-share ul { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -1486,7 +1488,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 }
 .footer-share a:hover, .footer-share button:hover { border-color: var(--stamp); color: var(--stamp); text-decoration: none; }
 .footer-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; font-size: 0.82rem; }
-.footer-legal a { text-decoration: underline; text-underline-offset: 3px; }
+.footer-legal a { color: var(--stamp); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .footer-inner { grid-template-columns: 1fr; }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
