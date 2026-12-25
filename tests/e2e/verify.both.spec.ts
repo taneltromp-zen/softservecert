@@ -16,6 +16,29 @@ test.describe('verify page', () => {
     expect(supa.requests('POST', '/rest/v1/rpc/verify_certificate')).toHaveLength(0)
   })
 
+  test('the sample asks for no code, and the form opens for another certificate', async ({ page, supa }) => {
+    await page.goto('/verify?id=SSC-DEMO-0042')
+    await expect(page.getByText("You don't need to type anything for this sample.")).toBeVisible()
+    await expect(page.getByLabel('Verification code')).toBeHidden()
+
+    const cert = supa.addCertificate({ client: 'Sweet Scoops', machine: 'Taylor C709' })
+    await page.getByRole('button', { name: 'Check another certificate' }).click()
+    await expect(page.getByLabel('Certificate number')).toBeFocused()
+    await expect(page.getByLabel('Certificate number')).toBeEmpty()
+    await page.getByLabel('Certificate number').fill(cert.number)
+    await page.getByLabel('Verification code').fill(cert.code)
+    await page.getByRole('button', { name: 'Check certificate' }).click()
+    await expect(page.getByText('Record found', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('Verification code')).toBeHidden()
+  })
+
+  test('the sample number can be typed without a code', async ({ page, supa }) => {
+    await page.goto('/verify')
+    await page.getByLabel('Certificate number').fill('ssc-demo-0042')
+    await page.getByRole('button', { name: 'Check certificate' }).click()
+    await expect(page.getByText('Sample record')).toBeVisible()
+  })
+
   test('a real certificate is found with its number and code', async ({ page, supa }) => {
     const cert = supa.addCertificate({
       business: 'CleanSwirl Sanitation', client: 'Sweet Scoops', machine: 'Taylor C709', usState: 'OH', machineType: 'heat',

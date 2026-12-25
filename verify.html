@@ -87,6 +87,11 @@
   label { display: block; font-weight: 600; margin-bottom: 6px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .label-gap { margin-top: 12px; }
+  .hint { font-size: 0.9rem; color: var(--muted); margin: -2px 0 8px; }
+  .check-another {
+    margin-top: 18px; border: 1px solid var(--rule); background: transparent; color: var(--stamp);
+  }
+  .check-another:hover { background: transparent; border-color: var(--stamp); }
   form > input { width: 100%; }
   input {
     flex: 1 1 220px; min-height: 46px; padding: 10px 12px;
@@ -123,7 +128,8 @@
       <span class="cert-number num" id="foundNum"></span>
       <img id="foundQr" class="found-qr" alt="QR code for this certificate" hidden>
       <dl id="fields"></dl>
-      <p class="note">Compare the number above with the number printed on the paper certificate. Every field should match.</p>
+      <p class="note" id="foundNote">Compare the number above with the number printed on the paper certificate. Every field should match.</p>
+      <button type="button" id="checkAnother" class="check-another">Check another certificate</button>
     </section>
 
     <!-- Shown when the number is not in the records -->
@@ -146,12 +152,14 @@
       <p class="lead">The record service didn't respond. Try again in a minute.</p>
     </section>
 
-    <form method="get" action="/verify">
+    <!-- Hidden while a record is shown: there is nothing left to type for it -->
+    <form id="checkForm" method="get" action="/verify">
       <label for="id">Certificate number</label>
       <input id="id" name="id" placeholder="SSC-2026-0001" autocomplete="off" spellcheck="false" required>
       <label for="code" class="label-gap">Verification code</label>
+      <p class="hint" id="codeHint">Printed next to the QR code on the certificate.</p>
       <div class="row">
-        <input id="code" name="code" placeholder="8 letters and numbers" autocomplete="off" spellcheck="false">
+        <input id="code" name="code" placeholder="8 letters and numbers" autocomplete="off" spellcheck="false" aria-describedby="codeHint" required>
         <button type="submit">Check certificate</button>
       </div>
     </form>
@@ -208,8 +216,11 @@
   const params = new URLSearchParams(location.search);
   const id = (params.get('id') || '').trim().toUpperCase();
   const code = (params.get('code') || '').trim().toUpperCase();
-  document.getElementById('id').value = id;
-  document.getElementById('code').value = code;
+  const checkForm = document.getElementById('checkForm');
+  const idInput = document.getElementById('id');
+  const codeInput = document.getElementById('code');
+  idInput.value = id;
+  codeInput.value = code;
 
   const show = (section) => { document.getElementById(section).hidden = false; };
   const usDate = (iso) => {
@@ -225,6 +236,9 @@
     document.getElementById('foundNum').textContent = number;
     const close = document.getElementById('closeDemo');
     close.hidden = number !== SAMPLE_NUMBER;
+    if (number === SAMPLE_NUMBER) {
+      document.getElementById('foundNote').textContent = 'You don\'t need to type anything for this sample. A real certificate has its own verification code printed next to the QR code, and scanning the QR code fills it in.';
+    }
     const dl = document.getElementById('fields');
     for (const [label, value] of rows) {
       const row = document.createElement('div');
@@ -249,8 +263,22 @@
       row.append(dt, dd);
       dl.append(row);
     }
+    checkForm.hidden = true;
     show('found');
   }
+
+  document.getElementById('checkAnother').addEventListener('click', (e) => {
+    e.currentTarget.hidden = true;
+    idInput.value = '';
+    codeInput.value = '';
+    checkForm.hidden = false;
+    idInput.focus();
+  });
+
+  // The sample has no verification code, so don't ask for one when its number is typed.
+  idInput.addEventListener('input', () => {
+    codeInput.required = idInput.value.trim().toUpperCase() !== SAMPLE_NUMBER;
+  });
 
   document.getElementById('closeDemo').addEventListener('click', () => {
     // Always return to the home page.
