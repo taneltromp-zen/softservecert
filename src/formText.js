@@ -38,10 +38,10 @@ export const FORM_ERRORS = {
     business: 'Escriba el nombre de su empresa.',
     tech: 'Escriba el nombre del técnico.',
     sanitizer: 'Indique el desinfectante que utilizó.',
-    concentration: 'Indique la concentración.',
+    concentration: 'Indique la dosis.',
     contact: 'Indique el tiempo de contacto.',
     temp: 'Indique la temperatura.',
-    visual: 'Elija el resultado del control visual.',
+    visual: 'Elija el resultado de la verificación visual.',
     wrong: {
       date: 'Esta fecha es futura. Indique el día en que se hizo el trabajo.',
       nextdue: 'Es anterior a la fecha del servicio. Indique una fecha posterior.',
@@ -77,7 +77,7 @@ export const FORM_ERRORS = {
     concentration: 'Geben Sie die Konzentration ein.',
     contact: 'Geben Sie die Einwirkzeit ein.',
     temp: 'Geben Sie die Temperatur ein.',
-    visual: 'Wählen Sie das Ergebnis der Sichtprüfung.',
+    visual: 'Wählen Sie das Ergebnis der Sichtkontrolle.',
     wrong: {
       date: 'Dieses Datum liegt in der Zukunft. Geben Sie den Tag ein, an dem gearbeitet wurde.',
       nextdue: 'Dieses Datum liegt vor dem Datum der Arbeiten. Geben Sie ein späteres Datum ein.',

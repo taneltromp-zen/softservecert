@@ -253,7 +253,7 @@ export function Builder({ layout, setLayout, t, lang, session }) {
           <p className="help-text" id="help-builder-name">{b.phSaveAs}</p>
           <p className="help-text" role="status">
             {deleted ? <>{b.formDeleted}: {deleted.form.name}. <button type="button" className="link-btn" onClick={undoDelete}>{b.btnUndo}</button> </> : justSaved ? `${b.formSaved}: ${justSaved}. ` : ''}
-            {signedIn ? (lang === 'es' ? 'Guardado en tu cuenta.' : lang === 'fr' ? 'Enregistré sur votre compte.' : lang === 'de' ? 'In Ihrem Konto gespeichert.' : 'Saved to your account.') : b.savedHelp}
+            {signedIn ? (lang === 'es' ? 'Guardada en su cuenta.' : lang === 'fr' ? 'Enregistré dans votre compte.' : lang === 'de' ? 'In Ihrem Konto gespeichert.' : 'Saved to your account.') : b.savedHelp}
           </p>
         </div>
       </div>
