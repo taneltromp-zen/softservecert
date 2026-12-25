@@ -53,7 +53,7 @@ test.describe('home page', () => {
 
   test('a price button goes to Stripe checkout, not to sign-in', async ({ page, supa }) => {
     await page.goto('/')
-    await expect(page.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
+    await expect(page.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/00w6oJ4FT5EQcagfi77Vm00/)
   })
 
   test('signed in, account and records stay in header dialogs and the price is the button', async ({ page, signedIn }) => {
@@ -72,7 +72,7 @@ test.describe('home page', () => {
 
     await page.goto('/#pricing')
     const pricing = page.locator('#pricing')
-    await expect(pricing.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
+    await expect(pricing.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/00w6oJ4FT5EQcagfi77Vm00/)
     await expect(pricing.getByRole('link', { name: 'Choose monthly, $49' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
     await expect(pricing.getByText('Add a card')).toHaveCount(0)
     await expect(pricing).toContainText('first 5 certificates are free')
