@@ -939,6 +939,12 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .account-sheet dt { color: var(--muted); }
 .account-sheet dd { margin: 0; font-weight: 600; }
 .account-plans { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-section { max-width: 520px; }
+.plan-section > p:first-child { margin: 0 0 14px; }
+.plan-section > p:first-child:focus { outline: none; }
+.plan-confirm { padding: 16px; border: 1px solid var(--rule); }
+.plan-confirm p { margin: 0 0 10px; }
+.plan-confirm p:last-child { margin: 14px 0 0; }
 .modal-back {
   position: fixed;
   top: 64px;

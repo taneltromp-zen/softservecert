@@ -7,6 +7,7 @@ import StatePicker from './StatePicker'
 import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
 import { BUILDER_TEXT } from './builderText'
+import PlanSection from './PlanSection'
 import Records, { todayIso, daysBetween } from './Records'
 import { RECORDS_TEXT } from './recordsText'
 
@@ -729,6 +730,16 @@ export default function App({ initialLang } = {}) {
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
   }, [session])
 
+  // The stored session can be older than a payment or cancellation, so the account panel asks the server.
+  const [freshPaid, setFreshPaid] = useState(null)
+  useEffect(() => {
+    setFreshPaid(null)
+    if (panel !== 'account') return
+    let open = true
+    supabase.auth.getUser().then(({ data }) => { if (open && data?.user) setFreshPaid(isPaidUser(data.user)) }, () => {})
+    return () => { open = false }
+  }, [panel])
+
   useEffect(() => {
     if (!panel) return
     const onKey = (e) => { if (e.key === 'Escape') setPanel(null) }
@@ -1091,6 +1102,8 @@ export default function App({ initialLang } = {}) {
   }
 
 
+  const accountPaid = freshPaid ?? isPaidUser(session?.user)
+
   const checkoutUrl = (base) => {
     if (!session?.user?.id) return base
     const url = new URL(base)
@@ -1313,10 +1326,10 @@ export default function App({ initialLang } = {}) {
                 <h2 id="account-heading">{t.accountTitle}</h2>
                 <dl className="account-sheet">
                   <div><dt>{t.accountEmail}</dt><dd>{session.user.email}</dd></div>
-                  <div><dt>{t.accountPlan}</dt><dd>{isPaidUser(session.user) ? t.planPaid : t.planFree}</dd></div>
+                  <div><dt>{t.accountPlan}</dt><dd>{accountPaid ? t.planPaid : t.planFree}</dd></div>
                 </dl>
-                {isPaidUser(session.user) ? (
-                  <p className="help-text">{t.cancelHelp} <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+                {accountPaid ? (
+                  <PlanSection t={t} formatDate={(iso) => formatDate(iso, lang)} />
                 ) : (
                   <>
                     <p className="help-text">{t.choosePlan}</p>
