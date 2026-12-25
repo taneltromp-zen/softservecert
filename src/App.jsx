@@ -71,8 +71,8 @@ function matchCountries(query, lang) {
 }
 
 
-const FOUNDING_CHECKOUT = 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01'
-const MONTHLY_CHECKOUT = 'https://buy.stripe.com/eVq9AVd267qcd25cFA7bW02'
+const FOUNDING_CHECKOUT = 'https://buy.stripe.com/00w6oJ4FT5EQcagfi77Vm00'
+const MONTHLY_CHECKOUT = 'https://buy.stripe.com/6oUeVf1tH6IU8Y4d9Z7Vm01'
 const FREE_CERT_LIMIT = 5
 
 // Set by the Stripe webhook (api/stripe-webhook.js).
