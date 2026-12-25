@@ -44,10 +44,21 @@ test.describe('authentication and free certificate limit', () => {
     await gen.fill(OHIO_VISIT)
     await gen.issueButton().click()
 
-    // Either the limit message appears, or (if count is not yet wired in the fake) the save fails visibly.
-    const limit = page.getByText(/free certificates/i)
-    const error = page.getByRole('alert')
-    await expect(limit.or(error)).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText("You've used your 5 free certificates.")).toBeVisible()
+    expect(signedIn.certificates).toHaveLength(5)
+  })
+
+  test('someone who just paid can issue a 6th certificate', async ({ page, signedIn }) => {
+    for (let i = 0; i < 5; i++) signedIn.addCertificate({ client: `Client ${i}` })
+    signedIn.paid = true
+
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill(OHIO_VISIT)
+    await gen.issueButton().click()
+
+    await expect(page.getByText(/^Saved as/)).toBeVisible()
+    expect(signedIn.certificates).toHaveLength(6)
   })
 
   test('pricing text mentions first 5 free', async ({ page, supa }) => {

@@ -14,7 +14,7 @@ test.describe('home page', () => {
     expect(consoleErrors).toEqual([])
   })
 
-  test('pricing shows the founding offer first, and both trial buttons', async ({ page, supa }) => {
+  test('pricing shows the founding offer first, and both plan buttons', async ({ page, supa }) => {
     await page.goto('/#pricing')
     const pricing = page.locator('#pricing')
     const prices = pricing.locator('.price')
@@ -38,8 +38,8 @@ test.describe('home page', () => {
     const account = page.getByRole('dialog')
     await expect(account.getByRole('heading', { name: 'Account' })).toBeVisible()
     await expect(account.getByText(signedIn.user.email)).toBeVisible()
-    await expect(account.getByText('Free trial')).toBeVisible()
-    await expect(account.getByText('Jan 14, 2026')).toBeVisible()
+    await expect(account.getByText('Free (first 5 certificates)')).toBeVisible()
+    await expect(account).not.toContainText(/trial/i)
     await account.getByRole('button', { name: 'Close' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
@@ -48,7 +48,7 @@ test.describe('home page', () => {
     await expect(pricing.getByRole('link', { name: 'Continue for $29/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
     await expect(pricing.getByRole('link', { name: 'Continue for $49/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
     await expect(pricing.getByText('Add a card')).toHaveCount(0)
-    await expect(pricing).toContainText('free certificates')
+    await expect(pricing).toContainText('first 5 certificates are free')
   })
 
   test('sign-in with email and password works', async ({ page, supa }) => {

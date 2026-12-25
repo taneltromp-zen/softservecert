@@ -55,6 +55,8 @@ export class FakeSupabase {
   uploads: Upload[] = []
   files = new Map<string, number>() // storage path -> size
   qrImages = new Map<string, Buffer>() // certificate-qr path -> the PNG the app uploaded
+  /** Paid according to the server; the session stored in the browser still says unpaid. */
+  paid = false
   calls: Call[] = []
   unhandled: string[] = []
   /** Set to make one table answer with an error (e.g. to test error states). */
@@ -126,7 +128,10 @@ export class FakeSupabase {
       return route.fulfill({ status: 302, headers: { location: redirect + '#access_token=e2e&refresh_token=e2e' } })
     }
     if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
-    if (p === '/auth/v1/user') return json(200, fakeSession(this.user).user)
+    if (p === '/auth/v1/user') {
+      const { user } = fakeSession(this.user)
+      return json(200, { ...user, app_metadata: { ...user.app_metadata, paid: this.paid } })
+    }
 
     // RPC
     if (p === '/rest/v1/rpc/verify_certificate') {
@@ -150,6 +155,8 @@ export class FakeSupabase {
             status: 200,
             headers: {
               'access-control-allow-origin': '*',
+              // Without this the browser hides the count from the app, as real Supabase does not.
+              'access-control-expose-headers': 'content-range',
               'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}`,
             },
           })
