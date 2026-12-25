@@ -76,7 +76,7 @@ test.describe('home page', () => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.getByLabel('Your email').fill('new.tech@example.test')
-    await page.getByLabel('Password').fill('testpass123')
+    await page.getByLabel('Password', { exact: true }).fill('testpass123')
     await page.getByRole('button', { name: 'Sign in', exact: true }).nth(1).click()
     // Fake Supabase accepts the password sign-in
     await expect(page.getByRole('button', { name: /My records|Records/i })).toBeVisible()

@@ -6,11 +6,11 @@ test.describe('authentication and free certificate limit', () => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Sign up' }).click()
     await expect(page.getByLabel('Your email')).toBeVisible()
-    await expect(page.getByLabel('Password')).toBeVisible()
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
 
     await page.getByLabel('Your email').fill('tech@example.test')
-    await page.getByLabel('Password').fill('password123')
+    await page.getByLabel('Password', { exact: true }).fill('password123')
     await page.getByRole('button', { name: 'Create account' }).click()
 
     // Form accepted the credentials (panel may open Records or stay signed in).
@@ -21,10 +21,29 @@ test.describe('authentication and free certificate limit', () => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.getByLabel('Your email').fill('tech@example.test')
-    await page.getByLabel('Password').fill('password123')
+    await page.getByLabel('Password', { exact: true }).fill('password123')
     await page.locator('#signin-panel').getByRole('button', { name: 'Sign in' }).click()
 
     await expect(page.getByText('tech@example.test')).toBeVisible({ timeout: 10000 })
+  })
+
+  test('the eye button shows and hides the password', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Sign up' }).click()
+    const password = page.getByLabel('Password', { exact: true })
+    await password.fill('password123')
+    await expect(password).toHaveAttribute('type', 'password')
+    await page.getByRole('button', { name: 'Show password' }).click()
+    await expect(password).toHaveAttribute('type', 'text')
+    await expect(password).toHaveValue('password123')
+    await expect(password).toBeFocused()
+    await page.getByRole('button', { name: 'Hide password' }).click()
+    await expect(password).toHaveAttribute('type', 'password')
+
+    // Switching between sign-up and sign-in hides it again.
+    await page.getByRole('button', { name: 'Show password' }).click()
+    await page.getByRole('button', { name: 'Already have an account? Sign in' }).click()
+    await expect(password).toHaveAttribute('type', 'password')
   })
 
   test('Google button is present on both modes', async ({ page, supa }) => {
