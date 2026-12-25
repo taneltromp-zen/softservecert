@@ -1,7 +1,9 @@
 // What a Stripe subscription event means for a SoftServeCert account.
 // Kept apart from the webhook so it can be tested without Stripe or Supabase.
 
-const PAID_STATUSES = ['active', 'trialing']
+// past_due: the terms keep the plan running while Stripe retries a failed payment.
+// Stripe ends the subscription (canceled or unpaid) when it gives up.
+const PAID_STATUSES = ['active', 'trialing', 'past_due']
 
 // The Stripe account also sells other products. Only checkouts from the
 // SoftServeCert payment links carry this metadata.
@@ -63,4 +65,22 @@ export async function handleBillingEvent(event, { stripe, admin }) {
   })
   if (error) throw error
   return `paid=${paid} (${status}) for user ${user.id}`
+}
+
+// The signed-in technician's own subscription. app_metadata can only be written by our
+// server, so the id is trusted. Returns null when there is nothing to manage.
+export async function manageSubscription(user, action, { stripe }) {
+  const id = user.app_metadata?.stripe_subscription_id
+  if (!id) return null
+  let sub = await stripe.subscriptions.retrieve(id)
+  if (!PAID_STATUSES.includes(sub.status)) return null
+  if (action === 'cancel' || action === 'resume') {
+    // Access stays until the end of the month already paid for; the webhook locks the account then.
+    sub = await stripe.subscriptions.update(id, { cancel_at_period_end: action === 'cancel' })
+  }
+  const end = sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end
+  return {
+    cancelled: Boolean(sub.cancel_at_period_end),
+    until: end ? new Date(end * 1000).toISOString().slice(0, 10) : null,
+  }
 }
