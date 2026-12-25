@@ -23,7 +23,7 @@ async function openRecords(page: Page, isMobile: boolean) {
 
 async function signIn(page: Page, supa: FakeSupabase) {
   await page.getByLabel('Your email').fill(supa.user.email)
-  await page.getByLabel('Password').fill('password123')
+  await page.getByLabel('Password', { exact: true }).fill('password123')
   await page.locator('#signin-panel').getByRole('button', { name: 'Sign in' }).click()
   await expect(page.locator('#signin-panel')).toHaveCount(0)
 }
