@@ -1738,7 +1738,7 @@ export default function App({ initialLang } = {}) {
                 <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
               </div>
             </div>
-            <p className="help-text price-note">{session ? t.trialNoteSignedIn.replace('{date}', new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trialOf(session.user).end)) : t.trialNote}</p>
+            {session && <p className="help-text price-note">{t.trialNoteSignedIn.replace('{date}', new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trialOf(session.user).end))}</p>}
             <p className="help-text price-note">{t.sellerLine} <a href="/terms">{FOOTER_TEXT[lang].terms}</a> · <a href="/privacy">{FOOTER_TEXT[lang].privacy}</a></p>
           </div>
         </section>
