@@ -378,7 +378,7 @@ function ShareIcon({ name }) {
   return <svg className="share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style={{ color }} dangerouslySetInnerHTML={{ __html: inner }} />
 }
 
-function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '', id, className = '', compact = false, layout = [], onPick, active = '', missing = [] }) {
+function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', id, className = '', compact = false, layout = [], onPick, active = '', missing = [] }) {
   const eu = lang !== 'en'
   const custom = data.template === 'custom'
   const opLabel = { clean: t.opClean, disinfect: t.opDisinfect, full: t.opFull }[data.operation] || ''
@@ -540,8 +540,6 @@ function Certificate({ data, t, lang, certNum, code, tx, verifyUrl, storedQr = '
           <p className="cert-verify-title">{verifyUrl ? t.qrText : t.draftTitle}</p>
           <p className="cert-verify-sub">{verifyUrl ? t.qrSub : t.draftSub}</p>
           {code && <p className="cert-code">{t.certCode} <strong className="num">{code}</strong></p>}
-          {tx && <p className="cert-chain"><span className="dot" aria-hidden="true" />{t.onchain} <span className="num">{tx}</span></p>}
-          {tx && !compact && <p className="cert-chain-note">{t.onchainNote}</p>}
         </div>
       </footer>
     </article>
@@ -1186,14 +1184,15 @@ export default function App({ initialLang } = {}) {
               <p className="lead">{t.heroLead}</p>
               <div className="hero-actions">
                 <a href="#generator" className="btn">{t.heroCtaGen}</a>
-                <a href="#pricing" className="btn btn-quiet">{t.heroCtaPrice}</a>
+                <a href={verifyLink(sampleNum)} className="btn btn-quiet">{t.heroCtaSample}</a>
               </div>
+              <p className="help-text free-note">{t.freeNote}</p>
             </div>
             <div className="hero-board" aria-hidden="true">
               <div className="clipboard">
                 <div className="clip" />
                 <div className="paper-wrap">
-                  <Certificate data={sample} t={t} lang={lang} certNum={sampleNum} tx="0x7a3f…c91e" verifyUrl={verifyLink(sampleNum)} compact />
+                  <Certificate data={sample} t={t} lang={lang} certNum={sampleNum} verifyUrl={verifyLink(sampleNum)} compact />
                 </div>
               </div>
             </div>
@@ -1203,6 +1202,7 @@ export default function App({ initialLang } = {}) {
         <section id="why" aria-labelledby="why-heading">
           <div className="container narrow">
             <h2 id="why-heading">{t.whyTitle}</h2>
+            <p className="subtitle">{t.whyLead}</p>
             <ul className="why-list">
               <li>{t.why1}</li>
               <li>{t.why2}</li>
@@ -1210,6 +1210,10 @@ export default function App({ initialLang } = {}) {
             </ul>
             <div className="proof">
               <a className="proof-link" href={verifyLink(sampleNum)}>{t.proofSample} →</a>
+            </div>
+            <div className="rules-note">
+              <h3 className="h3">{t.rulesTitle}</h3>
+              <p>{t.rulesText}</p>
             </div>
           </div>
         </section>
@@ -1219,9 +1223,9 @@ export default function App({ initialLang } = {}) {
             <h2>{t.howTitle}</h2>
             <p className="subtitle">{t.howSub}</p>
             <ol className="steps">
-              <li>{t.howStep1}</li>
-              <li>{t.howStep2}</li>
-              <li>{t.howStep3}</li>
+              <li><span><strong>{t.howStep1Title}</strong> {t.howStep1}</span></li>
+              <li><span><strong>{t.howStep2Title}</strong> {t.howStep2}</span></li>
+              <li><span><strong>{t.howStep3Title}</strong> {t.howStep3}</span></li>
             </ol>
             <h3 className="h3">{t.howFieldsTitle}</h3>
             <table className="fields-table">
@@ -1234,7 +1238,6 @@ export default function App({ initialLang } = {}) {
                 <tr><td>{t.rowAsset}</td><td>{t.rowAssetP}</td></tr>
                 <tr><td>{t.rowDates}</td><td>{t.rowDatesP}</td></tr>
                 <tr><td>{t.rowQr}</td><td>{t.rowQrP}</td></tr>
-                <tr><td>{t.rowChain}</td><td>{t.rowChainP}</td></tr>
               </tbody>
             </table>
           </div>
@@ -1635,7 +1638,6 @@ export default function App({ initialLang } = {}) {
                       <p className="demo-note">{t.demoNote}</p>
                       <div className="preview-actions">
                         <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
-                        <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
                       </div>
                     </>
                   ) : saved ? (
@@ -1644,7 +1646,6 @@ export default function App({ initialLang } = {}) {
                       <p className="help-text">{t.savedHelp}</p>
                       <div className="preview-actions">
                         <button type="button" className="btn" onClick={() => window.print()}>{t.btnPrint}</button>
-                        <button type="button" className="btn btn-quiet" onClick={() => alert(t.emailSoon)}>{t.btnEmail}</button>
                       </div>
                       <p className="after-issue">
                         {!custom && form.client && (
@@ -1688,17 +1689,27 @@ export default function App({ initialLang } = {}) {
           <div className="container">
             <h2>{t.priceTitle}</h2>
             <p className="subtitle">{t.priceSub}</p>
+            {!session && (
+              <div className="price-start">
+                <a href="#generator" className="btn">{t.heroCtaGen}</a>
+                <p className="help-text">{t.freeNote}</p>
+              </div>
+            )}
             <div className="pricing">
               <div className="price-card featured">
                 <h3>{t.priceFounding}</h3>
                 <p className="price">$29 <span>{t.pricePer}</span></p>
+                <p className="help-text">{t.perDay}</p>
                 <ul className="features">
-                  <li>{t.featAll}</li>
+                  <li>{t.featUnlimited}</li>
+                  <li>{t.featQr}</li>
+                  <li>{t.featReminders}</li>
+                  <li>{t.featHistory}</li>
+                  <li>{t.featBranding}</li>
                   <li>{t.featLocked}</li>
                   <li>{t.featFirst}</li>
-                  <li>{t.featSupport}</li>
                 </ul>
-                <a href={checkoutUrl(FOUNDING_CHECKOUT)} className="btn">{session ? t.btnClaimIn : t.btnClaim}</a>
+                <a href={checkoutUrl(FOUNDING_CHECKOUT)} className="btn">{t.btnClaim}</a>
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -1706,14 +1717,14 @@ export default function App({ initialLang } = {}) {
                 <ul className="features">
                   <li>{t.featUnlimited}</li>
                   <li>{t.featQr}</li>
-                  <li>{t.featOnchain}</li>
                   <li>{t.featReminders}</li>
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
+                <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{t.btnTrial}</a>
               </div>
             </div>
+            <p className="price-note"><strong>{t.refundNote}</strong></p>
             <p className="help-text price-note">{t.sellerLine} <a href="/terms">{FOOTER_TEXT[lang].terms}</a> · <a href="/privacy">{FOOTER_TEXT[lang].privacy}</a></p>
           </div>
         </section>
@@ -1731,6 +1742,16 @@ export default function App({ initialLang } = {}) {
             </div>
           </div>
         </section>
+
+        {!session && (
+          <section id="start" className="band closing" aria-labelledby="start-heading">
+            <div className="container">
+              <h2 id="start-heading">{t.closeTitle}</h2>
+              <p className="subtitle">{t.closeText}</p>
+              <a href="#generator" className="btn">{t.heroCtaGen}</a>
+            </div>
+          </section>
+        )}
       </main>
 
       <SiteFooter lang={lang} />

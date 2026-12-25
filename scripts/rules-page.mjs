@@ -136,7 +136,7 @@ ${json(crumbs)}
       </ul>
 
       <section class="guide-cta">
-        <h2>Keep the record inspectors ask for</h2>
+        <h2>Have the record ready before the inspector asks</h2>
         <p>SoftServeCert fills in your state's interval, lists the cleaning steps, and gives each certificate a number and a QR code an inspector can check.</p>
         <p><a class="btn" href="/#generator">Try the generator</a></p>
       </section>

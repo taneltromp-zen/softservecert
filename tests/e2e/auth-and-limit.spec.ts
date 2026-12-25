@@ -64,6 +64,6 @@ test.describe('authentication and free certificate limit', () => {
   test('pricing text mentions first 5 free', async ({ page, supa }) => {
     await page.goto('/#pricing')
     await expect(page.getByText(/First 5 certificates are free/i).first()).toBeVisible()
-    await expect(page.getByRole('link', { name: /First 5 free, then \$29/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Get the $29 founding price' })).toBeVisible()
   })
 })

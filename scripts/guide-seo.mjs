@@ -32,6 +32,45 @@ function pick(html, re, what, path) {
   return m[1]
 }
 
+// Goes where a page has <!-- guide-cta -->. Two readers: the technician, and the shop that hires one.
+const SAMPLE = '/verify?id=SSC-DEMO-0042'
+const CTA = {
+  en: {
+    title: 'Do you clean these machines for a living?',
+    text: 'Give your client a numbered certificate after each visit. Your first 5 are free.',
+    btn: 'Make a free certificate',
+    shop: (a) => `Run the shop? Ask your technician for a certificate like ${a('this sample')}.`,
+  },
+  es: {
+    title: '¿Se dedica a limpiar estas máquinas?',
+    text: 'Entregue a su cliente un certificado numerado después de cada visita. Los 5 primeros son gratis.',
+    btn: 'Crear un certificado gratis',
+    shop: (a) => `¿El local es suyo? Pida a su técnico un certificado como ${a('este ejemplo')}.`,
+  },
+  fr: {
+    title: 'Nettoyer ces machines, c’est votre métier ?',
+    text: 'Remettez à votre client un certificat numéroté après chaque intervention. Les 5 premiers sont gratuits.',
+    btn: 'Créer un certificat gratuit',
+    shop: (a) => `Vous tenez l’établissement ? Demandez à votre technicien un certificat comme ${a('cet exemple')}.`,
+  },
+  de: {
+    title: 'Reinigen Sie diese Maschinen beruflich?',
+    text: 'Geben Sie Ihrem Kunden nach jedem Einsatz eine nummerierte Bescheinigung. Die ersten 5 sind kostenlos.',
+    btn: 'Kostenlose Bescheinigung erstellen',
+    shop: (a) => `Gehört Ihnen der Betrieb? Bitten Sie Ihren Techniker um eine Bescheinigung wie ${a('dieses Muster')}.`,
+  },
+}
+
+export function guideCta(lang) {
+  const c = CTA[lang]
+  return `<section class="guide-cta" style="margin:28px 0;padding:20px;border:2px solid var(--stamp)">
+      <h2 style="margin-top:0">${esc(c.title)}</h2>
+      <p>${esc(c.text)}</p>
+      <p><a href="${HOME[lang]}#generator" style="display:inline-block;padding:11px 18px;background:var(--stamp);color:#fff;font-weight:600;text-decoration:none">${esc(c.btn)}</a></p>
+      <p style="margin-bottom:0">${c.shop((label) => `<a href="${SAMPLE}">${esc(label)}</a>`)}</p>
+    </section>`
+}
+
 export function finishGuide(html, path) {
   const lang = pick(html, /<html lang="([a-z]+)"/, 'lang', path)
   const f = FOOTER_TEXT[lang]
@@ -73,6 +112,7 @@ export function finishGuide(html, path) {
   return html
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
     .replace('</head>', () => `${head}\n</head>`)
+    .replace('<!-- guide-cta -->', () => guideCta(lang))
     .replace('<h1>', () => `<p class="crumbs" style="color:var(--muted);font-size:.9rem"><a href="${HOME[lang]}">SoftServeCert</a> › ${esc(h1)}</p>\n    <h1>`)
     .replace(/(<div class="nav">[\s\S]*?)(\s*<\/div>)/, (_m, nav, end) => `${nav} · <a href="/about">${esc(f.about)}</a> · <a href="/contact">${esc(f.contact)}</a>${end}`)
 }
