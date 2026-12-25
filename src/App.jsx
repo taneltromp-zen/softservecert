@@ -8,6 +8,7 @@ import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
 import { BUILDER_TEXT } from './builderText'
 import PlanSection from './PlanSection'
+import HeaderMenu from './HeaderMenu.jsx'
 import Records, { todayIso, daysBetween } from './Records'
 import { RECORDS_TEXT } from './recordsText'
 import { FORM_ERRORS, FORM_TEXT, wrongDates } from './formText'
@@ -312,7 +313,7 @@ const SAMPLE = {
 }
 
 // Up to this width the header menu is behind the Menu button. Same width as in index.css.
-const MENU_FOLDS = '(max-width: 1200px)'
+const MENU_FOLDS = '(max-width: 1000px)'
 
 // Password input with an eye button. The password is hidden again when it is sent.
 function PasswordField({ id, t, hide, value, onChange, autoComplete }) {
@@ -1374,29 +1375,44 @@ export default function App({ initialLang } = {}) {
           <div className={`site-menu${menuOpen ? ' is-open' : ''}`} id="site-menu">
             <nav className="nav" aria-label="Main navigation">
               {session && (
-                <>
-                  <button type="button" className="nav-link" aria-expanded={panel === 'account'} onClick={() => { setPanel((p) => (p === 'account' ? null : 'account')); setMenuOpen(false) }}>{t.accountNav}</button>
-                  <button type="button" className="btn btn-small" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
-                </>
+                <button type="button" className="nav-link" aria-expanded={panel === 'records'} onClick={() => { setPanel((p) => (p === 'records' ? null : 'records')); setMenuOpen(false) }}>{RECORDS_TEXT[lang].navRecords}</button>
               )}
               {[...(session ? [] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
                 <a key={href} className="nav-link" href={href} onClick={() => { setMenuOpen(false); setPanel(null) }}>{label}</a>
               ))}
             </nav>
-            <div className="lang-switch" translate="no" role="group" aria-label="Language">
-              {langs.map(([code, name]) => (
-                <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
-                  <span className="flag">{FLAGS[code]}</span>{code.toUpperCase()}<span className="sr-only">, {name}</span>
-                </button>
-              ))}
-            </div>
+            <HeaderMenu
+              id="lang-list"
+              className="lang-menu"
+              buttonClass="lang-toggle"
+              label={<span translate="no"><span className="flag">{FLAGS[lang]}</span>{lang.toUpperCase()}<span className="sr-only">, {t.language}</span></span>}
+            >
+              <div className="lang-switch" translate="no" role="group" aria-label={t.language}>
+                {langs.map(([code, name]) => (
+                  <button key={code} type="button" lang={code} onClick={() => { changeLang(code); setMenuOpen(false) }} aria-pressed={lang === code}>
+                    <span className="flag">{FLAGS[code]}</span><span className="lang-code">{code.toUpperCase()}<span className="sr-only">, </span></span><span className="lang-name">{name}</span>
+                  </button>
+                ))}
+              </div>
+            </HeaderMenu>
             {supabase && (
               <div className="account" ref={accountRef}>
                 {session ? (
-                  <span className="account-signed">
-                    <button type="button" className="account-email link-btn" title={session.user.email} onClick={() => setPanel('account')}>{session.user.email}</button>
-                    <button type="button" className="link-btn" onClick={signOut}>{t.signOut}</button>
-                  </span>
+                  <HeaderMenu
+                    id="account-list"
+                    className="account-menu"
+                    buttonClass="account-toggle"
+                    label={(
+                      <>
+                        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="10" cy="6.5" r="3.5" /><path d="M3 17.5c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" /></g></svg>
+                        {t.accountNav}
+                      </>
+                    )}
+                  >
+                    <p className="account-who">{t.signedInAs} <strong className="account-email" title={session.user.email}>{session.user.email}</strong></p>
+                    <button type="button" className="account-item" onClick={() => { setPanel('account'); setMenuOpen(false) }}>{t.accountTitle}</button>
+                    <button type="button" className="account-item" onClick={() => { setPanel(null); signOut() }}>{t.signOut}</button>
+                  </HeaderMenu>
                 ) : (
                   <div className="account-actions">
                     <button type="button" className="btn btn-small" aria-expanded={signInOpen && authMode === 'signup'} aria-controls="signin-panel" onClick={() => openAuth('signup')}>

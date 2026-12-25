@@ -1,5 +1,5 @@
 import { test, expect } from './support/fixtures'
-import { Generator, OHIO_VISIT } from './support/app'
+import { Generator, Header, OHIO_VISIT } from './support/app'
 
 test.describe('authentication and free certificate limit', () => {
   test('sign-up form accepts email and password and shows Google button', async ({ page, supa }) => {
@@ -14,6 +14,7 @@ test.describe('authentication and free certificate limit', () => {
     await page.getByRole('button', { name: 'Create account' }).click()
 
     // Form accepted the credentials (panel may open Records or stay signed in).
+    await new Header(page).openAccountMenu()
     await expect(page.getByText('tech@example.test')).toBeVisible({ timeout: 10000 })
   })
 
@@ -24,6 +25,7 @@ test.describe('authentication and free certificate limit', () => {
     await page.getByLabel('Password', { exact: true }).fill('password123')
     await page.locator('#signin-panel').getByRole('button', { name: 'Sign in' }).click()
 
+    await new Header(page).openAccountMenu()
     await expect(page.getByText('tech@example.test')).toBeVisible({ timeout: 10000 })
   })
 

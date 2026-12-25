@@ -1,5 +1,6 @@
 import { test, expect } from './support/fixtures'
 import type { Page } from '@playwright/test'
+import { Header } from './support/app'
 
 // Stands in for /api/subscription (Stripe).
 async function fakePlan(page: Page, { subscription = { cancelled: false, until: '2027-01-25' } as { cancelled: boolean; until: string } | null } = {}) {
@@ -18,10 +19,12 @@ async function fakePlan(page: Page, { subscription = { cancelled: false, until: 
   return state
 }
 
-async function openAccount(page: Page, path = '/', menu = 'Menu', account = 'Account') {
+async function openAccount(page: Page, path = '/', menu = 'Menu', account = 'Plan and billing') {
   await page.goto(path)
   const button = page.getByRole('button', { name: account, exact: true })
-  if (!(await button.isVisible())) await page.getByRole('button', { name: menu, exact: true }).click()
+  const menuButton = page.getByRole('button', { name: menu, exact: true })
+  if (await menuButton.isVisible()) await menuButton.click()
+  await new Header(page).openAccountMenu()
   await button.click()
 }
 

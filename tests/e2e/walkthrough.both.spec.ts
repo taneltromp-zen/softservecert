@@ -60,7 +60,8 @@ test('a technician signs in, issues a signed certificate, finds it again, and an
     await page.getByRole('button', { name: 'Sign in to issue certificate' }).click()
     await signIn(page, supa)
     await openMenu(page, isMobile)
-    await expect(page.getByRole('button', { name: supa.user.email })).toBeVisible()
+    await new Header(page).openAccountMenu()
+    await expect(page.locator('.account-email')).toHaveText(supa.user.email)
     if (isMobile) await new Header(page).menuButton().click()
     await expect(gen.certificate).toContainText(OHIO_VISIT.client)
     await expect(gen.certificate.locator('.cert-signature img')).toBeVisible()
@@ -109,7 +110,7 @@ test('a technician signs in, issues a signed certificate, finds it again, and an
   await test.step('after signing out and in again the record is still there', async () => {
     await page.keyboard.press('Escape')
     await openMenu(page, isMobile)
-    await page.getByRole('button', { name: 'Sign out' }).click()
+    await new Header(page).signOut()
     await expect(new Header(page).signInButton()).toBeVisible()
     await page.reload()
     await openMenu(page, isMobile)
