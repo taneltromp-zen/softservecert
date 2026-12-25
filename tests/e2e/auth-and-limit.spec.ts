@@ -44,7 +44,7 @@ test.describe('authentication and free certificate limit', () => {
     await gen.fill(OHIO_VISIT)
     await gen.issueButton().click()
 
-    await expect(page.getByText("You've used your 5 free certificates.")).toBeVisible()
+    await expect(page.getByRole('alert')).toContainText("You've used your 5 free certificates.")
     expect(signedIn.certificates).toHaveLength(5)
   })
 
