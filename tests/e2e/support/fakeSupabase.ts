@@ -57,6 +57,8 @@ export class FakeSupabase {
   qrImages = new Map<string, Buffer>() // certificate-qr path -> the PNG the app uploaded
   /** Paid according to the server; the session stored in the browser still says unpaid. */
   paid = false
+  /** False: signed up with a password and has not opened an email link yet. */
+  confirmed = true
   /** Form steps the app counted, in order. */
   formSteps: { p_step: string; p_phone: boolean }[] = []
   calls: Call[] = []
@@ -142,6 +144,8 @@ export class FakeSupabase {
       return json(200, hit ? [{ number: hit.number, lang: hit.lang, fields: hit.fields, created_at: hit.created_at }] : [])
     }
 
+    if (p === '/rest/v1/rpc/confirm_my_email') return json(200, this.confirmed)
+
     if (p === '/rest/v1/rpc/count_form_step') {
       this.formSteps.push(body as { p_step: string; p_phone: boolean })
       return json(204, undefined)
@@ -171,6 +175,7 @@ export class FakeSupabase {
         return json(200, rows, wantCount ? { 'access-control-expose-headers': 'content-range', 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` } : {})
       }
       if (req.method() === 'POST') {
+        if (table === 'certificates' && !this.confirmed) return json(400, { code: 'P0001', message: 'Email not confirmed. Open the link we sent before issuing a certificate.' })
         const items = (Array.isArray(body) ? body : [body]) as Record<string, unknown>[]
         const made = items.map((item) => this.insert(table, item, query.on_conflict))
         return json(201, single ? made[0] : made)
