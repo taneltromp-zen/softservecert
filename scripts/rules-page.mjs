@@ -6,13 +6,13 @@ import { STATES, ruleFor, FDA_CODE_URL } from '../src/stateRules.js'
 import { SITE, RULES_PATHS, esc, json, alternateLinks, languageRedirect, header, languageSaveScript, footer } from './rules-i18n.mjs'
 
 export const RULES_PATH = RULES_PATHS.en
-const UPDATED = '2026-12-18'
+const UPDATED = '2026-12-25'
 
 const FAQ = [
   ['How often does a soft-serve machine have to be cleaned?',
     'A standard soft-serve or frozen-yogurt machine is taken apart, cleaned and sanitized every day it is used. Heat-treatment machines, which pasteurize the mix inside the machine every 24 hours, can usually go up to 14 days between full cleanings, and longer only with NSF/ANSI 6 certification for that interval or written approval from the health department.'],
   ['Which rule sets the cleaning interval?',
-    'Every US state bases its retail food rules on an edition of the FDA Food Code. Section 4-602.11 requires food-contact equipment to be cleaned at least every 4 hours, or every 24 hours for equipment held at 41°F (5°C) or below. Some states add their own dispensing-freezer rules, for example Ohio Adm. Code 3717-1-08.1 and 7 Pa. Code § 39.54.'],
+    'Most US states base their retail food rules on an edition of the FDA Food Code. Section 4-602.11 requires food-contact equipment to be cleaned at least every 4 hours, or every 24 hours for equipment held at 41°F (5°C) or below. Some states add their own dispensing-freezer rules, for example Ohio Adm. Code 3717-1-08.1 and 7 Pa. Code § 39.54.'],
   ['Is there an official soft-serve cleaning certificate?',
     'No. No US federal or state agency issues or licenses a soft-serve cleaning certificate. The food business holds the legal duty to clean. A technician\'s certificate of service is a record of what was cleaned, when, how and by whom, which the operator can show an inspector.'],
   ['What records do inspectors ask for?',
@@ -34,7 +34,11 @@ function verifiedRows() {
 }
 
 function editionRows() {
-  return STATES.map(([, name, ed]) => `<tr><th scope="row">${esc(name)}</th><td>${ed ? esc(ed) : 'Own code'}</td></tr>`).join('\n          ')
+  return STATES.map(([code, name, ed]) => {
+    const r = ruleFor(code, 'standard')
+    const source = r.verified ? 'See the table above' : r.checked ? `<a href="${esc(r.url)}">${esc(r.cite)}</a>` : 'Cleaning section not checked yet'
+    return `<tr><th scope="row">${esc(name)}</th><td>${ed ? esc(ed) : 'Own code'}</td><td>${source}</td></tr>`
+  }).join('\n          ')
 }
 
 export function rulesPage(assetTags) {
@@ -95,7 +99,7 @@ ${json(crumbs)}
       <div data-rules-search></div>
       <p class="guide-crumbs"><a href="/">SoftServeCert</a> › Cleaning rules by state</p>
       <h1>Soft-serve machine cleaning rules by US state</h1>
-      <p class="guide-meta">Updated <time datetime="${UPDATED}">18 December 2026</time>. Research summary from official codes, not legal advice. Your local health department enforces these rules and can ask for more.</p>
+      <p class="guide-meta">Updated <time datetime="${UPDATED}">25 December 2026</time>. Research summary from official codes, not legal advice. Your local health department enforces these rules and can ask for more.</p>
 
       <h2>Short answer</h2>
       <ul class="guide-facts">
@@ -106,7 +110,7 @@ ${json(crumbs)}
       </ul>
 
       <h2>States with their own soft-serve rules</h2>
-      <p>${STATES.filter(([c]) => ruleFor(c, 'standard').verified).length} states have a dispensing-freezer or frozen-dessert rule we checked against the official text. Every other state follows the FDA Food Code default.</p>
+      <p>${STATES.filter(([c]) => ruleFor(c, 'standard').verified).length} states have a dispensing-freezer or frozen-dessert rule we checked against the official text. For the others we found no soft-serve rule, so their general food code applies.</p>
       <div class="guide-scroll"><table class="fields-table guide-table">
         <thead><tr><th scope="col">State</th><th scope="col">Standard machine</th><th scope="col">Heat-treatment machine</th><th scope="col">Source</th></tr></thead>
         <tbody>
@@ -114,10 +118,10 @@ ${json(crumbs)}
         </tbody>
       </table></div>
 
-      <h2>Every other state: FDA Food Code § 4-602.11</h2>
-      <p>Soft-serve mix is a time/temperature control for safety (TCS) food, so food-contact parts are cleaned at least every 24 hours when held at 41°F or below. Heat-treatment machines can run up to 14 days when the manufacturer specifies it and the local health department accepts it. States adopt different editions of the <a href="${FDA_CODE_URL}">FDA Food Code</a>; the edition in force, from <a href="https://www.fda.gov/media/195946/download">FDA's 2025 adoption report</a>:</p>
+      <h2>Every other state: the food code, § 4-602.11</h2>
+      <p>Soft-serve mix is a time/temperature control for safety (TCS) food, so food-contact parts are cleaned at least every 24 hours when held at 41°F or below. Heat-treatment machines can run up to 14 days when the manufacturer specifies it and the local health department accepts it. States adopt different editions of the <a href="${FDA_CODE_URL}">FDA Food Code</a>; the edition in force comes from <a href="https://www.fda.gov/media/195946/download">FDA's 2025 adoption report</a> or the state's own rule. We read the rule linked for each state on 25 December 2026. None sets a number of days for heat-treatment machines.</p>
       <div class="guide-scroll"><table class="fields-table guide-table guide-editions">
-        <thead><tr><th scope="col">State</th><th scope="col">Food Code edition</th></tr></thead>
+        <thead><tr><th scope="col">State</th><th scope="col">Food Code edition</th><th scope="col">State rule</th></tr></thead>
         <tbody>
           ${editionRows()}
         </tbody>

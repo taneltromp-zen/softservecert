@@ -15,10 +15,32 @@ test.describe('state cleaning rules', () => {
     expect(ruleFor('OH', 'standard')!.days).toBe(1)
   })
 
-  test('states without their own rule fall back to the FDA Food Code, unverified', () => {
+  test('a state without a soft-serve rule cites its own food code, and says no rule was found', () => {
     const tx = ruleFor('TX', 'heat')!
-    expect(tx.verified).toBe(false)
-    expect(tx.cite).toContain('4-602.11')
+    expect(tx).toMatchObject({ verified: false, checked: true, days: 14 })
+    expect(tx.cite).toBe('25 Tex. Admin. Code § 228.1 (FDA Food Code 2017, 4-602.11)')
+    expect(tx.text).toContain('sets no number of days for heat-treatment machines')
+    expect(tx.note).toContain('no soft-serve rule')
+    expect(ruleFor('WA', 'standard')).toMatchObject({ checked: true, days: 1, cite: 'WAC 246-215-04605' })
+    expect(ruleFor('NY', 'standard')!.cite).not.toContain('FDA')
+  })
+
+  test('Arkansas is the only state still on the plain FDA default', () => {
+    const unread = STATES.map(([c]) => c).filter((c) => !ruleFor(c, 'heat')!.verified && !ruleFor(c, 'heat')!.checked)
+    expect(unread).toEqual(['AR'])
+    expect(ruleFor('AR', 'heat')!.cite).toContain('4-602.11')
+  })
+
+  test('states with a rule for the machines themselves', () => {
+    const own = STATES.map(([c]) => c).filter((c) => ruleFor(c, 'standard')!.verified)
+    expect(own).toEqual(['CA', 'CT', 'LA', 'MD', 'MA', 'MO', 'NC', 'OH', 'PA', 'VT'])
+  })
+
+  test('no rule text or citation has a hole in it', () => {
+    for (const [code] of STATES) for (const type of ['heat', 'standard']) {
+      const r = ruleFor(code, type)!
+      expect(`${r.cite} ${r.text} ${r.note || ''}`, code).not.toMatch(/undefined|null|NaN/)
+    }
   })
 
   test('no state chosen means no rule', () => {

@@ -140,3 +140,13 @@ test('a visitor who saved another language still sees the Canada page they opene
   await page.goto(CA_FR)
   await expect(page).toHaveURL(new RegExp(`${CA_FR}$`))
 })
+
+test('the US page links the food code of states without a soft-serve rule', async ({ page }) => {
+  await page.goto('/us-soft-serve-cleaning-rules')
+  const row = (state: string) => page.locator('.guide-editions tr', { has: page.getByRole('rowheader', { name: state, exact: true }) })
+  await expect(row('Texas').locator('a')).toHaveAttribute('href', /section-228-1$/)
+  await expect(row('Ohio')).toContainText('See the table above')
+  await expect(row('Arkansas')).toContainText('not checked yet')
+  // The page itself never scrolls sideways; wide tables scroll in their own box.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+})

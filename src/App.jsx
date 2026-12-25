@@ -1153,7 +1153,7 @@ export default function App({ initialLang } = {}) {
       {formRule && (
         <>
           <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
-            <p className="rule-tag">{formRule.country === 'CA' ? (formRule.verified ? st.ruleVerifiedCa : st.ruleDefaultCa) : (formRule.verified ? st.ruleVerified : st.ruleDefault)} · {formRule.days === 1 ? st.intervalDaily : formRule.days ? st.intervalDays(formRule.days) : st.intervalManual}</p>
+            <p className="rule-tag">{formRule.country === 'CA' ? (formRule.verified ? st.ruleVerifiedCa : st.ruleDefaultCa) : (formRule.verified ? st.ruleVerified : formRule.checked ? st.ruleChecked : st.ruleDefault)} · {formRule.days === 1 ? st.intervalDaily : formRule.days ? st.intervalDays(formRule.days) : st.intervalManual}</p>
             <p>{formRule.text}</p>
             {formRule.days === 1 && <p>{st.staffDaily}</p>}
             {formRule.note && <p className="rule-note">{formRule.note}</p>}
