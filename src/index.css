@@ -790,7 +790,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .features li:last-child { border-bottom: 0; }
 
-.price-card .btn { align-self: flex-start; }
+.price-card .btn { align-self: center; text-align: center; }
 
 /* ---------- FAQ ---------- */
 .faq-list { border-top: 2px solid var(--ink); }
