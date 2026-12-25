@@ -952,6 +952,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .save-box { margin-bottom: 18px; display: grid; gap: 8px; justify-items: start; }
 .save-status { font-weight: 600; }
 .save-error { color: #b42318; font-weight: 600; }
+.confirm-first { border-left: 3px solid var(--stamp); padding-left: 12px; }
+.confirm-first p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .signin { width: 100%; }
 .signin-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .signin-row input { flex: 1 1 220px; }

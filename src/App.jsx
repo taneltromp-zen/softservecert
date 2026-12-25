@@ -41,16 +41,16 @@ const SEARCH_ITEMS = [
   { labels: { en: 'Germany', es: 'Alemania', fr: 'Allemagne', de: 'Deutschland' }, aliases: ['alemania', 'allemagne', 'deutschland'], paths: { en: '/de/softeis-maschinen-reinigung-vorschriften', de: '/de/softeis-maschinen-reinigung-vorschriften' } },
   { labels: { en: 'European Union', es: 'Unión Europea', fr: 'Union européenne', de: 'Europäische Union' }, aliases: ['eu'], paths: { en: '/eu-soft-serve-cleaning-rules' } },
   { labels: { en: 'Cleaning checklist', es: 'Lista de limpieza', fr: 'Liste de nettoyage', de: 'Reinigungscheckliste' }, aliases: ['checklist', 'checkliste', 'lista'], paths: { en: '/soft-serve-cleaning-checklist', es: '/es/lista-limpieza-soft-serve', fr: '/fr/liste-nettoyage-soft-serve', de: '/de/reinigungscheckliste-soft-serve' } },
-  { labels: { en: 'What inspectors look for', es: 'Qué buscan los inspectores', fr: 'Ce que recherchent les inspecteurs', de: 'Was Inspektoren prüfen' }, aliases: ['inspectors', 'inspectores', 'inspecteurs', 'inspektoren'], paths: { en: '/what-inspectors-look-for', es: '/es/que-buscan-los-inspectores', fr: '/fr/ce-que-recherchent-les-inspecteurs', de: '/de/was-inspektoren-pruefen' } },
-  { labels: { en: 'How to verify a certificate', es: 'Cómo verificar un certificado', fr: 'Comment vérifier un certificat', de: 'Zertifikat verifizieren' }, aliases: ['verify', 'verificar', 'vérifier', 'verifizieren', 'qr'], paths: { en: '/how-to-verify-certificate', es: '/es/como-verificar-certificado', fr: '/fr/comment-verifier-un-certificat', de: '/de/zertifikat-verifizieren' } },
-  { labels: { en: 'Soft-serve vs frozen yogurt', es: 'Soft-serve vs yogur helado', fr: 'Soft-serve vs yaourt glacé', de: 'Soft-Serve vs Frozen Yogurt' }, aliases: ['yogurt', 'yogur', 'yaourt'], paths: { en: '/soft-serve-vs-frozen-yogurt-cleaning', es: '/es/diferencias-soft-serve-yogurt-helado', fr: '/fr/differences-soft-serve-yaourt-glace', de: '/de/unterschiede-soft-serve-frozen-yogurt' } },
-  { labels: { en: 'Heat-treatment machines', es: 'Máquinas de tratamiento térmico', fr: 'Machines à traitement thermique', de: 'Wärmebehandlungsmaschinen' }, aliases: ['heat', 'térmico', 'thermique', 'wärme'], paths: { en: '/heat-treatment-soft-serve-machines', es: '/es/maquinas-tratamiento-termico', fr: '/fr/machines-traitement-thermique', de: '/de/waermebehandlungs-soft-serve-maschinen' } },
+  { labels: { en: 'What inspectors look for', es: 'Qué buscan los inspectores', fr: 'Ce que vérifient les inspecteurs', de: 'Was Kontrolleure prüfen' }, aliases: ['inspectors', 'inspectores', 'inspecteurs', 'inspektoren'], paths: { en: '/what-inspectors-look-for', es: '/es/que-buscan-los-inspectores', fr: '/fr/ce-que-recherchent-les-inspecteurs', de: '/de/was-inspektoren-pruefen' } },
+  { labels: { en: 'How to verify a certificate', es: 'Cómo verificar un certificado', fr: 'Comment vérifier un certificat', de: 'Bescheinigung prüfen' }, aliases: ['zertifikat', 'verify', 'verificar', 'vérifier', 'verifizieren', 'qr'], paths: { en: '/how-to-verify-certificate', es: '/es/como-verificar-certificado', fr: '/fr/comment-verifier-un-certificat', de: '/de/zertifikat-verifizieren' } },
+  { labels: { en: 'Soft-serve vs frozen yogurt', es: 'Helado soft y yogur helado', fr: 'Glace à l’italienne et yaourt glacé', de: 'Softeis und Frozen Yogurt' }, aliases: ['yogurt', 'yogur', 'yaourt'], paths: { en: '/soft-serve-vs-frozen-yogurt-cleaning', es: '/es/diferencias-soft-serve-yogurt-helado', fr: '/fr/differences-soft-serve-yaourt-glace', de: '/de/unterschiede-soft-serve-frozen-yogurt' } },
+  { labels: { en: 'Heat-treatment machines', es: 'Máquinas de tratamiento térmico', fr: 'Machines à traitement thermique', de: 'Maschinen mit Wärmebehandlung' }, aliases: ['heat', 'térmico', 'thermique', 'wärme'], paths: { en: '/heat-treatment-soft-serve-machines', es: '/es/maquinas-tratamiento-termico', fr: '/fr/machines-traitement-thermique', de: '/de/waermebehandlungs-soft-serve-maschinen' } },
   { labels: { en: 'HACCP principles', es: 'Principios HACCP', fr: 'Principes HACCP', de: 'HACCP-Grundsätze' }, aliases: ['haccp'], paths: { en: '/haccp-soft-serve', es: '/es/haccp-soft-serve', fr: '/fr/haccp-soft-serve', de: '/de/haccp-soft-serve' } },
   { labels: { en: 'ISO 22000', es: 'ISO 22000', fr: 'ISO 22000', de: 'ISO 22000' }, aliases: ['iso', '22000'], paths: { en: '/iso-22000-soft-serve', es: '/es/iso-22000-soft-serve', fr: '/fr/iso-22000-soft-serve', de: '/de/iso-22000-soft-serve' } },
   { labels: { en: 'Australia', es: 'Australia', fr: 'Australie', de: 'Australien' }, aliases: ['au', 'oz', 'fsanz'], paths: { en: '/au-soft-serve-cleaning' } },
-  { labels: { en: 'ISO 22002 prerequisite programmes', es: 'ISO 22002 programas de prerrequisitos', fr: 'ISO 22002 programmes prérequis', de: 'ISO 22002 Präventivprogramme' }, aliases: ['iso 22002', 'prp', 'prps', '22002'], paths: { en: '/iso-22002-soft-serve' } },
+  { labels: { en: 'ISO 22002 prerequisite programmes', es: 'ISO 22002: programas de prerrequisitos', fr: 'ISO 22002 : programmes prérequis', de: 'ISO 22002: Präventivprogramme' }, aliases: ['iso 22002', 'prp', 'prps', '22002'], paths: { en: '/iso-22002-soft-serve' } },
   { labels: { en: 'Codex CXC 1-1969', es: 'Codex CXC 1-1969', fr: 'Codex CXC 1-1969', de: 'Codex CXC 1-1969' }, aliases: ['codex', 'cxc', 'food hygiene'], paths: { en: '/codex-food-hygiene-soft-serve' } },
-  { labels: { en: 'NSF/ANSI 6 dispensing freezers', es: 'NSF/ANSI 6 congeladores dispensadores', fr: 'NSF/ANSI 6 congélateurs distributeurs', de: 'NSF/ANSI 6 Spendergefriergeräte' }, aliases: ['nsf', 'ansi 6', 'dispensing freezer'], paths: { en: '/nsf-ansi-6-dispensing-freezers' } },
+  { labels: { en: 'NSF/ANSI 6 dispensing freezers', es: 'NSF/ANSI 6: máquinas dispensadoras de helado', fr: 'NSF/ANSI 6 : distributeurs de produits glacés', de: 'NSF/ANSI 6: Ausgabegeräte für Speiseeis' }, aliases: ['nsf', 'ansi 6', 'dispensing freezer'], paths: { en: '/nsf-ansi-6-dispensing-freezers' } },
 ]
 
 function matchCountries(query, lang) {
@@ -258,6 +258,16 @@ function SignaturePad({ value, onChange, t, describedBy }) {
 }
 
 const DRAFT_KEY = 'ssc-draft'
+// Set when a confirm link is sent, so opening it leads back to the waiting certificate.
+const CONFIRM_KEY = 'ssc-confirming'
+const cameToConfirm = () => {
+  try {
+    const waiting = window.localStorage.getItem(CONFIRM_KEY) === '1'
+    window.localStorage.removeItem(CONFIRM_KEY)
+    return waiting
+  } catch { return false }
+}
+const backToCertificate = () => setTimeout(() => document.getElementById('generator')?.scrollIntoView(), 0)
 // The technician's own details: the same on every certificate, so they are asked for once.
 const OWN_FIELDS = ['business', 'tech', 'techId', 'initials', 'phone']
 const ownDetails = (f) => Object.fromEntries(OWN_FIELDS.filter((k) => typeof f[k] === 'string' && f[k]).map((k) => [k, f[k]]))
@@ -357,7 +367,7 @@ function SiteFooter({ lang }) {
         <div className="footer-brand">
           <a className="logo" href={home}><img src="/logo.svg" alt="" width="32" height="32" /><span>SoftServeCert</span></a>
           <p>{f.tagline}</p>
-          <p className="footer-contact"><a href={`mailto:${CONTACT}`}>{f.contact}: {CONTACT}</a></p>
+          <p className="footer-contact"><a href={`mailto:${CONTACT}`}>{f.contact}{lang === 'fr' ? ' : ' : ': '}{CONTACT}</a></p>
         </div>
         <nav className="footer-cols" aria-label={f.product}>
           <div>
@@ -729,6 +739,10 @@ export default function App({ initialLang } = {}) {
   // Signed in: fill in the technician's own details from their last certificate,
   // and count the free certificates used, so the limit is no surprise at the end.
   const userId = session?.user?.id
+  // Signed in from an email link or Google: the server remembers that this address is confirmed.
+  useEffect(() => {
+    if (userId) supabase.rpc('confirm_my_email').then(() => {}, () => {})
+  }, [userId])
   useEffect(() => {
     setUsed(null)
     if (!userId) return
@@ -752,11 +766,14 @@ export default function App({ initialLang } = {}) {
     setForm((f) => ({ ...f, ...Object.fromEntries([...OWN_FIELDS, 'signature'].map((k) => [k, ''])) }))
     setSaved(null)
     setSigKey((k) => k + 1)
+    setSaveState('idle')
+    setConfirmMail('')
     supabase.auth.signOut()
   }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit
+  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit | confirm | exists
+  const [confirmMail, setConfirmMail] = useState('') // '' | sending | sent | error
   const [pane, setPane] = useState('form')
   const generatorRef = useRef(null)
   useEffect(() => {
@@ -811,7 +828,8 @@ export default function App({ initialLang } = {}) {
       if (event === 'SIGNED_IN' && (window.__sscFromEmail || sessionStorage.getItem('ssc.oauth'))) {
         window.__sscFromEmail = false
         try { sessionStorage.removeItem('ssc.oauth') } catch { /* the session is what matters */ }
-        setPanel('records')
+        if (cameToConfirm()) backToCertificate()
+        else setPanel('records')
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
       }
     })
@@ -822,7 +840,8 @@ export default function App({ initialLang } = {}) {
     if (!session) return
     const hash = window.location.hash
     if (hash !== '#account' && hash !== '#records') return
-    setPanel(hash === '#account' ? 'account' : 'records')
+    if (cameToConfirm()) backToCertificate()
+    else setPanel(hash === '#account' ? 'account' : 'records')
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
   }, [session])
 
@@ -894,7 +913,7 @@ export default function App({ initialLang } = {}) {
         options: { emailRedirectTo: redirectTo },
       })
       if (error) {
-        setSaveState('error')
+        setSaveState(error.code === 'user_already_exists' ? 'exists' : 'error')
         return
       }
       // If email confirmation is required, Supabase returns a user with no session.
@@ -931,6 +950,17 @@ export default function App({ initialLang } = {}) {
       try { sessionStorage.removeItem('ssc.oauth') } catch { /* nothing stored */ }
       setSaveState('error')
     }
+  }
+
+  // Before the first certificate: a link to the address they signed up with.
+  const sendConfirmMail = async () => {
+    setConfirmMail('sending')
+    const { error } = await supabase.auth.signInWithOtp({
+      email: session.user.email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}` },
+    })
+    if (!error) try { window.localStorage.setItem(CONFIRM_KEY, '1') } catch { /* the link then opens My records */ }
+    setConfirmMail(error ? 'error' : 'sent')
   }
 
   const saveCertificate = async () => {
@@ -985,7 +1015,12 @@ export default function App({ initialLang } = {}) {
       .insert({ lang, fields })
       .select('number, code')
       .single()
-    if (error) { setSaveState('error'); return }
+    if (error) {
+      const unconfirmed = /email not confirmed/i.test(error.message || '')
+      setSaveState(unconfirmed ? 'confirm' : 'error')
+      if (unconfirmed && confirmMail !== 'sent') sendConfirmMail()
+      return
+    }
     const verifyUrl = `${window.location.origin}/verify?id=${encodeURIComponent(data.number)}&code=${encodeURIComponent(data.code)}`
     try {
       const dataUrl = await QRCode.toDataURL(verifyUrl, { margin: 1, width: 256, errorCorrectionLevel: 'M' })
@@ -1456,6 +1491,7 @@ export default function App({ initialLang } = {}) {
                           {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
                         </button>
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
+                        {saveState === 'exists' && <p className="save-error" role="alert">{t.accountExists}</p>}
                         {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                   {saveState === 'limit' && (
                     <p className="save-error" role="alert">
@@ -1802,6 +1838,13 @@ export default function App({ initialLang } = {}) {
                     </>
                   )}
                   {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
+                  {session && saveState === 'confirm' && (
+                    <div className="confirm-first" role="alert">
+                      <p className="save-status">{t.confirmFirst}</p>
+                      <p>{confirmMail === 'error' ? t.confirmFailed : confirmMail === 'sent' ? `${t.confirmSent} ${session.user.email}. ${t.confirmThen}` : t.confirmSending}</p>
+                      <button type="button" className="link-btn" onClick={sendConfirmMail} disabled={confirmMail === 'sending'}>{t.confirmAgain}</button>
+                    </div>
+                  )}
                   {session && saveState === 'limit' && (
                     <p className="save-error" role="alert">
                       {t.freeLimitReached} <a href="#pricing">{t.seePricing}</a>

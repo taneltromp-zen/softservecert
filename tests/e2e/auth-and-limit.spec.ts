@@ -82,6 +82,35 @@ test.describe('authentication and free certificate limit', () => {
     expect(signedIn.certificates).toHaveLength(6)
   })
 
+  test('the first certificate waits until the email is confirmed', async ({ page, signedIn }) => {
+    signedIn.confirmed = false
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill(OHIO_VISIT)
+    await gen.issueButton().click()
+
+    await expect(page.getByText('Confirm your email before your first certificate.')).toBeVisible()
+    await expect(page.getByText(/We sent a link to tech@example\.test/)).toBeVisible()
+    expect(signedIn.certificates).toHaveLength(0)
+    expect(signedIn.requests('POST', '/auth/v1/otp')).toHaveLength(1)
+    expect(signedIn.requests('POST', '/auth/v1/otp')[0].body).toMatchObject({ email: 'tech@example.test', create_user: false })
+
+    // Saving again too early doesn't send a second email.
+    await gen.issueButton().click()
+    await expect(page.getByText(/We sent a link to/)).toBeVisible()
+    expect(signedIn.requests('POST', '/auth/v1/otp')).toHaveLength(1)
+
+    // The link opens the site again: the filled-in certificate is there and can be issued.
+    signedIn.confirmed = true
+    await page.goto('/#account')
+    await page.reload()
+    await expect(page.locator('#generator')).toBeInViewport()
+    await expect(gen.field('Client name')).toHaveValue(OHIO_VISIT.client)
+    await gen.issueButton().click()
+    await expect(page.getByText(/^Saved as/)).toBeVisible()
+    expect(signedIn.certificates).toHaveLength(1)
+  })
+
   test('pricing text mentions first 5 free', async ({ page, supa }) => {
     await page.goto('/#pricing')
     await expect(page.getByText(/First 5 certificates are free/i).first()).toBeVisible()

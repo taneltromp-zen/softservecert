@@ -87,7 +87,7 @@ const FR = {
     '<strong>Le Québec donne des fréquences.</strong> Le MAPAQ demande de suivre les instructions du fabricant (détergent, méthode, température de l’eau, fréquence). À défaut : « deux fois par semaine pour les machines avec cabinet réfrigéré ou avec remplissage par le haut » et « toutes les deux semaines pour les machines à pasteurisateur intégré ». Il s’agit de recommandations officielles, pas d’un règlement.',
     '<strong>Il faut tenir des registres.</strong> Selon le MAPAQ, « les registres de nettoyage et d’assainissement des machines à crème glacée molle doivent être tenus à jour ». Il recommande aussi un registre des températures du réfrigérateur et du réservoir à mélange.',
     '<strong>Ailleurs au Canada, aucun nombre de jours.</strong> En Ontario, les surfaces en contact avec les aliments sont nettoyées et désinfectées aussi souvent que nécessaire pour rester salubres (Règl. de l’Ont. 493/17, art. 22). La Colombie-Britannique et la Nouvelle-Écosse exigent un programme d’assainissement écrit. Il n’existe pas de règle comme aux États-Unis (tous les jours, ou jusqu’à 14 jours pour les machines à traitement thermique).',
-    '<strong>Il n’existe pas de certificat officiel.</strong> Aucune autorité canadienne ne délivre de certificat de nettoyage des machines à crème glacée molle. Le registre du technicien prouve quoi, quand, comment et par qui.',
+    '<strong>Il n’existe pas de certificat officiel.</strong> Aucune autorité canadienne ne délivre de certificat de nettoyage des machines à crème glacée molle. Le registre du technicien prouve ce qui a été fait, quand, comment et par qui.',
   ],
   tableH: 'Textes applicables',
   tableIntro: 'Textes fédéraux et provinciaux sur le nettoyage des machines. Les provinces absentes du tableau n’ont pas encore été vérifiées en détail ; leurs règles générales sur les établissements alimentaires s’appliquent.',
@@ -117,7 +117,7 @@ const FR = {
     [NS_CODE, 'Nova Scotia Food Retail & Food Services Code (en anglais)'],
   ],
   ctaH: 'Tenez le registre que demande l’inspecteur',
-  ctaText: 'SoftServeCert crée un certificat d’intervention numéroté indiquant quoi, quand, comment et par qui, avec la règle de votre province et un code QR pour le vérifier. Le formulaire canadien est en anglais pour l’instant.',
+  ctaText: 'SoftServeCert crée un certificat d’intervention numéroté indiquant ce qui a été nettoyé, quand, comment et par qui, avec la règle de votre province et un code QR pour le vérifier. Le formulaire canadien est en anglais pour l’instant.',
   ctaBtn: 'Essayer le générateur',
   ctaHref: '/en#generator',
 }

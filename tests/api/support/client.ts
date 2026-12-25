@@ -107,7 +107,8 @@ export class AuthAdmin {
     return { apikey: env.serviceKey, Authorization: `Bearer ${env.serviceKey}` }
   }
 
-  async createUser(label: string): Promise<TestUser> {
+  /** confirmed: false = signed up with a password and never opened an email link. */
+  async createUser(label: string, { confirmed = true } = {}): Promise<TestUser> {
     const email = `api-${label}-${randomUUID().slice(0, 8)}@example.test`
     const password = `${randomUUID()}-A1!`
     const created = await this.request.post(`${env.url}/auth/v1/admin/users`, {
@@ -116,12 +117,26 @@ export class AuthAdmin {
     if (!created.ok()) throw new Error(`create user: ${created.status()} ${await created.text()}`)
     const { id } = await created.json()
     this.made.push(id)
+    if (confirmed) {
+      const marked = await this.request.post(`${env.url}/rest/v1/confirmed_emails`, { headers: this.headers(), data: { user_id: id } })
+      if (!marked.ok()) throw new Error(`confirm user: ${marked.status()} ${await marked.text()}`)
+    }
     const signIn = await this.request.post(`${env.url}/auth/v1/token`, {
       headers: { apikey: env.anonKey }, params: { grant_type: 'password' }, data: { email, password },
     })
     if (!signIn.ok()) throw new Error(`sign in: ${signIn.status()} ${await signIn.text()}`)
     const { access_token } = await signIn.json()
     return { id, email, token: access_token, api: new SupabaseApi(this.request, access_token) }
+  }
+
+  /** Signs in the way the email link does, without sending the email. */
+  async openEmailLink(user: TestUser): Promise<SupabaseApi> {
+    const link = await this.request.post(`${env.url}/auth/v1/admin/generate_link`, { headers: this.headers(), data: { type: 'magiclink', email: user.email } })
+    if (!link.ok()) throw new Error(`generate link: ${link.status()} ${await link.text()}`)
+    const { hashed_token } = await link.json()
+    const res = await this.request.post(`${env.url}/auth/v1/verify`, { headers: { apikey: env.anonKey }, data: { type: 'magiclink', token_hash: hashed_token } })
+    if (!res.ok()) throw new Error(`open link: ${res.status()} ${await res.text()}`)
+    return new SupabaseApi(this.request, (await res.json()).access_token)
   }
 
   /** Deletes every user this admin made; their rows go with them (on delete cascade). */
