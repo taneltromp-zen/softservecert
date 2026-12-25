@@ -44,6 +44,8 @@ export const isProvince = (code) => PROVINCE_CODES.has(code)
 export const REGIONS = [
   ...STATES.map(([code, name]) => [code, name, 'US']),
   ...PROVINCES.map(([code, name]) => [code, `${name}, Canada`, 'CA']),
+  // No rule of ours applies: the technician sets everything by hand.
+  ['ZZ', 'Outside the US and Canada', null],
 ]
 
 // The site's own Canada page, used as the source for provinces not checked line by line.
@@ -150,6 +152,42 @@ const FALLBACK = {
   heat: { days: 14, text: "Up to 14 days if the manufacturer specifies it and the local health department accepts it. Longer needs written approval.", extra: { heatCycle: true } },
 }
 
+// What a heat-treatment machine's next-due date rests on. Printed on the certificate,
+// because most states set no number of days themselves.
+// 'rule' and 'guidance' are offered only where an official text gives the number.
+const NUMBER_FROM = { OH: 'rule', PA: 'rule', QC: 'guidance' }
+// Days after which the rule (or the FDA default) wants a written exception, and the
+// bases that count as one. Pennsylvania's 14 days has no NSF exception. States and
+// provinces that send you to the manual (CT, MA, NC, Canada) have no limit here.
+const LONGER_OK = { PA: ['approval'] }
+const NO_LIMIT = new Set(['CT', 'MA', 'NC', 'VT'])
+
+// Bases to choose from, or [] when the certificate needs none: standard machines, and
+// places where nothing is pre-filled (Vermont asks for daily cleaning).
+export function basisOptions(code, machineType) {
+  const r = ruleFor(code, machineType)
+  if (machineType !== 'heat' || !r || !(r.days > 1)) return []
+  return [NUMBER_FROM[code], 'manual', 'approval', 'nsf'].filter(Boolean)
+}
+
+// The basis to start from: the state rule where it sets the number. An approval or an
+// NSF listing belongs to one place, so only 'manual' survives a change of state.
+export function defaultBasis(code, machineType, current = '') {
+  const options = basisOptions(code, machineType)
+  if (options[0] === 'rule') return 'rule'
+  return current === 'manual' && options.includes('manual') ? 'manual' : ''
+}
+
+// The rule or guidance can't be the basis of more days than it gives.
+export const basisFits = (code, machineType, basis, days) => !['rule', 'guidance'].includes(basis) || days <= ruleFor(code, machineType).days
+
+// The longest interval in days that this basis allows, or null when there is no limit to check.
+export function intervalLimit(code, machineType, basis) {
+  if (!basisOptions(code, machineType).length) return null
+  if (isProvince(code) || NO_LIMIT.has(code)) return null
+  return (LONGER_OK[code] || ['approval', 'nsf']).includes(basis) ? null : ruleFor(code, machineType).days
+}
+
 export function stateName(code) {
   const s = REGIONS.find(([c]) => c === code)
   return s ? s[1] : ''
@@ -228,7 +266,20 @@ export const STATE_TEXT = {
   choose: 'Choose a state or province',
   typeState: 'Type a state or province, e.g. NY or Ontario',
   noMatch: 'No state or province matches',
-  helpState: 'Sets the cleaning interval and adds any fields your state or province asks for. Canadian provinces are listed after the US states.',
+  basisLabel: 'Next due date based on',
+  basis: {
+    rule: 'State rule',
+    guidance: 'MAPAQ guidance',
+    manual: 'Machine manual',
+    approval: 'Written health department approval',
+    nsf: "NSF/ANSI 6 certification of this machine's serial number",
+  },
+  helpBasis: 'Printed on the certificate, so an inspector can see where the number of days comes from.',
+  labelBasisRef: 'Page, letter or certificate number',
+  phBasisRef: 'e.g. Manual p. 24, or letter of 3/2/2026',
+  // cite only where that rule sets the number.
+  pastLimit: (days, limit, cite) => `That is ${days} days after the service. ${cite ? `${cite} allows ${limit} days at most` : `More than ${limit} days usually needs written health department approval`}. Change the date, or choose the approval you have.`,
+  helpState: 'Sets the cleaning interval and adds any fields your state or province asks for. Canadian provinces are listed after the US states. Somewhere else? Type "outside".',
   labelMachineType: 'Machine type',
   typeStandard: 'Standard',
   typeHeat: 'Heat-treatment',
@@ -270,7 +321,13 @@ export const STATE_TEXT = {
   source: 'Source',
   labelHeatCycle: 'Last heat cycle completed',
   helpHeatCycle: 'Date shown on the machine display or log',
-  labelLockout: 'Lockout tested',
+  heatCycleUnknown: "The machine and log don't show it",
+  certHeatCycleUnknown: 'Not shown on machine or log',
+  heatCycleOld: 'This rule asks for a heat cycle every 24 hours, and the last one is more than a day before the service. If that is right, report it under Problems found.',
+  labelLockout: 'Lockout test',
+  // yes/no: certificates issued before 2026-12-25, when the question was "Lockout tested".
+  lockout: { pass: 'Tested, works', fail: 'Tested, failed', untested: 'Not tested', yes: 'Tested', no: 'Not tested' },
+  lockoutFailed: "A failed lockout goes on the certificate as a problem. Say what was wrong and what you did.",
   labelHeatLog: 'Heat-cycle log on site (kept 90 days)',
   labelLabTest: 'Last monthly lab test',
   labelNsf: 'NSF/ANSI 6 listed',
@@ -280,6 +337,7 @@ export const STATE_TEXT = {
   certProvince: 'Province',
   helpNextCa: "From the machine manual or the shop's cleaning plan. No Canadian province sets a number of days in law.",
   certBasisCa: 'Canadian trade record. Not a government form.',
+  certBasisOther: 'Trade record. Not a government form.',
   certType: 'Machine type',
   certRule: 'Cleaning rule',
   shortStandard: 'Standard',

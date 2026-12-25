@@ -172,12 +172,13 @@
     'State': 'Ohio',
     'Machine type': 'Heat-treatment',
     'Last heat cycle': '12/15/2026',
-    'Lockout tested': 'Yes',
+    'Lockout test': 'Tested, works',
     'Heat-cycle log on site': 'Yes',
     'Work performed': 'Old mix drained and thrown away; Taken apart; every part brushed in detergent; Gaskets, O-rings, seals and scraper blades checked; Food-contact parts sanitized; Put back together and lubricated; Brush-clean timer reset',
     'Result': 'Machine left clean and in good order',
     'Service date': '12/15/2026',
     'Next due': '12/29/2026',
+    'Next due date based on': 'State rule',
     'Technician': 'Alex Rivera',
   };
 
@@ -189,13 +190,16 @@
   };
   const LABELS = [
     ['business', 'Issued by'], ['client', 'Client'], ['location', 'Location'],
-    ['machine', 'Machine'], ['usState', 'State or province'], ['machineType', 'Machine type'], ['steps', 'Work performed'], ['result', 'Result'], ['corrective', 'Problems found'], ['techId', 'Technician ID'], ['phone', 'Phone'], ['heatCycle', 'Last heat cycle'], ['lockout', 'Lockout tested'], ['heatLog', 'Heat-cycle log on site'], ['labTest', 'Last lab test'], ['nsf', 'NSF/ANSI 6 listed'], ['operation', 'Type of work'], ['date', 'Service date'],
-    ['nextdue', 'Next due'], ['tech', 'Technician'], ['initials', 'Initials'],
+    ['machine', 'Machine'], ['usState', 'State or province'], ['machineType', 'Machine type'], ['steps', 'Work performed'], ['result', 'Result'], ['corrective', 'Problems found'], ['techId', 'Technician ID'], ['phone', 'Phone'], ['heatCycle', 'Last heat cycle'], ['lockout', 'Lockout test'], ['heatLog', 'Heat-cycle log on site'], ['labTest', 'Last lab test'], ['nsf', 'NSF/ANSI 6 listed'], ['operation', 'Type of work'], ['date', 'Service date'],
+    ['nextdue', 'Next due'], ['intervalBasis', 'Next due date based on'], ['intervalRef', 'Page, letter or certificate number'], ['tech', 'Technician'], ['initials', 'Initials'],
     ['sanitizer', 'Sanitizer'], ['concentration', 'Concentration'], ['contact', 'Contact time'],
     ['temp', 'Temperature'], ['visual', 'Visual check'], ['parts', 'Parts replaced'],
     ['corrective', 'Corrective action'], ['photo', 'Photo'], ['notes', 'Notes'],
   ];
   const OPS = { clean: 'Cleaning', disinfect: 'Sanitizing', full: 'Full strip-down' };
+  // yes/no: certificates issued when the question was "Lockout tested".
+  const LOCKOUT = { pass: 'Tested, works', fail: 'Tested, failed', untested: 'Not tested', yes: 'Tested', no: 'Not tested' };
+  const BASIS = { rule: 'State rule', guidance: 'MAPAQ guidance', manual: 'Machine manual', approval: 'Written health department approval', nsf: "NSF/ANSI 6 certification of this machine's serial number" };
   const VIS = { ok: 'Visually clean', fail: 'Not acceptable' };
 
   const meta = (n) => {
@@ -287,6 +291,10 @@
         if (key === 'operation') v = OPS[v] || v;
         if (key === 'visual') v = VIS[v] || v;
         if (key === 'date' || key === 'nextdue' || key === 'heatCycle' || key === 'labTest') v = usDate(v);
+        if (key === 'heatCycle' && v === 'unknown') v = 'Not shown on machine or log';
+        if (key === 'lockout') v = LOCKOUT[v] || v;
+        if (key === 'intervalBasis') v = BASIS[v] || v;
+        if (key === 'usState' && v === 'ZZ') v = 'Outside the US and Canada';
         if (key === 'machineType') v = v === 'heat' ? 'Heat-treatment' : 'Standard';
         if (key === 'steps') v = String(v).split(',').map((k) => (k === 'other' && f.stepsOther ? `Other: ${f.stepsOther}` : STEP_LABELS[k] || k)).join('; ');
         if (key === 'result') v = v === 'deficient' ? 'Problems found' : 'Machine left clean and in good order';

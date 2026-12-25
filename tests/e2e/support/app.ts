@@ -1,6 +1,7 @@
 // Page objects: one place that knows how the site is laid out, so specs read
 // like what a technician does ("fill the visit", "issue it").
 import type { Page, Locator } from '@playwright/test'
+import { isoDays } from './fixtures'
 
 export type Visit = {
   state?: string
@@ -9,6 +10,9 @@ export type Visit = {
   location?: string
   machine?: string
   tech?: string
+  heatCycle?: string
+  lockout?: 'pass' | 'fail' | 'untested'
+  heatLog?: 'yes' | 'no'
 }
 
 export const OHIO_VISIT: Required<Visit> = {
@@ -18,6 +22,10 @@ export const OHIO_VISIT: Required<Visit> = {
   location: 'Main St 12',
   machine: 'Taylor C709 SN 12345',
   tech: 'Alex Rivera',
+  // Ohio asks for these three on a heat-treatment machine.
+  heatCycle: isoDays(0),
+  lockout: 'pass',
+  heatLog: 'yes',
 }
 
 export class Generator {
@@ -48,6 +56,9 @@ export class Generator {
     if (v.location !== undefined) await this.field(/^Location/).fill(v.location)
     if (v.machine !== undefined) await this.field('Machine / Asset ID').fill(v.machine)
     if (v.tech !== undefined) await this.field('Technician name').fill(v.tech)
+    if (v.heatCycle !== undefined) await this.form.locator('#heatCycle').fill(v.heatCycle)
+    if (v.lockout) await this.form.locator('#lockout').selectOption(v.lockout)
+    if (v.heatLog) await this.form.locator('#heatLog').selectOption(v.heatLog)
   }
 
   /** Draws a short stroke on the signature pad. */

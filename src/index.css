@@ -1049,6 +1049,17 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .rule-box.is-verified .rule-tag { color: var(--stamp); }
 .rule-note, .rule-src { color: var(--muted); }
 .rule-src a { color: var(--stamp); overflow-wrap: anywhere; }
+/* Needs a second look, but doesn't stop the certificate */
+.field-warning {
+  border-left: 3px solid #b42318;
+  background: var(--paper);
+  padding: 8px 12px;
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.field-group > .field-warning { margin: 10px 0 0; }
 .cert-rule { font-size: 0.78rem; color: var(--ink); margin: 10px 0 0; }
 
 /* Type-to-filter state field */
