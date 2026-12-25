@@ -1,5 +1,5 @@
 import { test, expect, isoDays } from './support/fixtures'
-import { Generator, OHIO_VISIT } from './support/app'
+import { Generator, Header, OHIO_VISIT } from './support/app'
 
 test.describe('certificate generator (signed out)', () => {
   test('the preview follows the form as it is filled in', async ({ page, supa }) => {
@@ -293,7 +293,7 @@ test.describe('form checks', () => {
     await expect(gen.section.getByText('4 of your 5 free certificates left.')).toBeVisible()
 
     // The next person on this phone does not issue under the same name.
-    await page.getByRole('button', { name: 'Sign out' }).click()
+    await new Header(page).signOut()
     await expect(gen.field('Technician name')).toHaveValue('')
   })
 

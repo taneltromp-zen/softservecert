@@ -1,8 +1,9 @@
 import { test, expect } from './support/fixtures'
+import { Header } from './support/app'
 import { TEST_USER } from './support/fakeSupabase'
 
 // The header must fit the window in every language, signed in or not.
-const WIDTHS = [861, 960, 1024, 1100, 1200, 1201, 1280, 1440]
+const WIDTHS = [861, 960, 1000, 1001, 1024, 1100, 1280, 1440]
 
 for (const who of ['signed out', 'signed in'] as const) {
   test(`${who}: the header never makes the page wider than the window`, async ({ page, supa }) => {
@@ -15,24 +16,25 @@ for (const who of ['signed out', 'signed in'] as const) {
         await page.setViewportSize({ width, height: 800 })
         const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
         expect(extra, `${path} at ${width}px`).toBeLessThanOrEqual(0)
-        await expect(page.locator('.menu-toggle')).toBeVisible({ visible: width <= 1200 })
+        await expect(page.locator('.menu-toggle')).toBeVisible({ visible: width <= 1000 })
       }
       if (who === 'signed in') {
-        // Even with a long email the header stays inside the page's right edge
-        await page.setViewportSize({ width: 1201, height: 800 })
+        // A long email is cut short inside the account menu
+        await page.setViewportSize({ width: 1001, height: 800 })
+        await new Header(page).openAccountMenu()
         await page.locator('.account-email').evaluate((el) => { el.textContent = 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwww@example.test' })
         const over = await page.evaluate(() => {
-          const inner = document.querySelector('.header-inner')!
-          return document.querySelector('.site-menu')!.getBoundingClientRect().right - (inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight))
+          const list = document.querySelector('#account-list')!
+          return document.querySelector('.account-email')!.getBoundingClientRect().right - list.getBoundingClientRect().right
         })
-        expect(over, `${path}, long email`).toBeLessThanOrEqual(0.5)
+        expect(over, `${path}, long email`).toBeLessThanOrEqual(0)
       }
     }
   })
 }
 
 test('the Menu button opens the whole menu on a small laptop window', async ({ page, signedIn }) => {
-  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.setViewportSize({ width: 960, height: 800 })
   await page.goto('/es')
   await page.locator('.menu-toggle').click()
   await expect(page.locator('.site-menu .nav-link').first()).toBeVisible()

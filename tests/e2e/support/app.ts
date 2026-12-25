@@ -124,8 +124,22 @@ export class Header {
   menuButton() {
     return this.page.getByRole('button', { name: 'Menu' })
   }
+  /** One language button. On a computer, open the list with openLanguages() first. */
   language(code: 'EN' | 'ES' | 'FR' | 'DE') {
-    return this.page.getByRole('group', { name: 'Language' }).getByRole('button', { name: new RegExp(`^${code}`) })
+    return this.page.locator(`.lang-switch button[lang="${code.toLowerCase()}"]`)
+  }
+  async openLanguages() {
+    await this.page.locator('.lang-toggle').click()
+  }
+  /** Computers: opens the account menu. Phones list the same items inside the Menu, so nothing to open. */
+  async openAccountMenu() {
+    const toggle = this.page.locator('.account-toggle')
+    await toggle.waitFor({ state: 'attached' }) // the session loads after the page
+    if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+  }
+  async signOut() {
+    await this.openAccountMenu()
+    await this.page.getByRole('button', { name: 'Sign out' }).click()
   }
   signInButton() {
     return this.page.getByRole('button', { name: 'Sign in', exact: true })
