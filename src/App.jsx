@@ -257,6 +257,16 @@ function SignaturePad({ value, onChange, t, describedBy }) {
 }
 
 const DRAFT_KEY = 'ssc-draft'
+// Set when a confirm link is sent, so opening it leads back to the waiting certificate.
+const CONFIRM_KEY = 'ssc-confirming'
+const cameToConfirm = () => {
+  try {
+    const waiting = window.localStorage.getItem(CONFIRM_KEY) === '1'
+    window.localStorage.removeItem(CONFIRM_KEY)
+    return waiting
+  } catch { return false }
+}
+const backToCertificate = () => setTimeout(() => document.getElementById('generator')?.scrollIntoView(), 0)
 // The technician's own details: the same on every certificate, so they are asked for once.
 const OWN_FIELDS = ['business', 'tech', 'techId', 'initials', 'phone']
 const ownDetails = (f) => Object.fromEntries(OWN_FIELDS.filter((k) => typeof f[k] === 'string' && f[k]).map((k) => [k, f[k]]))
@@ -728,6 +738,10 @@ export default function App({ initialLang } = {}) {
   // Signed in: fill in the technician's own details from their last certificate,
   // and count the free certificates used, so the limit is no surprise at the end.
   const userId = session?.user?.id
+  // Signed in from an email link or Google: the server remembers that this address is confirmed.
+  useEffect(() => {
+    if (userId) supabase.rpc('confirm_my_email').then(() => {}, () => {})
+  }, [userId])
   useEffect(() => {
     setUsed(null)
     if (!userId) return
@@ -751,11 +765,14 @@ export default function App({ initialLang } = {}) {
     setForm((f) => ({ ...f, ...Object.fromEntries([...OWN_FIELDS, 'signature'].map((k) => [k, ''])) }))
     setSaved(null)
     setSigKey((k) => k + 1)
+    setSaveState('idle')
+    setConfirmMail('')
     supabase.auth.signOut()
   }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit
+  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit | confirm | exists
+  const [confirmMail, setConfirmMail] = useState('') // '' | sending | sent | error
   const [pane, setPane] = useState('form')
   const generatorRef = useRef(null)
   useEffect(() => {
@@ -810,7 +827,8 @@ export default function App({ initialLang } = {}) {
       if (event === 'SIGNED_IN' && (window.__sscFromEmail || sessionStorage.getItem('ssc.oauth'))) {
         window.__sscFromEmail = false
         try { sessionStorage.removeItem('ssc.oauth') } catch { /* the session is what matters */ }
-        setPanel('records')
+        if (cameToConfirm()) backToCertificate()
+        else setPanel('records')
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
       }
     })
@@ -821,7 +839,8 @@ export default function App({ initialLang } = {}) {
     if (!session) return
     const hash = window.location.hash
     if (hash !== '#account' && hash !== '#records') return
-    setPanel(hash === '#account' ? 'account' : 'records')
+    if (cameToConfirm()) backToCertificate()
+    else setPanel(hash === '#account' ? 'account' : 'records')
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
   }, [session])
 
@@ -893,7 +912,7 @@ export default function App({ initialLang } = {}) {
         options: { emailRedirectTo: redirectTo },
       })
       if (error) {
-        setSaveState('error')
+        setSaveState(error.code === 'user_already_exists' ? 'exists' : 'error')
         return
       }
       // If email confirmation is required, Supabase returns a user with no session.
@@ -930,6 +949,17 @@ export default function App({ initialLang } = {}) {
       try { sessionStorage.removeItem('ssc.oauth') } catch { /* nothing stored */ }
       setSaveState('error')
     }
+  }
+
+  // Before the first certificate: a link to the address they signed up with.
+  const sendConfirmMail = async () => {
+    setConfirmMail('sending')
+    const { error } = await supabase.auth.signInWithOtp({
+      email: session.user.email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}` },
+    })
+    if (!error) try { window.localStorage.setItem(CONFIRM_KEY, '1') } catch { /* the link then opens My records */ }
+    setConfirmMail(error ? 'error' : 'sent')
   }
 
   const saveCertificate = async () => {
@@ -984,7 +1014,12 @@ export default function App({ initialLang } = {}) {
       .insert({ lang, fields })
       .select('number, code')
       .single()
-    if (error) { setSaveState('error'); return }
+    if (error) {
+      const unconfirmed = /email not confirmed/i.test(error.message || '')
+      setSaveState(unconfirmed ? 'confirm' : 'error')
+      if (unconfirmed && confirmMail !== 'sent') sendConfirmMail()
+      return
+    }
     const verifyUrl = `${window.location.origin}/verify?id=${encodeURIComponent(data.number)}&code=${encodeURIComponent(data.code)}`
     try {
       const dataUrl = await QRCode.toDataURL(verifyUrl, { margin: 1, width: 256, errorCorrectionLevel: 'M' })
@@ -1440,6 +1475,7 @@ export default function App({ initialLang } = {}) {
                           {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
                         </button>
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
+                        {saveState === 'exists' && <p className="save-error" role="alert">{t.accountExists}</p>}
                         {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                   {saveState === 'limit' && (
                     <p className="save-error" role="alert">
@@ -1786,6 +1822,13 @@ export default function App({ initialLang } = {}) {
                     </>
                   )}
                   {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
+                  {session && saveState === 'confirm' && (
+                    <div className="confirm-first" role="alert">
+                      <p className="save-status">{t.confirmFirst}</p>
+                      <p>{confirmMail === 'error' ? t.confirmFailed : confirmMail === 'sent' ? `${t.confirmSent} ${session.user.email}. ${t.confirmThen}` : t.confirmSending}</p>
+                      <button type="button" className="link-btn" onClick={sendConfirmMail} disabled={confirmMail === 'sending'}>{t.confirmAgain}</button>
+                    </div>
+                  )}
                   {session && saveState === 'limit' && (
                     <p className="save-error" role="alert">
                       {t.freeLimitReached} <a href="#pricing">{t.seePricing}</a>

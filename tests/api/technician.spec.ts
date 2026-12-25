@@ -74,6 +74,32 @@ test.describe('certificates', () => {
   })
 })
 
+test.describe('confirming the email before the first certificate', () => {
+  writesOnly()
+
+  test('a password sign-up cannot issue until the email link is opened, then can everywhere', async ({ admin }) => {
+    const user = await admin.createUser('unconfirmed', { confirmed: false })
+    const row = { lang: 'en', fields: FIELDS }
+    const refused = await user.api.insert('certificates', row)
+    expect(refused.status).toBe(400)
+    expect(refused.error?.message).toContain('Email not confirmed')
+    expect((await user.api.rpc<boolean>('confirm_my_email')).data).toBe(false)
+    // Nobody can mark themselves as confirmed.
+    expectDenied(await user.api.insert('confirmed_emails', { user_id: user.id }))
+
+    const fromLink = await admin.openEmailLink(user)
+    expect((await fromLink.rpc<boolean>('confirm_my_email')).data).toBe(true)
+    // The older password session counts now too.
+    expect((await user.api.insert('certificates', row)).status).toBe(201)
+  })
+
+  test('a session from the email link can issue straight away', async ({ admin }) => {
+    const user = await admin.createUser('link', { confirmed: false })
+    const fromLink = await admin.openEmailLink(user)
+    expect((await fromLink.insert('certificates', { lang: 'en', fields: FIELDS })).status).toBe(201)
+  })
+})
+
 test.describe('clients and reminders', () => {
   writesOnly()
 
