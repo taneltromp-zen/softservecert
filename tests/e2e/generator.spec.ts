@@ -57,6 +57,8 @@ test.describe('certificate generator (signed out)', () => {
     await gen.chooseState('Ohio')
     await expect(basis).toHaveValue('rule')
     await gen.chooseState('Texas')
+    await expect(gen.form.locator('.rule-tag')).toContainText('State food code')
+    await expect(gen.certificate).toContainText('25 Tex. Admin. Code § 228.1')
     await expect(gen.field(/^Next due date \*/)).toHaveValue(isoDays(14))
     await expect(basis).toHaveValue('')
     await expect(basis.locator('option', { hasText: 'State rule' })).toHaveCount(0)

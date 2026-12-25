@@ -1245,7 +1245,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .guide-scroll { overflow-x: auto; margin-top: 1rem; }
 .guide-table { min-width: 640px; }
 .guide-table td, .guide-table th { vertical-align: top; }
-.guide-editions { min-width: 0; max-width: 28rem; }
+.guide-editions { min-width: 0; max-width: 46rem; }
 .guide-cta { margin-top: 3rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); }
 .guide-cta h2 { margin-top: 0; }
 .guide .btn { color: var(--paper); }

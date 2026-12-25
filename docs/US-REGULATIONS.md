@@ -1,6 +1,6 @@
 # US regulatory basis for SoftServeCert
 
-Researched 2026-12-16. Sources are official government publications or mirrors of official codes, linked inline. This is a research summary, not legal advice; local health departments enforce these rules and can require more.
+Researched 2026-12-16; every remaining state checked 2026-12-25 (section 2b). Sources are official government publications or mirrors of official codes, linked inline. This is a research summary, not legal advice; local health departments enforce these rules and can require more.
 
 ## Summary
 
@@ -32,24 +32,76 @@ Researched 2026-12-16. Sources are official government publications or mirrors o
 | Massachusetts | M.G.L. c.94 §§ 65G–65U; 105 CMR 500.080–500.083 | Retail shops making soft serve in a freezing/dispensing machine are **frozen-dessert manufacturers** licensed by the local board of health; monthly lab test of a dairy product; clean per manufacturer "at the required frequency". | [Mass.gov guidance](https://www.mass.gov/doc/licensing-and-testing-requirements-for-frozen-desserts/download) · [105 CMR 500.082](https://www.law.cornell.edu/regulations/massachusetts/105-CMR-500-082) |
 | California | Food & Agric. Code § 33704(a), §§ 35011, 35311 | CDFA soft-serve license for anyone serving soft serve in a semi-frozen state for on-premises consumption; mix must come from a licensed plant. | [CDFA licenses](https://www.cdfa.ca.gov/AHFSS/milk_and_dairy_food_safety/Milk_Product_Licenses.html) |
 | North Carolina | 15A NCAC 18A .2600; NCDENR memo 25 Jun 2010 | Frozen-dessert dispensers in food service fall under the food rules; follow manufacturer cleaning procedures; new permits need NSF/ANSI 6 equipment; re-run product is a critical violation. | [NC memo PDF](https://ehs.dph.ncdhhs.gov/faf/docs/foodprot/FrozenDessertDispenser-MOA-MEMO-FINAL.pdf) |
+| Maryland | COMAR 10.15.05.34, 10.15.03.16 | Dispensing freezers in food service facilities are exempt from the frozen-dessert plant rules and must be operated under the food service rules: surfaces cleaned and sanitized after each use, and after 4 hours of continuous use except in holding units at proper temperature. No number for heat treatment. | [10.15.05.34](https://regulations.justia.com/states/maryland/title-10/part-3/subtitle-15/chapter-10-15-05/section-10-15-05-34) · [10.15.03.16](https://regulations.justia.com/states/maryland/title-10/part-3/subtitle-15/chapter-10-15-03/section-10-15-03-16) |
+| Missouri | 19 CSR 20-1.030, frozen dessert license | Food establishments keep frozen-dessert equipment clean and maintained to the manufacturer's specifications, and follow the food code. Which soft-serve shops need the license was not settled. | [Justia mirror](https://regulations.justia.com/states/missouri/title-19/division-20/chapter-1/section-19-csr-20-1-030) |
+| Louisiana | LAC 51:VII-2709, 51:XXIII-2503 | Counter freezers: mix only from an approved plant, run by a food handler. Food-contact surfaces used with potentially hazardous food cleaned at least every 4 hours; no longer interval seen in the section. | [VII-2709](https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-51-SS-VII-2709) · [XXIII-2503](https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-51-SS-XXIII-2503) |
 | Georgia | Ga. Comp. R. & Regs. 40-2-10-.01 | Mix held ≤45°F except in heat-treatment retail soft-serve freezers, which reheat to pasteurization temperature. | [Cornell LII](https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-40-2-10-.01) |
 | New York | Agric. & Markets Law § 71-B | Frozen-dessert manufacturer license is for wholesale; sellers "exclusively at retail" who are not manufacturers are exempt. Retail cleaning falls under the food code (NYS Sanitary Code Part 14 / NYC Health Code). | [NY Senate AGM 71-B](https://www.nysenate.gov/legislation/laws/AGM/71-B) |
 | North Dakota | N.D. Admin. Code 7-03.2-09 | Soft serve is a "frozen dessert"; establishments selling directly to consumers are exempt from licensing. | [ND Legislature PDF](https://ndlegis.gov/prod/acdata/pdf/7-03.2-09.pdf) |
 | Minnesota | MDA guidance | Storefront soft serve sold direct to consumers is under retail food inspection, not a dairy plant permit. | [MDA page](https://www.mda.state.mn.us/food-feed/ice-cream-frozen-dairy-desserts) |
 | Texas | Health & Safety Code ch. 440; 25 TAC ch. 217 | State frozen-dessert manufacturer licensing and sampling by DSHS; retail cleaning under the Texas Food Establishment Rules (25 TAC ch. 228). | [HSC ch. 440](https://statutes.capitol.texas.gov/Docs/HS/htm/HS.440.htm) · [25 TAC § 217.91](https://www.law.cornell.edu/regulations/texas/25-Tex-Admin-Code-SS-217-91) · [DSHS retail food](https://www.dshs.texas.gov/retail-food-establishments) |
 
+## 2b. States checked on 2026-12-25 with no soft-serve rule found
+
+For each state below we read the food code section on cleaning frequency, or the rule that adopts the FDA Food Code and its list of changes. None mentions a soft-serve interval and **none sets a number of days for heat-treatment machines**. A longer interval rests on a cleaning schedule or variance the regulator approves. Most pages were read through a summarising tool, some from mirrors (Cornell LII, Justia), so open the source before quoting it.
+
+| State | Rule | Notes |
+|---|---|---|
+| Alabama | [Ala. Admin. Code r. 420-3-22-.01 (FDA Food Code 2013, 4-602.11)](https://admincode.alaleg.gov/api/rule/420-3-22-.01) |  |
+| Alaska | [18 AAC 31.420](https://regulations.justia.com/states/alaska/title-18/chapter-31/article-4/section-18-aac-31-420) |  |
+| Arizona | [Ariz. Admin. Code R9-8-104 (FDA Food Code 2017, 4-602.11)](https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-8-104) | R3-2-808 adds a rule for shops that make frozen desserts from powdered mix: equipment washed after each use and sanitized before each use. |
+| Colorado | [6 CCR 1010-2.6 (FDA Food Code 2022, 4-602.11)](https://regulations.justia.com/states/colorado/1000/1010/rule-6-ccr-1010-2/section-6-ccr-1010-2-6) |  |
+| Delaware | [16 Del. Admin. Code 4458 (FDA Food Code 2022, 4-602.11)](https://regulations.delaware.gov/api/AdminCode/title16/4458/3d817e17-35d7-42fb-8b77-bafd2e78fdee) |  |
+| District of Columbia | [25-A DCMR § 1901](https://doh.dc.gov/sites/default/files/dc/sites/doh/publication/attachments/subtitle_d%28chapter14-22%29.pdf) | The exceptions are in § 1901.4, not read in detail. |
+| Florida | [Fla. Admin. Code R. 61C-4.010, 5K-4.002 (FDA Food Code 2017, 4-602.11)](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-61C-4-010) | 61C-4.010 for restaurants (DBPR), 5K-4.002 for retail food stores (FDACS); both adopt the 2017 Food Code. |
+| Georgia | [Ga. Comp. R. & Regs. 511-6-1-.05(7)(b)](https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-511-6-1-.05) | The state interpretation manual says equipment refrigerated at 41°F or below need not be cleaned every 4 hours but never less often than every 24 hours. 40-7-1-.21 has the same text for retail food stores. |
+| Hawaii | [Haw. Code R. § 11-50-50](https://www.law.cornell.edu/regulations/hawaii/Haw-Code-R-SS-11-50-50) | The temperature table was garbled in the copy read. |
+| Idaho | [IDAPA 16.02.19 (FDA Food Code 2013, 4-602.11)](https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160219.pdf) |  |
+| Illinois | [77 Ill. Adm. Code 750.110, 785.970 (FDA Food Code 2022, 4-602.11)](https://ilga.gov/ftp/JCAR/AdminCode/077/077007500A01100R.html) | 785.970 exempts retail frozen-dessert establishments from the plant rules and sends them to the food code. |
+| Indiana | [410 IAC 7-26-307](https://www.law.cornell.edu/regulations/indiana/410-IAC-7-26-307) |  |
+| Iowa | [Iowa Admin. Code r. 481-31.1 (FDA Food Code 2017, 4-602.11)](https://www.legis.iowa.gov/docs/iac/chapter/09-30-2026.481.31.pdf) |  |
+| Kansas | [K.A.R. 4-28-8, Kansas Food Code (FDA Food Code, 4-602.11)](https://www.law.cornell.edu/regulations/kansas/K-A-R-4-28-8) | The state's own list of changes shows none for 4-602.11. The section text itself was not opened. |
+| Kentucky | [902 KAR 45:005 (FDA Food Code 2013, 4-602.11)](https://apps.legislature.ky.gov/law/kar/titles/902/045/005/) |  |
+| Maine | [10-144 C.M.R. ch. 200, § 4-602.11](https://regulations.justia.com/states/maine/10/144/chapter-200/chapter-4/section-144-200-4-6) |  |
+| Michigan | [MCL 289.1107, 289.6101 (FDA Food Code 2009, 4-602.11)](https://www.legislature.mi.gov/documents/mcl/pdf/MCL-289-1107.pdf) | The Manufacturing Milk Law exempts licensed retail food establishments (MCL 288.670, 288.671). |
+| Minnesota | [Minn. R. 4626.0845](https://www.law.cornell.edu/regulations/minnesota/Minn-R-4626-0845) |  |
+| Mississippi | [15 Miss. Admin. Code Pt. 13, R. 75-2.1.3 (FDA Food Code, 4-602.11)](https://www.law.cornell.edu/regulations/mississippi/15-Miss-Code-R-SS-13-75-2-1-3) | Adopts "the current revision" of the Food Code. The state frozen dessert rules (Rule 1.1.3) exempt restaurants and similar retail sellers from their permit. |
+| Montana | [ARM 37.110.260 (FDA Food Code 2013, 4-602.11)](https://www.dphhs.mt.gov/assets/publichealth/FCS/RetailFood/FinalRetailRule.pdf) |  |
+| Nebraska | [Neb. Rev. Stat. § 81-2,244.01 (FDA Food Code 2022, 4-602.11)](https://nebraskalegislature.gov/FloorDocs/109/PDF/Slip/LB245.pdf) | LB 245 (2025) moved the state from the 2017 to the 2022 edition. |
+| Nevada | [NAC 446.353](https://www.law.cornell.edu/regulations/nevada/NAC-446-353) |  |
+| New Hampshire | [N.H. Admin. Code He-P 2303.01 (FDA Food Code 2017, 4-602.11)](https://gc.nh.gov/rules/state_agencies/he-p2300.html) | The end of the chapter could not be read (page too long). |
+| New Jersey | [N.J.A.C. 8:24-4.6(f)](https://regulations.justia.com/states/new-jersey/title-8/chapter-24/subchapter-4/section-8-24-4-6/) | Also N.J.A.C. 8:21-7.25 (frozen desserts): multi-use equipment cleaned and sanitized before each use. Whether 8:21-7 covers retail shops was not settled; its definitions do include dispensing freezers. |
+| New Mexico | [7.6.2.8 NMAC (FDA Food Code 2017, 4-602.11)](https://www.srca.nm.gov/parts/title07/07.006.0002.html) | The end of the part could not be read (page too long). |
+| New York | [10 NYCRR 14-1.110](https://regulations.justia.com/states/new-york/title-10/chapter-i/part-14/subpart-14-1/equipment-and-utensil-cleaning-and-sanitation/section-14-1-110) | State Health Department text, not FDA wording: after each use (b), at intervals through the day in continuous use (c). FDA's report says the department has adopted no edition; 2001 is the Department of Agriculture's. NYC Health Code § 81.27(b) sets no hours either. |
+| North Dakota | [N.D. Admin. Code 33-33-04.1 (FDA Food Code 2017, 4-602.11)](https://ndlegis.gov/api/acdata/pdf/33-33-04.1.pdf) |  |
+| Oklahoma | [OAC 310:257-7-83](https://regulations.justia.com/states/oklahoma/title-310/chapter-257/subchapter-7/section-310-257-7-83) | Points to a temperature table in an appendix that was not opened. |
+| Oregon | [OAR 333-150-0000 (FDA Food Code 2022, 4-602.11)](https://oregon.public.law/rules/oar_333-150-0000) | The rule now adopts the 2022 edition; FDA's 2025 report still shows 2013. |
+| Rhode Island | [216-RICR-50-10-1 (FDA Food Code 2022, 4-602.11)](https://rules.sos.ri.gov/Regulations/part/216-50-10-1) |  |
+| South Carolina | [S.C. Code Regs. 61-25.4-602](https://www.law.cornell.edu/regulations/south-carolina/R-61-25-4.602) |  |
+| South Dakota | [ARSD 44:02:07:55](https://sdlegislature.gov/api/Rules/44:02:07:55.html) | 4 hours, with exceptions; the 24-hour row for cold equipment was not confirmed. |
+| Tennessee | [Tenn. Comp. R. & Regs. 1200-23-01-.04(6)(b)](https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-23-01-.04) |  |
+| Texas | [25 Tex. Admin. Code § 228.1 (FDA Food Code 2017, 4-602.11)](https://regulations.justia.com/states/texas/title-25/part-1/chapter-228/subchapter-a/section-228-1) | The "once each day of use" rule in 25 TAC 217.46(l) is for manufacturers. Health & Safety Code § 440.003(6) excludes a frozen desserts retail establishment, so shops follow § 228.1. |
+| Utah | [Utah Admin. Code R392-100-4 (FDA Food Code 2022, 4-602.11)](https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R392-100-4) |  |
+| Virginia | [12VAC5-421-1780, 2VAC5-585-1780](https://law.lis.virginia.gov/admincode/title12/agency5/chapter421/section1780/) | Restaurants (VDH) and retail food stores (VDACS) have the same text. No rule text supports Taylor's 28-day claim. |
+| Washington | [WAC 246-215-04605](https://www.law.cornell.edu/regulations/washington/WAC-246-215-04605) |  |
+| West Virginia | [W. Va. Code R. § 64-17-3 (FDA Food Code 2013, 4-602.11)](https://www.law.cornell.edu/regulations/west-virginia/W-Va-C-S-R-SS-64-17-3) |  |
+| Wisconsin | [Wis. Food Code (ATCP 75 App.) 4-602.11](https://www.law.cornell.edu/regulations/wisconsin/Wis-Admin-Code-SS-ATCP-4-602-11) |  |
+| Wyoming | [Wyo. Food Rule 010-7, § 7-1](https://www.law.cornell.edu/regulations/wyoming/010-7-Wyo-Code-R-SS-7-1) |  |
+
+**Arkansas** is the only state still on the plain FDA default in the generator. Its [frozen dessert rules](https://healthy.arkansas.gov/wp-content/uploads/FrozenDesserts.pdf) (§ VI.B) let retail shops run soft-serve machines on packaged mix under the retail food rules, but the cleaning section of those rules could not be opened.
+
 Manufacturer statement used for context (not a regulation): Taylor says heat-treatment units need cleaning every 14 days, or every 28 days under a Taylor cleaning contract, and that Virginia and North Carolina approved the 28-day cycle for that case ([taylorfreezer.com](https://taylorfreezer.com/health-food-safety/)). No Virginia or North Carolina rule text confirming this was found.
 
 ## 3. All states: Food Code edition in force
 
-From FDA's 2025 adoption report (data to 31 Dec 2025; where a state has several agencies, the most recent edition is shown). "Suppl." = with the 2-year supplement. For every state without a row in section 2, no soft-serve-specific rule was found in this pass, so the general Food Code § 4-602.11 frequency rule as adopted by that state applies.
+From FDA's 2025 adoption report (data to 31 Dec 2025; where a state has several agencies, the most recent edition is shown). "Suppl." = with the 2-year supplement. States without a rule of their own are in section 2b.
 
 | State | Edition | State | Edition | State | Edition |
 |---|---|---|---|---|---|
 | Alabama | 2013 | Kentucky | 2013 | North Dakota | 2017 Suppl. |
 | Alaska | 2005 | Louisiana | 2001 | Ohio | 2022 |
 | Arizona | 2017 | Maine | 2009 Suppl. | Oklahoma | 2017 |
-| Arkansas | 2013 | Maryland | none (own code) | Oregon | 2013 |
+| Arkansas | 2013 | Maryland | none (own code) | Oregon | 2022 (state rule) |
 | California | 2005 (CalCode) | Massachusetts | 2013 | Pennsylvania | 2022 Suppl. |
 | Colorado | 2022 | Michigan | 2009 | Rhode Island | 2022 |
 | Connecticut | 2022 | Minnesota | 2013 Suppl. | South Carolina | 2017 |
@@ -76,7 +128,7 @@ Source: [FDA 2025 Food Code adoption report](https://www.fda.gov/media/195946/do
 
 ## Gaps and next steps
 
-- Not every state's dairy/agriculture code was searched line by line; states not in section 2 may still have frozen-dessert rules in their agriculture code. Worth a second pass for IL, MI, NJ, NY (Sanitary Code Part 14), FL, VA (2VAC5-510, site could not be fetched), WI (ATCP 75, site could not be fetched).
+- Food codes are covered (section 2b). Dairy and agriculture codes were searched but not read line by line in every state. Open: Arkansas's cleaning section, New Jersey 8:21-7 scope, who needs Missouri's license.
 - Local health departments (counties, NYC, Chicago, etc.) can set stricter rules.
 - A food-law attorney should review the certificate wording before marketing it as compliance evidence.
 
