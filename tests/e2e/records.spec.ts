@@ -47,7 +47,7 @@ test.describe('my records (signed in)', () => {
     await expect(gen.field('Machine / Asset ID')).toHaveValue('Taylor B')
     await expect(gen.field('Technician name')).toHaveValue('Alex Rivera')
     await expect(gen.field(/^Date of service/)).toHaveValue(isoDays(0))
-    await expect(gen.field(/^Next due/)).toHaveValue(isoDays(14))
+    await expect(gen.field(/^Next due date \*/)).toHaveValue(isoDays(14))
   })
 
   test('issuing a certificate saves it and gives it a number, code and QR', async ({ page, signedIn }) => {
@@ -98,6 +98,34 @@ test.describe('my records (signed in)', () => {
     await expect(gen.form.getByRole('alert')).toHaveCount(0)
     await gen.issueButton().click()
     await expect(page.getByText(/^Saved as/)).toBeVisible()
+  })
+
+  test('a custom form can carry the state rule', async ({ page, signedIn }) => {
+    await page.goto('/?template=custom')
+    const gen = new Generator(page)
+    // The builder's own buttons name the client and machine fields too, so fill the rest.
+    const { client, machine, location, ...rest } = OHIO_VISIT
+    await gen.fill({ ...rest, lockout: 'fail' })
+    await gen.form.locator('#correctiveCustom').fill('Relay replaced')
+    await gen.sign()
+    await expect(gen.certificate).toContainText('Ohio Adm. Code 3717-1-08.1')
+    await gen.issueButton().click()
+    await expect(page.getByText(/^Saved as/)).toBeVisible()
+    const [insert] = signedIn.requests('POST', '/rest/v1/certificates')
+    const { fields } = insert.body as { fields: Record<string, unknown> }
+    expect(fields).toMatchObject({ template: 'custom', usState: 'OH', machineType: 'heat', heatCycle: isoDays(0), lockout: 'fail', result: 'deficient', corrective: 'Relay replaced' })
+    // This form has no next-due date, so there is no interval to explain.
+    expect(fields).not.toHaveProperty('intervalBasis')
+  })
+
+  test('a repeat visit keeps an approved longer interval and what it is based on', async ({ page, signedIn }) => {
+    signedIn.addCertificate(visit('Taylor A', isoDays(-28), isoDays(0), { usState: 'VA', intervalBasis: 'approval', intervalRef: 'Letter 3/2/2026' }))
+    await page.goto('/')
+    await (await new Records(page).open()).dueItem('Taylor A').getByRole('button', { name: 'Start visit' }).click()
+    const gen = new Generator(page)
+    await expect(gen.form.locator('#nextdue')).toHaveValue(isoDays(28))
+    await expect(gen.form.locator('#intervalBasis')).toHaveValue('approval')
+    await expect(gen.form.locator('#intervalRef')).toHaveValue('Letter 3/2/2026')
   })
 
   test('"Next machine at this client" keeps the client and clears the machine', async ({ page, signedIn }) => {

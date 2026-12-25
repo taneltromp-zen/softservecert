@@ -3,7 +3,7 @@ import { REGIONS as STATES, stateName } from './stateRules'
 
 // Type-to-filter state field (ARIA combobox with a listbox popup).
 // Matches anywhere in the name ("york" finds New York) or the two-letter code ("NY").
-export default function StatePicker({ name, value, onChange, label, placeholder, help, emptyText }) {
+export default function StatePicker({ name, value, onChange, label, listLabel, placeholder, help, emptyText, required = false }) {
   const [text, setText] = useState(null) // null = show the selected state's name
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -73,6 +73,7 @@ export default function StatePicker({ name, value, onChange, label, placeholder,
         aria-activedescendant={activeId}
         aria-describedby={helpId}
         autoComplete="off"
+        required={required}
         placeholder={placeholder}
         value={shown}
         onChange={(e) => { setText(e.target.value); setOpen(true); setActive(0) }}
@@ -82,7 +83,7 @@ export default function StatePicker({ name, value, onChange, label, placeholder,
         onBlur={onBlur}
       />
       {open && (
-        <ul className="combo-list" id={listId} role="listbox" aria-label={label}>
+        <ul className="combo-list" id={listId} role="listbox" aria-label={listLabel}>
           {matches.length === 0 && <li className="combo-empty" role="presentation">{emptyText}</li>}
           {matches.map(([code, name], i) => (
             <li
@@ -96,7 +97,7 @@ export default function StatePicker({ name, value, onChange, label, placeholder,
               onMouseEnter={() => setActive(i)}
             >
               <span>{name}</span>
-              <span className="combo-code">{code}</span>
+              {code !== 'ZZ' && <span className="combo-code">{code}</span>}
             </li>
           ))}
         </ul>

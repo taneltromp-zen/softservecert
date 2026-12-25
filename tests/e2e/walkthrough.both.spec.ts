@@ -74,6 +74,7 @@ test('a technician signs in, issues a signed certificate, finds it again, and an
     expect(supa.certificates[0].fields).toMatchObject({
       business: OHIO_VISIT.business, client: OHIO_VISIT.client, location: OHIO_VISIT.location, machine: OHIO_VISIT.machine, tech: OHIO_VISIT.tech,
       usState: 'OH', machineType: 'heat', date: isoDays(0), nextdue: isoDays(14),
+      heatCycle: isoDays(0), lockout: 'pass', heatLog: 'yes', intervalBasis: 'rule',
       signature: expect.stringMatching(/^data:image\/png;base64,/),
     })
   })
@@ -122,7 +123,7 @@ test('a technician signs in, issues a signed certificate, finds it again, and an
     await expect(inspector.getByText('Record found', { exact: true })).toBeVisible()
     await expect(inspector.locator('#foundNum')).toHaveText(number)
     const fields = inspector.locator('#fields')
-    for (const text of [OHIO_VISIT.business, OHIO_VISIT.client, OHIO_VISIT.location, OHIO_VISIT.machine, OHIO_VISIT.tech, usDate(isoDays(0)), usDate(isoDays(14))]) {
+    for (const text of [OHIO_VISIT.business, OHIO_VISIT.client, OHIO_VISIT.location, OHIO_VISIT.machine, OHIO_VISIT.tech, usDate(isoDays(0)), usDate(isoDays(14)), 'Tested, works', 'State rule']) {
       await expect(fields).toContainText(text)
     }
     const signature = fields.getByAltText('Technician signature')
@@ -149,6 +150,9 @@ test('a repeat visit from a saved record gets its own certificate and QR code', 
     await expect(rec.dueItem(OHIO_VISIT.machine)).toContainText('Overdue by 1 day')
     await rec.dueItem(OHIO_VISIT.machine).getByRole('button', { name: 'Start visit' }).click()
     await expect(gen.field('Machine / Asset ID')).toHaveValue(OHIO_VISIT.machine)
+    // These are checked on every visit, so they don't carry over.
+    await expect(gen.form.locator('#lockout')).toHaveValue('')
+    await gen.fill({ heatCycle: OHIO_VISIT.heatCycle, lockout: OHIO_VISIT.lockout, heatLog: OHIO_VISIT.heatLog })
   })
 
   await test.step('issue the new certificate', async () => {

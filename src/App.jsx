@@ -2,7 +2,7 @@ import { FOOTER_TEXT, HOME, LANG_NAMES, shareLinks, rulePagesFor, guidePagesFor,
 import { useState, useEffect, useRef } from 'react'
 import { translations } from './translations'
 import { supabase } from './supabase'
-import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor, isProvince, otherStepLabel } from './stateRules'
+import { STATE_TEXT as st, ruleFor, stateName, addDays, stepsFor, isProvince, otherStepLabel, basisOptions, defaultBasis, basisFits, intervalLimit } from './stateRules'
 import StatePicker from './StatePicker'
 import QRCode from 'qrcode'
 import { Builder, FieldInput, customRows, loadLayout, DEFAULT_LAYOUT } from './FormBuilder'
@@ -280,8 +280,9 @@ const SAMPLE = {
   usState: 'OH',
   machineType: 'heat',
   heatCycle: '2026-12-15',
-  lockout: 'yes',
+  lockout: 'pass',
   heatLog: 'yes',
+  intervalBasis: 'rule',
   steps: 'drained,brushed,inspected,sanitized,reassembled,brushTimer',
   result: 'ok',
   techId: 'TX-0193',
@@ -396,17 +397,36 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
       </button>
     )
   }
+  const rule = !eu && data.usState ? ruleFor(data.usState, data.machineType) : null
+  const yn = (v) => (v === 'yes' ? st.yes : v === 'no' ? st.no : '')
+  // A required line is shown while it is blank, so it can be picked and filled in.
+  const wanted = (rows) => rows.filter((r) => r && (r[1] || r[2].some((n) => missing.includes(n))))
+  const stateRows = wanted([
+    [isProvince(data.usState) ? st.certProvince : st.certState, stateName(data.usState), ['usState']],
+    rule && [st.certType, data.machineType === 'heat' ? st.shortHeat : st.shortStandard, ['machineType']],
+  ])
+  const basisRows = wanted([
+    rule && basisOptions(data.usState, data.machineType).length > 0 && [st.basisLabel, [st.basis[data.intervalBasis], data.intervalBasis && data.intervalBasis !== 'rule' && data.intervalRef].filter(Boolean).join(' · '), ['intervalBasis', 'intervalRef']],
+  ])
+  const checkRows = rule ? wanted([
+    rule.extra.heatCycle && [st.labelHeatCycle, data.heatCycle === 'unknown' ? st.certHeatCycleUnknown : formatDate(data.heatCycle, lang), ['heatCycle']],
+    rule.extra.lockout && [st.labelLockout, st.lockout[data.lockout], ['lockout']],
+    rule.extra.heatLog && [st.labelHeatLog, yn(data.heatLog), ['heatLog']],
+    rule.extra.labTest && [st.labelLabTest, formatDate(data.labTest, lang), ['labTest']],
+    rule.extra.nsf && [st.labelNsf, yn(data.nsf), ['nsf']],
+  ]) : []
+  const lockoutFailed = Boolean(rule && rule.extra.lockout && data.lockout === 'fail')
+  const deficient = !eu && (lockoutFailed || (!custom && data.result === 'deficient'))
+  const inLayout = (key) => layout.some((f) => f.key === key)
   const usRows = [
     [t.certIssued, data.business, ['business']],
     [t.certClient, data.client, ['client']],
     [t.certLocation, data.location, ['location']],
     [t.certMachine, data.machine, ['machine']],
-    ...(data.usState ? [
-      [isProvince(data.usState) ? st.certProvince : st.certState, stateName(data.usState), ['usState']],
-      [st.certType, data.machineType === 'heat' ? st.shortHeat : st.shortStandard, ['machineType']],
-    ] : []),
+    ...stateRows,
     [t.certService, formatDate(data.date, lang), ['date'], true],
     [t.certNext, formatDate(data.nextdue, lang), ['nextdue'], true],
+    ...basisRows,
     [t.certTech, [data.tech, data.initials].filter(Boolean).join(' · '), ['tech', 'initials']],
     ...(data.techId ? [[st.certTechId, data.techId, ['techId']]] : []),
     ...(data.phone ? [[st.certPhone, data.phone, ['phone']]] : []),
@@ -423,27 +443,26 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
     ...(data.nextdue ? [[t.certNext, formatDate(data.nextdue, lang), ['nextdue'], true]] : []),
     ...(data.notes && !compact ? [[t.certNotes, data.notes, ['notes']]] : []),
   ]
-  const rule = data.usState ? ruleFor(data.usState, data.machineType) : null
-  const yn = (v) => (v === 'yes' ? st.yes : v === 'no' ? st.no : '')
   const stepSet = (data.steps || '').split(',')
   const doneSteps = stepsFor(data.machineType).filter(([k]) => stepSet.includes(k))
   if (otherStepLabel(data)) doneSteps.push(['other', otherStepLabel(data)])
-  const usState = rule ? [
-    rule.extra.heatCycle && [st.labelHeatCycle, formatDate(data.heatCycle, lang), ['heatCycle']],
-    rule.extra.lockout && [st.labelLockout, yn(data.lockout), ['lockout']],
-    rule.extra.heatLog && [st.labelHeatLog, yn(data.heatLog), ['heatLog']],
-    rule.extra.labTest && [st.labelLabTest, formatDate(data.labTest, lang), ['labTest']],
-    rule.extra.nsf && [st.labelNsf, yn(data.nsf), ['nsf']],
-  ].filter((r) => r && r[1]) : []
   const usExtra = [
-    ...usState,
+    ...checkRows,
     [t.certSanitizer, [data.sanitizer, data.concentration, data.contact].filter(Boolean).join(' · '), ['sanitizer', 'concentration', 'contact']],
     [t.certTemp, data.temp, ['temp']],
     [t.certParts, data.parts, ['parts']],
-    [st.labelDeficiency, data.result === 'deficient' ? data.corrective : '', ['corrective']],
+    [st.labelDeficiency, deficient ? data.corrective : '', ['corrective']],
     [t.certPhoto, data.photo, ['photo']],
     [t.certNotes, data.notes, ['notes']],
-  ].filter(([, v]) => v && !compact)
+  ].filter(([, v, names]) => (v || names.some((n) => missing.includes(n))) && !compact)
+
+  const ruleLines = rule && (
+    <>
+      {rule.days === 1 && <p className="cert-rule">{st.certStaffDaily}</p>}
+      <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>
+    </>
+  )
+  const basisLine = eu ? t.certBasis : data.usState === 'ZZ' ? st.certBasisOther : rule && rule.country === 'CA' ? st.certBasisCa : t.certBasis
 
   return (
     <article className={`certificate ${className}`} id={id} aria-label={t.certTitle}>
@@ -457,7 +476,7 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
         </div>
       </header>
       <p className="cert-title">{t.certTitle}</p>
-      {!eu && data.result === 'deficient' && <p className="cert-flag">{st.certDeficient}</p>}
+      {deficient && <p className="cert-flag">{st.certDeficient}</p>}
       <p className="cert-sub">{t.certSub}</p>
 
       {custom ? (
@@ -466,6 +485,12 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
             {[
               ['business', t.certIssued, data.business],
               ...customRows(data, layout, t, BUILDER_TEXT[lang], formatDate, lang).map(([k, label, v, isNum]) => [k, label, v, isNum]),
+              ...(eu ? [] : [
+                ...stateRows,
+                ...(inLayout('nextdue') ? basisRows : []),
+                ...checkRows,
+                ...(lockoutFailed && !inLayout('corrective') ? [[st.labelDeficiency, data.corrective, ['corrective']]] : []),
+              ].map(([label, v, names]) => [names[0], label, v])),
               ['date', t.certService, formatDate(data.date, lang), true],
               ['tech', t.certTech, data.tech],
               ...(onPick && !data.signature ? [['signature', t.labelSignature, '']] : []),
@@ -476,7 +501,8 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
               </div>
             ))}
           </dl>
-          <p className="cert-basis">{t.certBasis}</p>
+          {ruleLines}
+          <p className="cert-basis">{basisLine}</p>
         </>
       ) : eu ? (
         <>
@@ -517,9 +543,8 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
               <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>
             </div>
           )}
-          {rule && rule.days === 1 && <p className="cert-rule">{st.certStaffDaily}</p>}
-          {rule && <p className="cert-rule"><strong>{st.certRule}:</strong> {rule.cite}</p>}
-          <p className="cert-basis">{rule && rule.country === 'CA' ? st.certBasisCa : t.certBasis}</p>
+          {ruleLines}
+          <p className="cert-basis">{basisLine}</p>
         </>
       )}
 
@@ -568,6 +593,8 @@ export default function App({ initialLang } = {}) {
     nsf: '',
     date: '',
     nextdue: '',
+    intervalBasis: '',
+    intervalRef: '',
     tech: '',
     notes: '',
     sanitizer: '',
@@ -610,6 +637,9 @@ export default function App({ initialLang } = {}) {
           // Today's date and the due date it brings are filled in for everyone, so they alone aren't a draft.
           const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k] && k !== 'nextdue' && !(k === 'date' && v === todayIso()))
           if (anything) { setDraftRestored(true); setSigKey((k) => k + 1) }
+          // Drafts from before the basis and the three lockout answers were asked for.
+          if (['yes', 'no'].includes(keep.lockout)) keep.lockout = ''
+          if (!keep.intervalBasis) keep.intervalBasis = defaultBasis(keep.usState, keep.machineType)
           return { ...f, ...keep }
         })
       }
@@ -807,6 +837,10 @@ export default function App({ initialLang } = {}) {
     // Drop state fields that the chosen state and machine type don't use.
     const r = ruleFor(form.usState, form.machineType)
     const stateKeys = ['heatCycle', 'lockout', 'heatLog', 'labTest', 'nsf']
+    const basis = !eu && intervalOptions.length > 0 && form.intervalBasis
+    const unused = (k) => (stateKeys.includes(k) && !(r && r.extra[k]))
+      || (k === 'intervalBasis' && !basis)
+      || (k === 'intervalRef' && (!basis || basis === 'rule'))
     const fields = template === 'custom'
       ? {
           template,
@@ -814,10 +848,13 @@ export default function App({ initialLang } = {}) {
           date: form.date,
           tech: form.tech,
           ...(form.signature ? { signature: form.signature } : {}),
+          ...(eu ? {} : Object.fromEntries(['usState', ...(r ? ['machineType'] : []), ...stateKeys, 'intervalBasis', 'intervalRef']
+            .filter((k) => form[k] && !unused(k)).map((k) => [k, form[k]]))),
+          ...(lockoutFailed ? { result: 'deficient', ...(layout.some((f) => f.key === 'corrective') ? {} : { corrective: form.corrective }) } : {}),
           // Label and value in the technician's order, so the verify page can show fields it doesn't know.
           custom: customRows(form, layout, t, BUILDER_TEXT[lang], formatDate, lang).filter(([, , v]) => v).map(([, label, v]) => [label, v]),
         }
-      : Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && (!stateKeys.includes(k) || (r && r.extra[k])) && (k !== 'stepsOther' || form.steps.split(',').includes('other'))))
+      : Object.fromEntries(Object.entries({ template, ...rest }).filter(([k, v]) => v && (k !== 'machineType' || r) && !unused(k) && (k !== 'stepsOther' || form.steps.split(',').includes('other'))))
     const { data, error } = await supabase
       .from('certificates')
       .insert({ lang, fields })
@@ -865,6 +902,14 @@ export default function App({ initialLang } = {}) {
       const gap = daysBetween(prev.date, prev.nextdue)
       next.nextdue = gap > 0 ? addDays(date, gap) : ''
     }
+    next.intervalBasis = defaultBasis(next.usState, next.machineType)
+    if (keepMachine && basisOptions(next.usState, next.machineType).includes(prev.intervalBasis)) {
+      // Same machine: what its interval rests on, and the interval itself, still hold.
+      next.intervalBasis = prev.intervalBasis
+      next.intervalRef = prev.intervalRef || ''
+      const gap = prev.date && prev.nextdue ? daysBetween(prev.date, prev.nextdue) : 0
+      if (gap > 0 && prev.intervalBasis !== 'rule') next.nextdue = addDays(date, gap)
+    }
     nextdueTouched.current = false
     setForm(next)
     setSaved(null)
@@ -899,13 +944,24 @@ export default function App({ initialLang } = {}) {
         const r = ruleFor(next.usState, next.machineType)
         if (r && next.date) next.nextdue = r.days > 1 ? addDays(next.date, r.days) : ''
       }
+      if (['usState', 'machineType'].includes(name) && value !== f[name]) {
+        next.intervalBasis = defaultBasis(next.usState, next.machineType, f.intervalBasis)
+        if (next.intervalBasis !== 'manual') next.intervalRef = ''
+      }
+      if (name === 'intervalBasis') next.intervalRef = ''
+      if (basisOptions(next.usState, next.machineType).length && next.date && next.nextdue) {
+        const days = daysBetween(next.date, next.nextdue)
+        if (!next.intervalBasis) next.intervalBasis = defaultBasis(next.usState, next.machineType)
+        if (!basisFits(next.usState, next.machineType, next.intervalBasis, days)) next.intervalBasis = ''
+      }
+      // A failed lockout is a problem found, whatever was picked as the result.
+      if (next.lockout === 'fail' && ruleFor(next.usState, next.machineType)?.extra.lockout) next.result = 'deficient'
       return next
     })
   }
   const formRule = ruleFor(form.usState, form.machineType)
 
   const custom = form.template === 'custom'
-
 
   // Empty during pre-rendering and hydration, so the static HTML matches; filled in right after.
   const [origin, setOrigin] = useState('')
@@ -944,12 +1000,27 @@ export default function App({ initialLang } = {}) {
   const b = BUILDER_TEXT[lang]
   const eu = lang !== 'en'
 
+  const lockoutFailed = !eu && Boolean(formRule?.extra.lockout) && form.lockout === 'fail'
+  // A custom form asks what the next-due date rests on only if it has that date.
+  const intervalOptions = eu || (custom && !layout.some((f) => f.key === 'nextdue')) ? [] : basisOptions(form.usState, form.machineType)
+  const interval = form.date && form.nextdue ? daysBetween(form.date, form.nextdue) : 0
+  const limit = intervalOptions.length ? intervalLimit(form.usState, form.machineType, form.intervalBasis) : null
+  const pastLimit = limit && interval > limit ? st.pastLimit(interval, limit, intervalOptions.includes('rule') ? formRule.cite : '') : ''
+  // Only states that ask for a lockout also ask for a cycle every 24 hours.
+  const heatCycleOld = Boolean(formRule?.extra.lockout) && /^\d/.test(form.heatCycle) && form.date && daysBetween(form.heatCycle, form.date) > 1
+
+  // Heat-treatment lines the chosen state asks for, plus what a failed lockout needs.
+  const stateRequired = eu ? [] : [
+    ...['heatCycle', 'lockout', 'heatLog'].filter((k) => formRule?.extra[k]),
+    ...(intervalOptions.length ? ['intervalBasis'] : []),
+    ...(lockoutFailed ? ['corrective'] : []),
+  ]
   // Required fields that are still blank. The certificate marks their lines.
   const required = custom
-    ? ['business', 'date', 'tech', 'signature']
+    ? [...stateRequired, 'business', 'date', 'tech', 'signature']
     : eu
       ? ['client', 'location', 'machine', 'date', 'sanitizer', 'concentration', 'contact', 'temp', 'visual', 'business', 'tech']
-      : ['client', 'location', 'machine', 'date', 'nextdue', 'business', 'tech']
+      : ['client', 'location', 'machine', 'usState', ...stateRequired, 'date', 'nextdue', 'business', 'tech']
   const missing = required.filter((k) => !form[k].trim())
   const [activeField, setActiveField] = useState('')
   // A line on the certificate was chosen: go to its field (on phones, back to the form pane).
@@ -1030,6 +1101,102 @@ export default function App({ initialLang } = {}) {
   const sample = { ...SAMPLE, notes: t.sampleNotes, parts: t.sampleParts || SAMPLE.parts }
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
+
+  const yesNo = (name, label, options = [['yes', st.yes], ['no', st.no]], required = false) => (
+    <div className="field-group">
+      <label htmlFor={name}>{label} {required && <span className="req">*</span>}</label>
+      <select id={name} name={name} value={form[name]} onChange={handleChange} required={required}>
+        <option value="">—</option>
+        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+      </select>
+    </div>
+  )
+  // State, machine type and what that state asks for. Used by the standard and the custom form.
+  const stateFields = (
+    <>
+      <div className="field-group">
+        <StatePicker
+          name="usState"
+          value={form.usState}
+          onChange={(v) => handleChange({ target: { name: 'usState', value: v } })}
+          label={custom ? <>{st.labelState} <span className="optional">{t.optional}</span></> : <>{st.labelState} <span className="req">*</span></>}
+          listLabel={st.labelState}
+          placeholder={st.typeState}
+          help={st.helpState}
+          emptyText={st.noMatch}
+          required={!custom}
+        />
+      </div>
+      {(!custom || formRule) && (
+        <div className="field-group">
+          <label htmlFor="machineType">{st.labelMachineType}</label>
+          <select id="machineType" name="machineType" value={form.machineType} onChange={handleChange}>
+            <option value="heat">{st.typeHeat}</option>
+            <option value="standard">{st.typeStandard}</option>
+          </select>
+          <p className="help-text">{st.helpMachineType}</p>
+        </div>
+      )}
+      {formRule && (
+        <>
+          <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
+            <p className="rule-tag">{formRule.country === 'CA' ? (formRule.verified ? st.ruleVerifiedCa : st.ruleDefaultCa) : (formRule.verified ? st.ruleVerified : st.ruleDefault)} · {formRule.days === 1 ? st.intervalDaily : formRule.days ? st.intervalDays(formRule.days) : st.intervalManual}</p>
+            <p>{formRule.text}</p>
+            {formRule.days === 1 && <p>{st.staffDaily}</p>}
+            {formRule.note && <p className="rule-note">{formRule.note}</p>}
+            <p className="rule-src">{st.source}: <a href={formRule.url} target="_blank" rel="noopener noreferrer">{formRule.cite}</a></p>
+          </div>
+          {formRule.extra.heatCycle && (
+            <div className="field-group">
+              <label htmlFor="heatCycle">{st.labelHeatCycle} <span className="req">*</span></label>
+              <input type="date" id="heatCycle" name="heatCycle" value={form.heatCycle === 'unknown' ? '' : form.heatCycle} onChange={handleChange} disabled={form.heatCycle === 'unknown'} required />
+              <p className="help-text">{st.helpHeatCycle}</p>
+              <label className="check">
+                <input type="checkbox" checked={form.heatCycle === 'unknown'} onChange={(e) => handleChange({ target: { name: 'heatCycle', value: e.target.checked ? 'unknown' : '' } })} />
+                <span>{st.heatCycleUnknown}</span>
+              </label>
+              {heatCycleOld && <p className="field-warning" role="status">{st.heatCycleOld}</p>}
+            </div>
+          )}
+          {formRule.extra.lockout && yesNo('lockout', st.labelLockout, ['pass', 'fail', 'untested'].map((v) => [v, st.lockout[v]]), true)}
+          {lockoutFailed && <p className="field-warning" role="status">{st.lockoutFailed}</p>}
+          {lockoutFailed && custom && !layout.some((f) => f.key === 'corrective') && (
+            <div className="field-group">
+              <label htmlFor="correctiveCustom">{st.labelDeficiency} <span className="req">*</span></label>
+              <input type="text" id="correctiveCustom" name="corrective" value={form.corrective} onChange={handleChange} placeholder={st.phDeficiency} required />
+            </div>
+          )}
+          {formRule.extra.heatLog && yesNo('heatLog', st.labelHeatLog, undefined, true)}
+          {formRule.extra.nsf && yesNo('nsf', st.labelNsf)}
+          {formRule.extra.labTest && (
+            <div className="field-group">
+              <label htmlFor="labTest">{st.labelLabTest}</label>
+              <input type="date" id="labTest" name="labTest" value={form.labTest} onChange={handleChange} />
+            </div>
+          )}
+        </>
+      )}
+    </>
+  )
+  const basisFields = intervalOptions.length > 0 && (
+    <>
+      {pastLimit && <p className="field-warning" role="status">{pastLimit}</p>}
+      <div className="field-group">
+        <label htmlFor="intervalBasis">{st.basisLabel} <span className="req">*</span></label>
+        <select id="intervalBasis" name="intervalBasis" value={form.intervalBasis} onChange={handleChange} required>
+          <option value="">—</option>
+          {intervalOptions.map((k) => <option key={k} value={k} disabled={!basisFits(form.usState, form.machineType, k, interval)}>{st.basis[k]}</option>)}
+        </select>
+        <p className="help-text">{st.helpBasis}</p>
+      </div>
+      {form.intervalBasis && form.intervalBasis !== 'rule' && (
+        <div className="field-group">
+          <label htmlFor="intervalRef">{st.labelBasisRef} <span className="optional">{t.optional}</span></label>
+          <input type="text" id="intervalRef" name="intervalRef" value={form.intervalRef} onChange={handleChange} placeholder={st.phBasisRef} maxLength={120} />
+        </div>
+      )}
+    </>
+  )
 
   return (
     <>
@@ -1294,6 +1461,8 @@ export default function App({ initialLang } = {}) {
                       <Builder layout={layout} setLayout={setLayout} t={t} lang={lang} session={session} />
                       <fieldset className="form-section">
                         <legend>{b.legendFill}</legend>
+                        {!eu && stateFields}
+                        {!eu && basisFields}
                         <div className="field-group">
                           <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
                           <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
@@ -1335,85 +1504,7 @@ export default function App({ initialLang } = {}) {
                       <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
                       <p className="help-text">{t.helpMachine}</p>
                     </div>
-                    {!eu && (
-                      <>
-                        <div className="field-group">
-                          <StatePicker
-                            name="usState"
-                            value={form.usState}
-                            onChange={(v) => handleChange({ target: { name: 'usState', value: v } })}
-                            label={st.labelState}
-                            placeholder={st.typeState}
-                            help={st.helpState}
-                            emptyText={st.noMatch}
-                          />
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="machineType">{st.labelMachineType}</label>
-                          <select id="machineType" name="machineType" value={form.machineType} onChange={handleChange}>
-                            <option value="heat">{st.typeHeat}</option>
-                            <option value="standard">{st.typeStandard}</option>
-                          </select>
-                          <p className="help-text">{st.helpMachineType}</p>
-                        </div>
-                        {formRule && (
-                          <div className={`rule-box${formRule.verified ? ' is-verified' : ''}`} role="status">
-                            <p className="rule-tag">{formRule.country === 'CA' ? (formRule.verified ? st.ruleVerifiedCa : st.ruleDefaultCa) : (formRule.verified ? st.ruleVerified : st.ruleDefault)} · {formRule.days === 1 ? st.intervalDaily : formRule.days ? st.intervalDays(formRule.days) : st.intervalManual}</p>
-                            <p>{formRule.text}</p>
-                            {formRule.days === 1 && <p>{st.staffDaily}</p>}
-                            {formRule.note && <p className="rule-note">{formRule.note}</p>}
-                            <p className="rule-src">{st.source}: <a href={formRule.url} target="_blank" rel="noopener noreferrer">{formRule.cite}</a></p>
-                          </div>
-                        )}
-                        {formRule && formRule.extra.heatCycle && (
-                          <div className="field-group">
-                            <label htmlFor="heatCycle">{st.labelHeatCycle}</label>
-                            <input type="date" id="heatCycle" name="heatCycle" value={form.heatCycle} onChange={handleChange} />
-                            <p className="help-text">{st.helpHeatCycle}</p>
-                          </div>
-                        )}
-                        {formRule && (
-                          <>
-                        {formRule.extra.lockout && (
-                          <div className="field-group">
-                            <label htmlFor="lockout">{st.labelLockout}</label>
-                            <select id="lockout" name="lockout" value={form.lockout} onChange={handleChange}>
-                              <option value="">—</option>
-                              <option value="yes">{st.yes}</option>
-                              <option value="no">{st.no}</option>
-                            </select>
-                          </div>
-                        )}
-                        {formRule.extra.heatLog && (
-                          <div className="field-group">
-                            <label htmlFor="heatLog">{st.labelHeatLog}</label>
-                            <select id="heatLog" name="heatLog" value={form.heatLog} onChange={handleChange}>
-                              <option value="">—</option>
-                              <option value="yes">{st.yes}</option>
-                              <option value="no">{st.no}</option>
-                            </select>
-                          </div>
-                        )}
-                        {formRule.extra.nsf && (
-                          <div className="field-group">
-                            <label htmlFor="nsf">{st.labelNsf}</label>
-                            <select id="nsf" name="nsf" value={form.nsf} onChange={handleChange}>
-                              <option value="">—</option>
-                              <option value="yes">{st.yes}</option>
-                              <option value="no">{st.no}</option>
-                            </select>
-                          </div>
-                        )}
-                            {formRule.extra.labTest && (
-                              <div className="field-group">
-                                <label htmlFor="labTest">{st.labelLabTest}</label>
-                                <input type="date" id="labTest" name="labTest" value={form.labTest} onChange={handleChange} />
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </>
-                    )}
+                    {!eu && stateFields}
                   </fieldset>
 
                   <fieldset className="form-section">
@@ -1430,6 +1521,7 @@ export default function App({ initialLang } = {}) {
                         <p className="help-text">{formRule && formRule.country === 'CA' ? st.helpNextCa : t.helpNext}</p>
                       </div>
                     </div>
+                    {basisFields}
                   </fieldset>
 
                   <fieldset className="form-section">
@@ -1546,13 +1638,13 @@ export default function App({ initialLang } = {}) {
                           <label htmlFor="result">{st.labelResult}</label>
                           <select id="result" name="result" value={form.result} onChange={handleChange}>
                             <option value="">—</option>
-                            <option value="ok">{st.resultOk}</option>
+                            <option value="ok" disabled={lockoutFailed}>{st.resultOk}</option>
                             <option value="deficient">{st.resultDeficient}</option>
                           </select>
                         </div>
-                        {form.result === 'deficient' && (
+                        {(form.result === 'deficient' || lockoutFailed) && (
                           <div className="field-group">
-                            <label htmlFor="correctiveUs">{st.labelDeficiency}</label>
+                            <label htmlFor="correctiveUs">{st.labelDeficiency} {lockoutFailed && <span className="req">*</span>}</label>
                             <input type="text" id="correctiveUs" name="corrective" value={form.corrective} onChange={handleChange} placeholder={st.phDeficiency} />
                           </div>
                         )}

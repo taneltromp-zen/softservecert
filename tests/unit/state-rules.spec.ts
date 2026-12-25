@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { STATES, PROVINCES, REGIONS, ruleFor, stateName, stepsFor, addDays, isProvince, otherStepLabel } from '../../src/stateRules.js'
+import { STATES, PROVINCES, REGIONS, ruleFor, stateName, stepsFor, addDays, isProvince, otherStepLabel, basisOptions, defaultBasis, intervalLimit } from '../../src/stateRules.js'
 
 test.describe('state cleaning rules', () => {
   test('all 50 states and DC are listed once', () => {
@@ -38,7 +38,7 @@ test.describe('state cleaning rules', () => {
 
   test('Canadian provinces and territories are listed after the states, with no clashing codes', () => {
     expect(PROVINCES).toHaveLength(13)
-    expect(new Set(REGIONS.map(([code]) => code)).size).toBe(64)
+    expect(new Set(REGIONS.map(([code]) => code)).size).toBe(65) // 51 + 13 + outside both
     expect(stateName('ON')).toBe('Ontario, Canada')
     expect(isProvince('QC')).toBe(true)
     expect(isProvince('CA')).toBe(false) // California
@@ -58,6 +58,31 @@ test.describe('state cleaning rules', () => {
     expect(ruleFor('QC', 'standard')).toMatchObject({ verified: true, days: 3 })
     expect(ruleFor('QC', 'heat')).toMatchObject({ verified: true, days: 14 })
     expect(ruleFor('MB', 'standard')).toMatchObject({ verified: false, days: null })
+  })
+
+  test('only an official text that gives a number is offered as the basis', () => {
+    const withRule = REGIONS.map(([c]) => c).filter((c) => basisOptions(c, 'heat').includes('rule'))
+    expect(withRule).toEqual(['OH', 'PA'])
+    expect(basisOptions('QC', 'heat')[0]).toBe('guidance')
+    expect(basisOptions('TX', 'heat')).toEqual(['manual', 'approval', 'nsf'])
+    for (const [code, type] of [['OH', 'standard'], ['VT', 'heat'], ['ZZ', 'heat'], ['', 'heat']]) expect(basisOptions(code, type)).toEqual([])
+  })
+
+  test('an approval does not follow the machine into another state', () => {
+    expect(defaultBasis('OH', 'heat', 'manual')).toBe('rule')
+    expect(defaultBasis('TX', 'heat', 'manual')).toBe('manual')
+    expect(defaultBasis('TX', 'heat', 'approval')).toBe('')
+    expect(defaultBasis('TX', 'heat', 'rule')).toBe('')
+  })
+
+  test('interval limits and what lifts them', () => {
+    expect(intervalLimit('OH', 'heat', 'rule')).toBe(14)
+    expect(intervalLimit('OH', 'heat', 'nsf')).toBeNull()
+    expect(intervalLimit('PA', 'heat', 'nsf')).toBe(14)
+    expect(intervalLimit('PA', 'heat', 'approval')).toBeNull()
+    expect(intervalLimit('TX', 'heat', 'manual')).toBe(14)
+    expect(intervalLimit('CT', 'heat', 'manual')).toBeNull()
+    expect(intervalLimit('ON', 'heat', 'manual')).toBeNull()
   })
 
   test('the brush-clean timer step is only for heat-treatment machines', () => {
