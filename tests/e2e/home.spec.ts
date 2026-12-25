@@ -33,6 +33,12 @@ test.describe('home page', () => {
     await expect(page.locator('main')).not.toContainText(/Your logo|Send by email|Hash recorded/)
   })
 
+  test('the terms section that Stripe checkout links to exists', async ({ page }) => {
+    await page.goto('/terms#refund')
+    await expect(page.locator('#refund')).toHaveText('30-day refund')
+    await expect(page.locator('#withdrawal')).toBeVisible()
+  })
+
   test('guide pages end with the free offer, in the home page words', async ({ page }) => {
     for (const [path, name, href] of [
       ['/what-inspectors-look-for', 'Make a free certificate', '/#generator'],
