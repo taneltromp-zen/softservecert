@@ -1,6 +1,8 @@
 // US state cleaning rules for soft-serve and frozen-yogurt machines.
-// Sources and research notes: docs/US-REGULATIONS.md (researched 2026-12-16).
-// States without an entry in VERIFIED fall back to the FDA Food Code default.
+// Sources and research notes: docs/US-REGULATIONS.md (researched 2026-12-16 and 2026-12-25).
+// VERIFIED: states with a rule of their own for soft-serve or frozen-dessert machines.
+// CHECKED: states where the food code was read and no such rule was found.
+// A state in neither falls back to the FDA Food Code default.
 // Text here is English only: the state picker is shown on the English form.
 // Canadian provinces and territories share the picker (PROVINCES, researched
 // 2026-12-21, see docs/CA-REGULATIONS.md). No province sets a soft-serve interval
@@ -9,7 +11,9 @@
 
 export const FDA_CODE_URL = 'https://www.fda.gov/food/retail-food-protection/fda-food-code'
 
-// FDA Food Code edition per state, from FDA's 2025 adoption report.
+// FDA Food Code edition per state, from FDA's 2025 adoption report, or the state rule
+// where that is newer (Oregon). null: the retail rules are the state's own text
+// (New York's Health Department has adopted no edition).
 export const STATES = [
   ['AL', 'Alabama', '2013'], ['AK', 'Alaska', '2005'], ['AZ', 'Arizona', '2017'],
   ['AR', 'Arkansas', '2013'], ['CA', 'California', '2005'], ['CO', 'Colorado', '2022'],
@@ -21,9 +25,9 @@ export const STATES = [
   ['MA', 'Massachusetts', '2013'], ['MI', 'Michigan', '2009'], ['MN', 'Minnesota', '2013'],
   ['MS', 'Mississippi', '2022'], ['MO', 'Missouri', '2009'], ['MT', 'Montana', '2013'],
   ['NE', 'Nebraska', '2022'], ['NV', 'Nevada', '2009'], ['NH', 'New Hampshire', '2017'],
-  ['NJ', 'New Jersey', '2001'], ['NM', 'New Mexico', '2017'], ['NY', 'New York', '2001'],
+  ['NJ', 'New Jersey', '2001'], ['NM', 'New Mexico', '2017'], ['NY', 'New York', null],
   ['NC', 'North Carolina', '2017'], ['ND', 'North Dakota', '2017'], ['OH', 'Ohio', '2022'],
-  ['OK', 'Oklahoma', '2017'], ['OR', 'Oregon', '2013'], ['PA', 'Pennsylvania', '2022'],
+  ['OK', 'Oklahoma', '2017'], ['OR', 'Oregon', '2022'], ['PA', 'Pennsylvania', '2022'],
   ['RI', 'Rhode Island', '2022'], ['SC', 'South Carolina', '2017'], ['SD', 'South Dakota', '1995'],
   ['TN', 'Tennessee', '2009'], ['TX', 'Texas', '2017'], ['UT', 'Utah', '2022'],
   ['VT', 'Vermont', '2001'], ['VA', 'Virginia', '2022'], ['WA', 'Washington', '2017'],
@@ -147,6 +151,102 @@ const VERIFIED = {
   },
 }
 
+// These three have a rule about the machines but no number of days for either type.
+Object.assign(VERIFIED, {
+  MD: {
+    cite: 'COMAR 10.15.05.34, 10.15.03.16',
+    url: 'https://regulations.justia.com/states/maryland/title-10/part-3/subtitle-15/chapter-10-15-05/section-10-15-05-34',
+    standard: { days: 1, text: 'Dispensing freezers in food service follow the food service rules: food-contact surfaces are cleaned and sanitized after each use, and after 4 hours of continuous use unless the unit holds the food at its proper temperature. Clean daily.' },
+    heat: { days: 14, text: "Dispensing freezers in food service follow the food service rules, which set no number for heat-treatment machines. Up to 14 days if the manufacturer specifies it and the local health department accepts it.", extra: { heatCycle: true } },
+  },
+  MO: {
+    cite: '19 CSR 20-1.030',
+    url: 'https://regulations.justia.com/states/missouri/title-19/division-20/chapter-1/section-19-csr-20-1-030',
+    standard: { days: 1, text: "Frozen-dessert equipment must be kept clean and maintained to the manufacturer's specifications, on top of the food code (daily for TCS equipment). A frozen dessert license may be needed." },
+    heat: { days: 14, text: "Frozen-dessert equipment must be kept clean and maintained to the manufacturer's specifications. The rule gives no number of days. A frozen dessert license may be needed.", extra: { heatCycle: true } },
+  },
+  LA: {
+    cite: 'La. Admin. Code tit. 51, §§ VII-2709, XXIII-2503',
+    url: 'https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-51-SS-VII-2709',
+    standard: { days: 1, text: 'Counter freezers may use only mix from an approved plant and must be run by a food handler. Food-contact surfaces used with soft-serve mix are cleaned at least every 4 hours. Clean daily at the very least.' },
+    heat: { days: 14, text: 'Counter freezers may use only mix from an approved plant and must be run by a food handler. The code sets no number for heat-treatment machines. Up to 14 days if the manufacturer specifies it and the local health department accepts it.', extra: { heatCycle: true } },
+  },
+})
+
+// Food codes read on 2026-12-25 that set no interval of their own for soft-serve machines.
+// [cite, url, kind]. 'text': the section on cleaning frequency was read. 'adopts': the
+// state adopts the FDA Food Code and lists no change to 4-602.11. 'hours': read, but the
+// 24-hour row for cold equipment was not confirmed, so the text doesn't mention it.
+const LII = 'https://www.law.cornell.edu/regulations/'
+const JUSTIA = 'https://regulations.justia.com/states/'
+const CHECKED = {
+  AL: ['Ala. Admin. Code r. 420-3-22-.01', 'https://admincode.alaleg.gov/api/rule/420-3-22-.01', 'adopts'],
+  AK: ['18 AAC 31.420', `${JUSTIA}alaska/title-18/chapter-31/article-4/section-18-aac-31-420`, 'text'],
+  AZ: ['Ariz. Admin. Code R9-8-104', `${LII}arizona/Ariz-Admin-Code-SS-R9-8-104`, 'adopts'],
+  CO: ['6 CCR 1010-2.6', `${JUSTIA}colorado/1000/1010/rule-6-ccr-1010-2/section-6-ccr-1010-2-6`, 'adopts'],
+  DE: ['16 Del. Admin. Code 4458', 'https://regulations.delaware.gov/api/AdminCode/title16/4458/3d817e17-35d7-42fb-8b77-bafd2e78fdee', 'adopts'],
+  DC: ['25-A DCMR § 1901', 'https://doh.dc.gov/sites/default/files/dc/sites/doh/publication/attachments/subtitle_d%28chapter14-22%29.pdf', 'hours'],
+  FL: ['Fla. Admin. Code R. 61C-4.010, 5K-4.002', `${LII}florida/Fla-Admin-Code-Ann-R-61C-4-010`, 'adopts'],
+  GA: ['Ga. Comp. R. & Regs. 511-6-1-.05(7)(b)', `${LII}georgia/Ga-Comp-R-Regs-R-511-6-1-.05`, 'text'],
+  HI: ['Haw. Code R. § 11-50-50', `${LII}hawaii/Haw-Code-R-SS-11-50-50`, 'hours'],
+  ID: ['IDAPA 16.02.19', 'https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160219.pdf', 'adopts'],
+  IL: ['77 Ill. Adm. Code 750.110, 785.970', 'https://ilga.gov/ftp/JCAR/AdminCode/077/077007500A01100R.html', 'adopts'],
+  IN: ['410 IAC 7-26-307', `${LII}indiana/410-IAC-7-26-307`, 'text'],
+  IA: ['Iowa Admin. Code r. 481-31.1', 'https://www.legis.iowa.gov/docs/iac/chapter/09-30-2026.481.31.pdf', 'adopts'],
+  KS: ['K.A.R. 4-28-8, Kansas Food Code', `${LII}kansas/K-A-R-4-28-8`, 'adopts'],
+  KY: ['902 KAR 45:005', 'https://apps.legislature.ky.gov/law/kar/titles/902/045/005/', 'adopts'],
+  ME: ['10-144 C.M.R. ch. 200, § 4-602.11', `${JUSTIA}maine/10/144/chapter-200/chapter-4/section-144-200-4-6`, 'text'],
+  MI: ['MCL 289.1107, 289.6101', 'https://www.legislature.mi.gov/documents/mcl/pdf/MCL-289-1107.pdf', 'adopts'],
+  MN: ['Minn. R. 4626.0845', `${LII}minnesota/Minn-R-4626-0845`, 'text'],
+  MS: ['15 Miss. Admin. Code Pt. 13, R. 75-2.1.3', `${LII}mississippi/15-Miss-Code-R-SS-13-75-2-1-3`, 'adopts'],
+  MT: ['ARM 37.110.260', 'https://www.dphhs.mt.gov/assets/publichealth/FCS/RetailFood/FinalRetailRule.pdf', 'adopts'],
+  NE: ['Neb. Rev. Stat. § 81-2,244.01', 'https://nebraskalegislature.gov/FloorDocs/109/PDF/Slip/LB245.pdf', 'adopts'],
+  NV: ['NAC 446.353', `${LII}nevada/NAC-446-353`, 'text'],
+  NH: ['N.H. Admin. Code He-P 2303.01', 'https://gc.nh.gov/rules/state_agencies/he-p2300.html', 'adopts'],
+  NJ: ['N.J.A.C. 8:24-4.6(f)', `${JUSTIA}new-jersey/title-8/chapter-24/subchapter-4/section-8-24-4-6/`, 'text'],
+  NM: ['7.6.2.8 NMAC', 'https://www.srca.nm.gov/parts/title07/07.006.0002.html', 'adopts'],
+  NY: ['10 NYCRR 14-1.110', `${JUSTIA}new-york/title-10/chapter-i/part-14/subpart-14-1/equipment-and-utensil-cleaning-and-sanitation/section-14-1-110`,
+    'Food-contact surfaces are washed, rinsed and sanitized after each use, and equipment in continuous use is cleaned at intervals through the day. Clean daily at the very least. New York City has its own Health Code (Article 81).'],
+  ND: ['N.D. Admin. Code 33-33-04.1', 'https://ndlegis.gov/api/acdata/pdf/33-33-04.1.pdf', 'adopts'],
+  OK: ['OAC 310:257-7-83', `${JUSTIA}oklahoma/title-310/chapter-257/subchapter-7/section-310-257-7-83`, 'hours'],
+  OR: ['OAR 333-150-0000', 'https://oregon.public.law/rules/oar_333-150-0000', 'adopts'],
+  RI: ['216-RICR-50-10-1', 'https://rules.sos.ri.gov/Regulations/part/216-50-10-1', 'adopts'],
+  SC: ['S.C. Code Regs. 61-25.4-602', `${LII}south-carolina/R-61-25-4.602`, 'text'],
+  SD: ['ARSD 44:02:07:55', 'https://sdlegislature.gov/api/Rules/44:02:07:55.html', 'hours'],
+  TN: ['Tenn. Comp. R. & Regs. 1200-23-01-.04(6)(b)', `${LII}tennessee/Tenn-Comp-R-Regs-1200-23-01-.04`, 'text'],
+  TX: ['25 Tex. Admin. Code § 228.1', `${JUSTIA}texas/title-25/part-1/chapter-228/subchapter-a/section-228-1`, 'adopts'],
+  UT: ['Utah Admin. Code R392-100-4', `${LII}utah/Utah-Admin-Code-R392-100-4`, 'adopts'],
+  VA: ['12VAC5-421-1780, 2VAC5-585-1780', 'https://law.lis.virginia.gov/admincode/title12/agency5/chapter421/section1780/', 'text'],
+  WA: ['WAC 246-215-04605', `${LII}washington/WAC-246-215-04605`, 'text'],
+  WV: ['W. Va. Code R. § 64-17-3', `${LII}west-virginia/W-Va-C-S-R-SS-64-17-3`, 'adopts'],
+  WI: ['Wis. Food Code (ATCP 75 App.) 4-602.11', `${LII}wisconsin/Wis-Admin-Code-SS-ATCP-4-602-11`, 'text'],
+  WY: ['Wyo. Food Rule 010-7, § 7-1', `${LII}wyoming/010-7-Wyo-Code-R-SS-7-1`, 'text'],
+}
+
+// Rules that adopt the Food Code without naming an FDA edition.
+const NO_EDITION = new Set(['KS', 'MS'])
+
+function checkedRule([code, name, edition], kind) {
+  const [cite, url, how] = CHECKED[code]
+  const daily = how === 'text' || how === 'adopts'
+    ? `Daily cleaning: soft-serve mix needs temperature control, and ${name}'s food code allows 24 hours at 41°F or below, 4 hours otherwise.`
+    : how === 'hours'
+      ? `${name}'s food code asks for cleaning at least every 4 hours in use, less often only in the cases it lists. Clean daily at the very least.`
+      : how
+  const heat = `${name}'s food code sets no number of days for heat-treatment machines. ${FALLBACK.heat.text}`
+  return {
+    verified: false,
+    checked: true,
+    country: 'US',
+    cite: how === 'adopts' ? `${cite} (${NO_EDITION.has(code) ? 'FDA Food Code' : `FDA Food Code ${edition}`}, 4-602.11)` : cite,
+    url,
+    days: FALLBACK[kind].days,
+    text: kind === 'heat' ? heat : daily,
+    extra: FALLBACK[kind].extra || {},
+    note: 'We found no soft-serve rule in this code. Your local health department may set more.',
+  }
+}
+
 const FALLBACK = {
   standard: { days: 1, text: 'Daily cleaning: soft-serve mix needs temperature control, and the FDA Food Code (4-602.11) allows 24 hours for equipment held at 41°F or below.' },
   heat: { days: 14, text: "Up to 14 days if the manufacturer specifies it and the local health department accepts it. Longer needs written approval.", extra: { heatCycle: true } },
@@ -220,6 +320,7 @@ export function ruleFor(code, machineType) {
   if (v) {
     return { verified: true, country: 'US', cite: v.cite, url: v.url, ...v[kind], extra: v[kind].extra || {} }
   }
+  if (CHECKED[code]) return checkedRule(s, kind)
   return {
     verified: false,
     country: 'US',
@@ -284,6 +385,7 @@ export const STATE_TEXT = {
   typeHeat: 'Heat-treatment',
   helpMachineType: 'Heat-treatment machines pasteurize the mix in the machine once a day, e.g. Taylor C709.',
   ruleVerified: 'State rule',
+  ruleChecked: 'State food code',
   ruleDefault: 'FDA default',
   ruleVerifiedCa: 'Provincial rule',
   ruleDefaultCa: 'Canada default',
