@@ -167,3 +167,16 @@ test.describe('send-reminders dry run', () => {
     expect((await tech.api.select('reminders')).data).toEqual([])
   })
 })
+
+test.describe('form step totals', () => {
+  writesOnly()
+
+  test('anyone can add to a known step, and nobody can read or write the totals', async ({ anon, tech }) => {
+    expect((await anon.rpc('count_form_step', { p_step: 'seen', p_phone: true })).status).toBe(204)
+    expect((await tech.api.rpc('count_form_step', { p_step: 'not-a-step', p_phone: true })).status).toBe(204)
+    for (const api of [anon, tech.api]) {
+      expectDenied(await api.select('form_step_counts'))
+      expectDenied(await api.insert('form_step_counts', { step: 'seen', phone: true, total: 99 }))
+    }
+  })
+})

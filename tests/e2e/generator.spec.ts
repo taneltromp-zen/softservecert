@@ -44,7 +44,7 @@ test.describe('certificate generator (signed out)', () => {
     await expect(gen.certificate).toContainText('Canadian trade record')
 
     await gen.chooseState('Ontario')
-    await gen.form.locator('#machineType').selectOption('standard')
+    await gen.choose('machineType', 'standard')
     await expect(gen.form.getByRole('status')).toContainText('set it from the machine manual')
     await expect(gen.certificate).not.toContainText('Daily cleaning by the operator')
     await expect(gen.certificate).toContainText('O. Reg. 493/17')
@@ -68,7 +68,7 @@ test.describe('certificate generator (signed out)', () => {
     await expect(gen.certificate).toContainText('Machine manual · p. 24')
 
     // Standard machines have no such question.
-    await gen.form.locator('#machineType').selectOption('standard')
+    await gen.choose('machineType', 'standard')
     await expect(basis).toHaveCount(0)
   })
 
@@ -95,12 +95,12 @@ test.describe('certificate generator (signed out)', () => {
     await page.goto('/#generator')
     const gen = new Generator(page)
     await gen.fill(OHIO_VISIT)
-    await gen.form.locator('#result').selectOption('ok')
-    await gen.form.locator('#lockout').selectOption('fail')
-    await expect(gen.form.locator('#result')).toHaveValue('deficient')
+    await gen.choose('result', 'ok')
+    await gen.choose('lockout', 'fail')
+    await expect(gen.option('result', 'deficient')).toBeChecked()
     await expect(gen.certificate).toContainText('PROBLEMS FOUND')
     await expect(gen.section.locator('.missing-note')).toContainText('1 required line is still blank')
-    await gen.form.locator('#correctiveUs').fill('Relay replaced')
+    await gen.form.locator('#corrective').fill('Relay replaced')
     await expect(gen.section.locator('.missing-note')).toHaveText('Every required line is filled in.')
   })
 
@@ -129,9 +129,9 @@ test.describe('certificate generator (signed out)', () => {
   test('a deficient result asks what was wrong', async ({ page, supa }) => {
     await page.goto('/#generator')
     const gen = new Generator(page)
-    await expect(gen.form.locator('#correctiveUs')).toHaveCount(0)
-    await gen.form.locator('#result').selectOption('deficient')
-    await expect(gen.form.locator('#correctiveUs')).toBeVisible()
+    await expect(gen.form.locator('#corrective')).toHaveCount(0)
+    await gen.choose('result', 'deficient')
+    await expect(gen.form.locator('#corrective')).toBeVisible()
   })
 
   test('"Other" work can be ticked and described, and shows on the certificate', async ({ page, supa }) => {
@@ -151,7 +151,7 @@ test.describe('certificate generator (signed out)', () => {
     await page.goto('/#generator')
     const gen = new Generator(page)
     const note = gen.section.locator('.missing-note')
-    await expect(note).toContainText('7 required lines are still blank')
+    await expect(note).toContainText('9 required lines are still blank')
     await gen.certificate.getByRole('button', { name: 'Client: Add' }).click()
     await expect(gen.field('Client name')).toBeFocused()
     await expect(gen.certificate.locator('.is-active')).toContainText('Client')
@@ -190,21 +190,27 @@ test.describe('certificate generator (signed out)', () => {
     await expect(gen.field('Machine / Asset ID')).toHaveValue('Carpigiani 191')
     await expect(gen.certificate.locator('.cert-signature img')).toBeVisible()
 
+    // Clearing can be undone.
     await page.getByRole('button', { name: 'Clear the form' }).click()
     await expect(gen.field('Client name')).toHaveValue('')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(gen.field('Client name')).toHaveValue('Frosty Cones')
+    await expect(gen.certificate.locator('.cert-signature img')).toBeVisible()
+    await page.reload()
+    await page.getByRole('button', { name: 'Clear the form' }).click()
     await page.reload()
     await expect(page.getByText('We brought back the certificate you were filling in.')).toHaveCount(0)
   })
 
   test('technician fields stay on one line when a label wraps', async ({ page, supa }) => {
     // Narrow enough that "Technician initials" takes two lines, wide enough for three columns.
-    await page.setViewportSize({ width: 900, height: 900 })
+    await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/#generator')
     const { form } = new Generator(page)
     await expect(form.locator('#techId')).toBeVisible()
     // Read in one go: the page may still be scrolling to #generator.
     const { heights, tops } = await form.evaluate((el) => {
-      const ids = ['techId', 'initialsUs', 'phone']
+      const ids = ['techId', 'initials', 'phone']
       return {
         heights: ids.map((id) => el.querySelector(`label[for="${id}"]`)!.getBoundingClientRect().height),
         tops: ids.map((id) => el.querySelector(`#${id}`)!.getBoundingClientRect().top),
@@ -217,9 +223,100 @@ test.describe('certificate generator (signed out)', () => {
   test('"Build from scratch" shows the field builder', async ({ page, supa }) => {
     await page.goto('/#generator')
     const gen = new Generator(page)
-    await gen.form.locator('#template').selectOption('custom')
+    await gen.form.getByRole('button', { name: 'Build your own form' }).click()
     await expect(gen.field(/^Your business name/)).toBeVisible()
     await expect(gen.form.getByRole('button', { name: /add/i }).first()).toBeVisible()
+  })
+})
+
+test.describe('form checks', () => {
+  test('dates that cannot be true are named and not issued', async ({ page, signedIn }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill(OHIO_VISIT)
+    await gen.field(/^Next due date \*/).fill(isoDays(-1))
+    await expect(gen.error('nextdue')).toHaveCount(0) // not while still typing
+    await gen.field(/^Next due date \*/).blur()
+    await expect(gen.error('nextdue')).toHaveText(/before the date of service/)
+    await expect(gen.section.locator('.missing-note')).toHaveText("1 date can't be right. Correct it in the form.")
+    await gen.issueButton().click()
+    await expect(gen.field(/^Next due date \*/)).toBeFocused()
+
+    await gen.field(/^Next due date \*/).fill(isoDays(14))
+    await gen.field(/^Date of service/).fill(isoDays(2))
+    await gen.issueButton().click()
+    await expect(gen.error('date')).toHaveText(/in the future/)
+    expect(signedIn.requests('POST', '/rest/v1/certificates')).toHaveLength(0)
+
+    await gen.field(/^Date of service/).fill(isoDays(0))
+    await gen.issueButton().click()
+    await expect(page.getByText(/^Saved as/)).toBeVisible()
+  })
+
+  test('issuing a blank form names every blank field, and each error goes once it is filled', async ({ page, signedIn }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await expect(gen.form.locator('.field-error')).toHaveCount(0)
+    await gen.issueButton().click()
+    await expect(gen.form.locator('.field-error')).toHaveCount(9)
+    const client = gen.field('Client name')
+    await expect(client).toBeFocused()
+    await expect(client).toHaveAttribute('aria-invalid', 'true')
+    await expect(client).toHaveAccessibleDescription(/Enter the client's business name/)
+    await client.fill('Sweet Scoops')
+    await expect(gen.error('client')).toHaveCount(0)
+    await expect(gen.error('steps')).toHaveText('Tick at least one thing you did.')
+    await gen.form.getByRole('checkbox', { name: 'Other' }).check()
+    await expect(gen.error('steps')).toHaveCount(0)
+    await expect(gen.error('stepsOther')).toBeVisible()
+  })
+
+  test('a new certificate starts empty but keeps the technician', async ({ page, signedIn }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill(OHIO_VISIT)
+    await gen.sign()
+    await gen.issueButton().click()
+    await page.getByRole('button', { name: 'Start a new certificate' }).click()
+    await expect(gen.field('Client name')).toBeFocused()
+    await expect(gen.field('Client name')).toHaveValue('')
+    await expect(gen.field('Machine / Asset ID')).toHaveValue('')
+    await expect(gen.certificate.locator('.cert-signature')).toHaveCount(0)
+    await expect(gen.field('Technician name')).toHaveValue(OHIO_VISIT.tech)
+    await gen.issueButton().click()
+    expect(signedIn.certificates).toHaveLength(1)
+
+    // After a reload they come from the last certificate, and are no draft.
+    await page.reload()
+    await expect(gen.field('Your business name')).toHaveValue(OHIO_VISIT.business)
+    await expect(page.getByText('We brought back the certificate')).toHaveCount(0)
+    await expect(gen.section.getByText('4 of your 5 free certificates left.')).toBeVisible()
+
+    // The next person on this phone does not issue under the same name.
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await expect(gen.field('Technician name')).toHaveValue('')
+  })
+
+  test('the free limit is shown before the form is filled in', async ({ page, signedIn }) => {
+    for (let i = 0; i < 5; i++) signedIn.addCertificate({ client: `Client ${i}` })
+    await page.goto('/#generator')
+    await expect(new Generator(page).section.locator('.free-line')).toContainText("You've used your 5 free certificates.")
+  })
+
+  test('old template links open the extra details', async ({ page, supa }) => {
+    await page.goto('/?template=detailed')
+    const gen = new Generator(page)
+    await gen.field(/^Temperature check/).fill('38°F')
+    await expect(gen.certificate).toContainText('38°F')
+  })
+
+  test('steps are counted once, without anything that was typed', async ({ page, supa }) => {
+    await page.goto('/#generator')
+    const gen = new Generator(page)
+    await gen.fill({ client: 'Secret Client', location: 'Secret Street', tech: 'Secret Name' })
+    await expect.poll(() => supa.formSteps.map((s) => s.p_step).sort()).toEqual(['client', 'details', 'seen'])
+    expect(JSON.stringify(supa.formSteps)).not.toContain('Secret')
+    expect(Object.keys(supa.formSteps[0]).sort()).toEqual(['p_phone', 'p_step'])
   })
 })
 
@@ -227,7 +324,7 @@ test.describe('EU hygiene record', () => {
   test('German page shows the operation choice and no US state picker', async ({ page, supa }) => {
     await page.goto('/de#generator')
     const gen = new Generator(page)
-    await expect(gen.form.locator('#operation')).toBeVisible()
+    await expect(gen.option('operation', 'clean')).toBeVisible()
     await expect(gen.form.getByRole('combobox', { name: 'State' })).toHaveCount(0)
     await gen.field(/^Name des Kunden/).fill('Eiscafé Venezia')
     await expect(gen.certificate).toContainText('Eiscafé Venezia')

@@ -57,6 +57,8 @@ export class FakeSupabase {
   qrImages = new Map<string, Buffer>() // certificate-qr path -> the PNG the app uploaded
   /** Paid according to the server; the session stored in the browser still says unpaid. */
   paid = false
+  /** Form steps the app counted, in order. */
+  formSteps: { p_step: string; p_phone: boolean }[] = []
   calls: Call[] = []
   unhandled: string[] = []
   /** Set to make one table answer with an error (e.g. to test error states). */
@@ -140,6 +142,11 @@ export class FakeSupabase {
       return json(200, hit ? [{ number: hit.number, lang: hit.lang, fields: hit.fields, created_at: hit.created_at }] : [])
     }
 
+    if (p === '/rest/v1/rpc/count_form_step') {
+      this.formSteps.push(body as { p_step: string; p_phone: boolean })
+      return json(204, undefined)
+    }
+
     // Tables
     const table = /^\/rest\/v1\/(\w+)$/.exec(p)?.[1]
     if (table) {
@@ -161,7 +168,7 @@ export class FakeSupabase {
             },
           })
         }
-        return json(200, rows, wantCount ? { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` } : {})
+        return json(200, rows, wantCount ? { 'access-control-expose-headers': 'content-range', 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` } : {})
       }
       if (req.method() === 'POST') {
         const items = (Array.isArray(body) ? body : [body]) as Record<string, unknown>[]
