@@ -327,6 +327,7 @@ section { padding: 88px 0; }
 }
 
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.free-note { margin-top: 12px; }
 
 /* The clipboard: the one bold object on the page */
 .hero-board { perspective: 1400px; }
@@ -531,24 +532,6 @@ section { padding: 88px 0; }
 .cert-verify-title { font-weight: 700; }
 .cert-verify-sub { color: var(--muted); font-size: 0.9em; margin-bottom: 8px; }
 
-.cert-chain {
-  font-size: 0.82em;
-  color: var(--pass);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.cert-chain .dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--pass);
-  margin-right: 6px;
-  vertical-align: 1px;
-}
-
-.cert-chain-note { font-size: 0.75em; color: var(--muted); margin-top: 4px; }
 
 /* Draft lines are live: each one opens its field, and the field being filled lights its line.
    Every mark is inside "screen", so a printed draft stays plain paper. */
@@ -1220,6 +1203,10 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 
 /* Pricing: what the trial buttons do */
 .price-note { text-align: center; margin-top: 16px; }
+.price-start { text-align: center; margin-bottom: 28px; }
+.price-start .help-text { margin-top: 8px; }
+.closing { text-align: center; }
+.closing .subtitle { margin-left: auto; margin-right: auto; }
 
 /* Draft brought back from this browser */
 .draft-restored {
@@ -1279,6 +1266,8 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .founder-note blockquote { font-family: var(--serif); font-size: 1.2rem; line-height: 1.4; }
 .founder-note figcaption { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
 .proof-link { color: var(--stamp); font-weight: 600; text-underline-offset: 3px; }
+.rules-note { margin-top: 32px; }
+.rules-note p { margin-top: 8px; }
 .proof-link:focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
 
 

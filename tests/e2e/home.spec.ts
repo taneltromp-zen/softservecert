@@ -20,13 +20,34 @@ test.describe('home page', () => {
     const prices = pricing.locator('.price')
     await expect(prices.first()).toContainText('$29')
     await expect(prices.nth(1)).toContainText('$49')
-    await expect(pricing.getByRole('link', { name: 'First 5 free, then $29/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
-    await expect(pricing.getByRole('link', { name: 'First 5 free, then $49/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+    await expect(pricing.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+    await expect(pricing.getByRole('link', { name: 'Choose monthly, $49' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+  })
+
+  test('the free offer opens the form, not a payment page', async ({ page, supa }) => {
+    await page.goto('/')
+    const free = page.getByRole('link', { name: 'Make a free certificate' })
+    await expect(free).toHaveCount(3)
+    for (const link of await free.all()) await expect(link).toHaveAttribute('href', '#generator')
+    await expect(page.locator('#pricing')).toContainText('30-day refund')
+    await expect(page.locator('main')).not.toContainText(/Your logo|Send by email|Hash recorded/)
+  })
+
+  test('guide pages end with the free offer, in the home page words', async ({ page }) => {
+    for (const [path, name, href] of [
+      ['/what-inspectors-look-for', 'Make a free certificate', '/#generator'],
+      ['/es/que-buscan-los-inspectores', 'Crear un certificado gratis', '/es#generator'],
+      ['/fr/ce-que-recherchent-les-inspecteurs', 'Créer un certificat gratuit', '/fr#generator'],
+      ['/de/was-inspektoren-pruefen', 'Kostenlose Bescheinigung erstellen', '/de#generator'],
+    ]) {
+      await page.goto(path)
+      await expect(page.getByRole('link', { name })).toHaveAttribute('href', href)
+    }
   })
 
   test('a price button goes to Stripe checkout, not to sign-in', async ({ page, supa }) => {
     await page.goto('/')
-    await expect(page.getByRole('link', { name: 'First 5 free, then $29/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
+    await expect(page.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
   })
 
   test('signed in, account and records stay in header dialogs and the price is the button', async ({ page, signedIn }) => {
@@ -45,8 +66,8 @@ test.describe('home page', () => {
 
     await page.goto('/#pricing')
     const pricing = page.locator('#pricing')
-    await expect(pricing.getByRole('link', { name: 'Continue for $29/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
-    await expect(pricing.getByRole('link', { name: 'Continue for $49/mo' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+    await expect(pricing.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/6oUcN7fae39W6DHeNI7bW01/)
+    await expect(pricing.getByRole('link', { name: 'Choose monthly, $49' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
     await expect(pricing.getByText('Add a card')).toHaveCount(0)
     await expect(pricing).toContainText('first 5 certificates are free')
   })
