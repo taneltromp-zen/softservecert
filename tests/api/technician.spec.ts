@@ -2,6 +2,7 @@
 // sees another's data. These tests create users and rows, so they only run on
 // a local or branch project (API_SERVICE_ROLE_KEY set, not production).
 import { test, expect, expectDenied, writesOnly } from './support/fixtures'
+import { env } from './support/env'
 
 type Cert = { number: string; code: string; lang: string; fields: Record<string, unknown>; owner_id: string; created_at: string }
 
@@ -50,7 +51,8 @@ test.describe('certificates', () => {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
     const up = await tech.api.upload('certificate-qr', name, png, 'image/png')
     expect(up.status, JSON.stringify(up.error)).toBe(200)
-    expect((await anon.download('public/certificate-qr', name)).ok()).toBe(true)
+    // The address the app and the verify page use.
+    expect((await anon.request.get(`${env.url}/storage/v1/object/public/certificate-qr/${name}`)).status()).toBe(200)
     const list = await anon.list('certificate-qr')
     if (list.ok) expect(list.data).toEqual([])
   })
