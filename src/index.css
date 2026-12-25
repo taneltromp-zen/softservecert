@@ -328,6 +328,20 @@ section { padding: 88px 0; }
 }
 
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  color: var(--stamp);
+  font: 600 1rem/1.2 var(--sans);
+  text-decoration: none;
+}
+.hero-demo svg { flex: none; }
+.hero-demo span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.hero-demo:hover { color: var(--stamp-deep); }
+/* Let the row reach into the grid gap so the demo link stays beside the buttons */
+@media (min-width: 961px) { .hero-actions { margin-right: -48px; } }
 .free-note { margin-top: 12px; }
 
 /* The clipboard: the one bold object on the page */

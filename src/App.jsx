@@ -617,6 +617,8 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
   )
 }
 
+const DEMO_VIDEO_URL = 'https://youtu.be/-1uAminbS5o'
+
 export default function App({ initialLang } = {}) {
   const [form, setForm] = useState({
     template: 'standard',
@@ -1546,6 +1548,10 @@ export default function App({ initialLang } = {}) {
               <div className="hero-actions">
                 <a href="#generator" className="btn">{t.heroCtaGen}</a>
                 <a href={verifyLink(sampleNum)} className="btn btn-quiet">{t.heroCtaSample}</a>
+                <a href={DEMO_VIDEO_URL} className="hero-demo" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M9.75 7.75v8.5l6.75-4.25z" fill="currentColor" /></svg>
+                  <span>{t.heroCtaDemo}</span>
+                </a>
               </div>
               <p className="help-text free-note">{t.freeNote}</p>
             </div>
