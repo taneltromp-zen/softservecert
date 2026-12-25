@@ -2,7 +2,7 @@
 // Plain crawlable links: product sections, the cleaning rules for the visitor's
 // language, the four language versions, and share links that need no scripts.
 export const SITE = 'https://softservecert.com'
-export const CONTACT = 'info@softservecert.com'
+export const CONTACT = 'daniel@softservecert.com'
 export const HOME = { en: '/', es: '/es', fr: '/fr', de: '/de' }
 export const RULES = {
   en: '/us-soft-serve-cleaning-rules',
