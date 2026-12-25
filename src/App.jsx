@@ -69,14 +69,10 @@ function matchCountries(query, lang) {
 
 const FOUNDING_CHECKOUT = 'https://buy.stripe.com/6oUcN7fae39W6DHeNI7bW01'
 const MONTHLY_CHECKOUT = 'https://buy.stripe.com/eVq9AVd267qcd25cFA7bW02'
-const TRIAL_DAYS = 14
 const FREE_CERT_LIMIT = 5
 
-function trialOf(user) {
-  const start = new Date(user.created_at)
-  const end = new Date(start.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000)
-  return { end, cancelledAt: user.user_metadata?.trial_cancelled_at || '', ended: Date.now() > end.getTime() }
-}
+// Set by the Stripe webhook (api/stripe-webhook.js).
+const isPaidUser = (user) => user?.app_metadata?.paid === true || user?.app_metadata?.paid === 'true'
 
 function Logo() {
   return (
@@ -663,7 +659,6 @@ export default function App({ initialLang } = {}) {
   }, [menuOpen])
   const [authMode, setAuthMode] = useState('signin')
   const [sentKind, setSentKind] = useState('signin')
-  const [cancelAsk, setCancelAsk] = useState(false)
   const [panel, setPanel] = useState(null)
   const accountRef = useRef(null)
 
@@ -789,12 +784,6 @@ export default function App({ initialLang } = {}) {
     }
   }
 
-  const cancelPlan = async () => {
-    const { data, error } = await supabase.auth.updateUser({ data: { trial_cancelled_at: new Date().toISOString() } })
-    if (!error && data.user) setSession((s) => (s ? { ...s, user: data.user } : s))
-    setCancelAsk(false)
-  }
-
   const saveCertificate = async () => {
     // An issued certificate can't be changed, so every required line must be filled in first.
     if (missing.length) {
@@ -808,14 +797,13 @@ export default function App({ initialLang } = {}) {
       .from('certificates')
       .select('id', { count: 'exact', head: true })
     if (countError) { setSaveState('error'); return }
-    // Real paid status comes from the Stripe webhook (raw_app_meta_data.paid).
-    // Keep the old trial check only as a temporary fallback for users created before the webhook.
-    const paidFlag = session?.user?.app_metadata?.paid === true || session?.user?.app_metadata?.paid === 'true'
-    const trial = session ? trialOf(session.user) : null
-    const isPaid = paidFlag || (trial && !trial.ended && !trial.cancelledAt)
-    if ((count || 0) >= FREE_CERT_LIMIT && !isPaid) {
-      setSaveState('limit')
-      return
+    if ((count || 0) >= FREE_CERT_LIMIT && !isPaidUser(session?.user)) {
+      // The stored session can be older than the payment, so ask the server before blocking.
+      const { data: fresh } = await supabase.auth.getUser()
+      if (!isPaidUser(fresh?.user)) {
+        setSaveState('limit')
+        return
+      }
     }
     const { template, ...rest } = form
     // Drop state fields that the chosen state and machine type don't use.
@@ -1155,38 +1143,26 @@ export default function App({ initialLang } = {}) {
             onMouseDown={(e) => e.stopPropagation()}
           >
             <button type="button" className="modal-close" aria-label={t.menuClose} onClick={() => setPanel(null)}>×</button>
-            {panel === 'account' && (() => {
-              const trial = trialOf(session.user)
-              const when = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trial.end)
-              const status = trial.cancelledAt ? t.planCancelled : trial.ended ? t.planEnded : t.statusActive
-              return (
-                <div>
-                  <h2 id="account-heading">{t.accountTitle}</h2>
-                  <dl className="account-sheet">
-                    <div><dt>{t.accountEmail}</dt><dd>{session.user.email}</dd></div>
-                    <div><dt>{t.accountPlan}</dt><dd>{t.planTrial}</dd></div>
-                    <div><dt>{t.accountStatus}</dt><dd>{status}</dd></div>
-                    <div><dt>{t.accountEnds}</dt><dd>{when}</dd></div>
-                  </dl>
-                  {!trial.cancelledAt && !trial.ended && (
-                    cancelAsk ? (
-                      <div className="cancel-ask">
-                        <p>{t.cancelWarn}</p>
-                        <button type="button" className="btn" onClick={cancelPlan}>{t.btnConfirmCancel}</button>
-                        <button type="button" className="btn btn-quiet" onClick={() => setCancelAsk(false)}>{t.btnKeepPlan}</button>
-                      </div>
-                    ) : (
-                      <button type="button" className="btn btn-quiet" onClick={() => setCancelAsk(true)}>{t.btnCancelPlan}</button>
-                    )
-                  )}
-                  <p className="help-text">{t.choosePlan}</p>
-                  <p className="account-plans">
-                    <a className="btn btn-small" href={checkoutUrl(FOUNDING_CHECKOUT)}>{t.chooseFounding}</a>
-                    <a className="btn btn-quiet btn-small" href={checkoutUrl(MONTHLY_CHECKOUT)}>{t.chooseMonthly}</a>
-                  </p>
-                </div>
-              )
-            })()}
+            {panel === 'account' && (
+              <div>
+                <h2 id="account-heading">{t.accountTitle}</h2>
+                <dl className="account-sheet">
+                  <div><dt>{t.accountEmail}</dt><dd>{session.user.email}</dd></div>
+                  <div><dt>{t.accountPlan}</dt><dd>{isPaidUser(session.user) ? t.planPaid : t.planFree}</dd></div>
+                </dl>
+                {isPaidUser(session.user) ? (
+                  <p className="help-text">{t.cancelHelp} <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+                ) : (
+                  <>
+                    <p className="help-text">{t.choosePlan}</p>
+                    <p className="account-plans">
+                      <a className="btn btn-small" href={checkoutUrl(FOUNDING_CHECKOUT)}>{t.chooseFounding}</a>
+                      <a className="btn btn-quiet btn-small" href={checkoutUrl(MONTHLY_CHECKOUT)}>{t.chooseMonthly}</a>
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
             {panel === 'records' && (
               <Records
                 session={session}
@@ -1738,7 +1714,6 @@ export default function App({ initialLang } = {}) {
                 <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{session ? t.btnTrialIn : t.btnTrial}</a>
               </div>
             </div>
-            <p className="help-text price-note">{session ? t.trialNoteSignedIn.replace('{date}', new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, { dateStyle: 'medium' }).format(trialOf(session.user).end)) : t.trialNote}</p>
             <p className="help-text price-note">{t.sellerLine} <a href="/terms">{FOOTER_TEXT[lang].terms}</a> · <a href="/privacy">{FOOTER_TEXT[lang].privacy}</a></p>
           </div>
         </section>

@@ -2,8 +2,8 @@
 // so the builder can change without touching the main copy file.
 export const BUILDER_TEXT = {
   en: {
-    optCustom: 'Custom — build your own fields',
-    optEuRecord: 'EU hygiene record — standard',
+    optCustom: 'Custom (build your own fields)',
+    optEuRecord: 'EU hygiene record (standard)',
     legendForm: 'Form',
     labelForm: 'Form type',
     legendBuilder: 'Build your form',
@@ -41,8 +41,8 @@ export const BUILDER_TEXT = {
     no: 'No',
   },
   es: {
-    optCustom: 'Personalizado — crea tus campos',
-    optEuRecord: 'Registro de higiene UE — estándar',
+    optCustom: 'Personalizado (crea tus campos)',
+    optEuRecord: 'Registro de higiene UE (estándar)',
     legendForm: 'Formulario',
     labelForm: 'Tipo de formulario',
     legendBuilder: 'Crea tu formulario',
@@ -80,8 +80,8 @@ export const BUILDER_TEXT = {
     no: 'No',
   },
   fr: {
-    optCustom: 'Personnalisé — créez vos champs',
-    optEuRecord: "Registre d'hygiène UE — standard",
+    optCustom: 'Personnalisé (créez vos champs)',
+    optEuRecord: "Registre d'hygiène UE (standard)",
     legendForm: 'Formulaire',
     labelForm: 'Type de formulaire',
     legendBuilder: 'Créez votre formulaire',
@@ -119,8 +119,8 @@ export const BUILDER_TEXT = {
     no: 'Non',
   },
   de: {
-    optCustom: 'Benutzerdefiniert — eigene Felder',
-    optEuRecord: 'EU-Hygienenachweis — Standard',
+    optCustom: 'Benutzerdefiniert (eigene Felder)',
+    optEuRecord: 'EU-Hygienenachweis (Standard)',
     legendForm: 'Formular',
     labelForm: 'Formulartyp',
     legendBuilder: 'Formular zusammenstellen',

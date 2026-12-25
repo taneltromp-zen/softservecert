@@ -955,8 +955,6 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .account-sheet div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .account-sheet dt { color: var(--muted); }
 .account-sheet dd { margin: 0; font-weight: 600; }
-.cancel-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 520px; margin-bottom: 16px; }
-.cancel-ask p { flex: 1 1 100%; margin: 0 0 4px; }
 .account-plans { display: flex; flex-wrap: wrap; gap: 8px; }
 .modal-back {
   position: fixed;
