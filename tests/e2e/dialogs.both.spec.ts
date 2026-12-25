@@ -1,17 +1,19 @@
 import type { Page } from '@playwright/test'
+import { Header } from './support/app'
 import { test, expect } from './support/fixtures'
 
-// The menu button only shows on phones, where Account and My records sit inside the menu.
+// The menu button only shows on phones, where Plan and billing and My records sit inside the menu.
 async function openPanel(page: Page, name: string) {
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   if (await menu.isVisible()) await menu.click()
+  if (name === 'Plan and billing') await new Header(page).openAccountMenu()
   await page.locator('.site-menu').getByRole('button', { name, exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
 }
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 
-for (const name of ['Account', 'My records']) {
+for (const name of ['Plan and billing', 'My records']) {
   test(`the page does not scroll behind the ${name} dialog`, async ({ page, signedIn }) => {
     await page.goto('/')
     await openPanel(page, name)
@@ -38,7 +40,7 @@ test('starting the first certificate from My records closes the dialog and goes 
 
 test('a menu link closes the dialog and goes to its section', async ({ page, signedIn }) => {
   await page.goto('/')
-  await openPanel(page, 'Account')
+  await openPanel(page, 'Plan and billing')
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   if (await menu.isVisible()) await menu.click()
   await page.locator('.site-menu').getByRole('link', { name: 'Pricing' }).click()

@@ -1,5 +1,5 @@
 import { test, expect, isoDays } from './support/fixtures'
-import { Generator, Records, OHIO_VISIT } from './support/app'
+import { Generator, Header, Records, OHIO_VISIT } from './support/app'
 import type { FakeSupabase } from './support/fakeSupabase'
 
 const visit = (machine: string, date: string, nextdue: string, more: Record<string, unknown> = {}) => ({
@@ -21,7 +21,7 @@ test.describe('my records (signed in)', () => {
     const rec = new Records(page)
     await rec.open()
     await expect(rec.section.getByRole('heading', { name: 'Your clients and machines' })).toBeVisible()
-    await expect(page.getByRole('button', { name: signedIn.user.email })).toBeVisible()
+    await expect(page.locator('.account-email')).toHaveText(signedIn.user.email)
 
     const groups = rec.section.locator('.due-group')
     await expect(groups.locator('.due-group-title')).toHaveText(['Overdue', 'Next 7 days', 'Later'])
@@ -141,7 +141,7 @@ test.describe('my records (signed in)', () => {
 
   test('a failed save says so and keeps the form', async ({ page, signedIn }) => {
     await page.goto('/#generator')
-    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
     await expect(page.locator('#records')).toHaveCount(0)
     signedIn.failing.add('certificates')
     const gen = new Generator(page)
@@ -216,7 +216,7 @@ test.describe('my records (signed in)', () => {
   test('signing out hides the records', async ({ page, signedIn }) => {
     await page.goto('/')
     await (await new Records(page).open()).section.waitFor()
-    await page.getByRole('button', { name: 'Sign out' }).click()
+    await new Header(page).signOut()
     await expect(new Records(page).section).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
     await page.reload()

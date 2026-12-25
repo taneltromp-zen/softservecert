@@ -1,4 +1,5 @@
 import { test, expect } from './support/fixtures'
+import { Header } from './support/app'
 
 test.describe('home page', () => {
   test('shows the hero, generator, pricing and FAQ', async ({ page, supa, consoleErrors }) => {
@@ -59,11 +60,12 @@ test.describe('home page', () => {
   test('signed in, account and records stay in header dialogs and the price is the button', async ({ page, signedIn }) => {
     await page.goto('/')
     await expect(page.locator('#records')).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: 'Account', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Plan and billing' })).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Account', exact: true }).click()
+    await page.getByRole('button', { name: 'Plan and billing' }).click()
     const account = page.getByRole('dialog')
-    await expect(account.getByRole('heading', { name: 'Account' })).toBeVisible()
+    await expect(account.getByRole('heading', { name: 'Plan and billing' })).toBeVisible()
     await expect(account.getByText(signedIn.user.email)).toBeVisible()
     await expect(account.getByText('Free (first 5 certificates)')).toBeVisible()
     await expect(account).not.toContainText(/trial/i)
@@ -110,7 +112,8 @@ test.describe('languages', () => {
 
   test('switching language changes the URL and is remembered', async ({ page, supa }) => {
     await page.goto('/')
-    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: /^DE/ }).click()
+    await new Header(page).openLanguages()
+    await new Header(page).language('DE').click()
     await expect(page).toHaveURL(/\/de$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'de')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Sauberkeits\u00ADnachweis|Sauberkeitsnachweis/)
@@ -120,7 +123,8 @@ test.describe('languages', () => {
     await expect(page).toHaveURL(/\/de$/)
 
     // Picking English sticks too, even though / redirected before.
-    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: /^EN/ }).click()
+    await new Header(page).openLanguages()
+    await new Header(page).language('EN').click()
     await expect(page).toHaveURL(/\/$/)
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')

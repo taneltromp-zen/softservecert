@@ -112,7 +112,7 @@ a:hover { text-decoration: none; }
 
 .nav-link:hover { color: var(--stamp); }
 
-button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
+button.nav-link { font-family: inherit; line-height: inherit; background: none; border: 0; cursor: pointer; }
 
 .lang-switch {
   display: flex;
@@ -173,11 +173,58 @@ button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
   color: var(--paper);
 }
 
-@media (min-width: 1201px) { .site-menu .lang-switch button { padding: 6px 7px; } }
 
-/* The full menu needs about 1190px in Spanish, signed in. Below that it folds into the
+/* Language and account: a button in the header with a short list under it. */
+.header-menu { position: relative; }
+.header-menu-toggle, .header-menu-toggle > span[translate] { display: inline-flex; align-items: center; gap: 7px; }
+.header-menu-toggle {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.95rem var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.header-menu-toggle:hover { border-color: var(--field-border); }
+.header-menu-toggle[aria-expanded="true"] { background: var(--paper); border-color: var(--field-border); }
+.header-menu-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.account-toggle { border-color: var(--field-border); background: var(--paper); }
+.account-toggle:hover { border-color: var(--stamp); color: var(--stamp); }
+
+@media (min-width: 1001px) {
+  .header-menu-list {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 176px;
+    padding: 6px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 28px -12px rgba(26, 32, 36, 0.35);
+  }
+  .header-menu.is-open .header-menu-list { display: block; }
+  .account-menu .header-menu-list { width: 264px; }
+
+  .site-menu .lang-switch { flex-direction: column; border: 0; }
+  .site-menu .lang-switch button { min-height: 40px; padding: 0 10px; gap: 10px; border: 0; border-radius: var(--radius); font: 500 0.95rem var(--sans); letter-spacing: 0; color: var(--ink); }
+  .site-menu .lang-switch button:hover { background: var(--steel); }
+  .site-menu .lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .lang-code { display: none; }
+}
+
+.account-who { padding: 8px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
+.account-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 0.95rem; font-weight: 600; }
+.account-item { display: block; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--ink); font: 500 0.95rem var(--sans); text-align: left; cursor: pointer; }
+.account-item:hover { background: var(--steel); color: var(--stamp); }
+
+/* The full menu needs about 960px in Spanish, signed out. Below that it folds into the
    Menu button. Same width as MENU_FOLDS in App.jsx. */
-@media (max-width: 1200px) {
+@media (max-width: 1000px) {
   .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -224,6 +271,10 @@ button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 12px 24px 24px;
     background: var(--steel);
     border-bottom: 1px solid var(--rule);
@@ -242,8 +293,12 @@ button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
     border-radius: 0;
   }
 
-  .site-menu .lang-switch { align-self: flex-start; }
+  .site-menu .lang-switch { width: max-content; }
   .site-menu .lang-switch button { min-width: 48px; min-height: 44px; font-size: 0.85rem; }
+
+  /* No menus inside the menu: the lists are laid out open. */
+  .header-menu-toggle { display: none; }
+  .lang-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 }
 
 /* ---------- Type ---------- */
@@ -979,8 +1034,6 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .account { position: relative; flex: none; }
 .account-actions { display: flex; gap: 8px; }
 .btn-small { min-height: 36px; padding: 6px 14px; font-size: 0.9rem; }
-.account-signed { display: inline-flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
-.account-email { max-width: 10ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .account-sheet { display: grid; gap: 0; max-width: 520px; margin: 0 0 18px; border-top: 1px solid var(--rule); }
 .account-sheet div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .account-sheet dt { color: var(--muted); }
@@ -1088,13 +1141,14 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   margin: -6px -6px 0 0;
   cursor: pointer;
 }
-@media (max-width: 1200px) {
+@media (max-width: 1000px) {
   .account { border-top: 1px solid var(--rule); padding-top: 16px; }
   .account .btn-small { width: auto; min-height: 44px; }
   .account-actions { width: 100%; max-width: 420px; }
   .account-actions .btn-small { flex: 1; }
-  .account-signed { justify-content: space-between; width: 100%; }
-  .account-email { max-width: 32ch; }
+  .account-who { padding: 0 0 12px; margin: 0; }
+  .account-item { min-height: 48px; padding: 12px 0; font-size: 1.05rem; border-bottom: 1px solid var(--rule); border-radius: 0; }
+  .account-item:last-child { border-bottom: 0; }
   .signin-panel { position: static; width: auto; margin-top: 12px; box-shadow: none; }
 }
 
