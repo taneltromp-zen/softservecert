@@ -2,6 +2,18 @@
 // Machine and client keys must match src/Records.jsx.
 export const DAYS_AHEAD = 3
 
+// Most emails one technician can send per day, so an account can't be used for spam.
+export const dailyLimit = (paid: boolean) => (paid ? 200 : 10)
+
+// Technicians type these values and we email them, so: one line, no links, not too long.
+export const safe = (s?: string) =>
+  (typeof s === 'string' ? s : '')
+    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
+    .replace(/\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100)
+
 const norm = (s?: string) => (s || '').trim().toLowerCase().replace(/\s+/g, ' ')
 export const machineKey = (f: Fields) => [f.client, f.location, f.machine].map(norm).join('|')
 export const clientKey = (client?: string, location?: string) => [client, location].map(norm).join('|')
@@ -53,11 +65,20 @@ const TEXT: Record<string, { subject: (m: string) => string; body: (a: Record<st
   },
 }
 
-export function message(lang: string, f: Fields, due: string) {
+const STOP: Record<string, string> = {
+  en: 'Stop these emails',
+  es: 'Dejar de recibir estos correos',
+  fr: 'Ne plus recevoir ces e-mails',
+  de: 'Keine E-Mails mehr erhalten',
+}
+
+export function message(lang: string, raw: Fields, due: string, stopUrl = '') {
+  const f: Fields = {}
+  for (const k of ['client', 'machine', 'location', 'tech', 'business']) f[k] = safe(raw[k])
   const t = TEXT[lang] || TEXT.en
   const date = new Date(`${due}T12:00:00Z`).toLocaleDateString(LOCALES[lang] || 'en-US', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
   const sign = [f.tech, f.business].filter(Boolean).join(', ')
   const who = f.business || f.tech || ''
   const a = { client: f.client || '', machine: f.machine || '', location: f.location || '', date, sign, who }
-  return { subject: t.subject(a.machine), text: `${t.body(a)}\n\n${t.foot(a)}` }
+  return { subject: t.subject(a.machine), text: `${t.body(a)}\n\n${t.foot(a)}${stopUrl ? `\n\n${STOP[lang] || STOP.en}: ${stopUrl}` : ''}` }
 }

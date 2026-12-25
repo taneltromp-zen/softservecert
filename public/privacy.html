@@ -36,12 +36,14 @@
 
     <h2>Who we are</h2>
     <p>SoftServeCert is run by <strong>Quiet Elf OÜ</strong>, registry code 17442558, Jägala mnt 9, Raasiku alevik, 11316 Raasiku vald, Harju maakond, Estonia. Email: <a href="mailto:daniel@softservecert.com">daniel@softservecert.com</a>.</p>
-    <p>For your account, billing and use of the site, we are the controller under the EU General Data Protection Regulation (GDPR). For the content of a certificate (the client, the site, the machine, photos and the signature), the technician who creates it is the controller. We store and show that content on the technician’s instructions, as a processor.</p>
+    <p>For your account, billing and use of the site, we are the controller under the EU General Data Protection Regulation (GDPR). For the content of a certificate (the client, the site, the machine, photos and the signature) and the client contacts used for reminders, the technician who creates it is the controller. We store and show that content, and send the reminders, on the technician’s instructions, as a processor.</p>
 
     <h2>What we collect</h2>
     <ul>
       <li><strong>Account.</strong> Email address, and the sign-in record Supabase creates when you use the email link.</li>
       <li><strong>Certificates.</strong> The fields you type or draw: business, client, location, machine, dates, work done, notes, an optional photo and an optional signature. Each saved certificate also has a number and a verification code.</li>
+      <li><strong>Client contacts and reminders.</strong> The email address and phone number a technician adds for a client, and which reminders were sent and when. If the technician turns on automatic email for a client, we email that client 3 days before a machine is due for cleaning. The email shows the client, machine, location, due date and the technician’s name and business, and replies go to the technician’s email address.</li>
+      <li><strong>Stopped reminders.</strong> If you use the stop link in a reminder, we record that your email address asked for no more automatic reminders. This applies to every technician on SoftServeCert.</li>
       <li><strong>Billing.</strong> The plan you choose. Card numbers are entered on Stripe’s page. We do not store the card number.</li>
       <li><strong>Technical data.</strong> IP address, browser and time, kept by the host in ordinary server logs so the site can run and so we can investigate abuse.</li>
       <li><strong>Form totals.</strong> How many times a day each step of the certificate form is reached, and whether on a phone or a larger screen. We store only the daily totals in our own database, with nothing about you or what you typed.</li>
@@ -52,6 +54,7 @@
     <ul>
       <li>To create your account, save certificates and run the paid plan: contract, GDPR art. 6(1)(b).</li>
       <li>To keep invoices and accounting records: legal obligation, art. 6(1)(c).</li>
+      <li>To remember that you asked us to stop reminder emails: legitimate interest in respecting that choice, art. 6(1)(f).</li>
       <li>To keep the service secure and to answer a message you send us: legitimate interest, art. 6(1)(f). You can object.</li>
     </ul>
 
@@ -60,13 +63,14 @@
       <li><strong>Supabase</strong> stores the database, the sign-in and the QR-code images.</li>
       <li><strong>Vercel</strong> hosts the website.</li>
       <li><strong>Stripe</strong> takes the payment, sends the receipt and manages the subscription.</li>
+      <li><strong>Resend</strong> delivers the automatic reminder emails. It receives the client’s email address, the technician’s email address and the text of the reminder.</li>
       <li><strong>Google</strong> delivers email for daniel@softservecert.com.</li>
     </ul>
     <p>A certificate’s public verification page shows the saved fields to anyone who has both the certificate number and the verification code. That is the point of the QR code. We do not sell personal data.</p>
     <p>These providers may process data outside the EU. Where they do, they use the European Commission’s standard contractual clauses or another lawful transfer tool.</p>
 
     <h2>How long we keep it</h2>
-    <p>Account and certificate data stay until you delete the account or ask us to delete them. An issued certificate is not edited, because an inspector may need to see the record that was printed. Billing records are kept for as long as Estonian accounting law requires, which is 7 years. Server logs are kept for a short period by the host and then deleted.</p>
+    <p>Account and certificate data stay until you delete the account or ask us to delete them. Client contacts and the list of reminders sent are kept for the same time. The record that an address asked for no more reminders, and the address with it, stays after the technician’s account is deleted, so that we don’t email it again. An issued certificate is not edited, because an inspector may need to see the record that was printed. Billing records are kept for as long as Estonian accounting law requires, which is 7 years. Server logs are kept for a short period by the host and then deleted.</p>
 
     <h2>Your rights</h2>
     <p>You can ask for a copy of your data, a correction, deletion, a restriction, or a portable copy, and you can object to processing based on legitimate interest. Write to <a href="mailto:daniel@softservecert.com">daniel@softservecert.com</a>. We reply within 30 days.</p>

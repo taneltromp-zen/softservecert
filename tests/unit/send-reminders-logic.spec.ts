@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { DAYS_AHEAD, addDays, clientKey, machineKey, latestByMachine, message } from '../../supabase/functions/send-reminders/logic.ts'
+import { DAYS_AHEAD, addDays, clientKey, machineKey, latestByMachine, message, dailyLimit, safe } from '../../supabase/functions/send-reminders/logic.ts'
 
 const cert = (owner: string, fields: Record<string, string>, created = '2026-12-01T10:00:00Z', number = 'SSC-2026-0001') =>
   ({ owner_id: owner, number, lang: 'en', fields, created_at: created })
@@ -59,5 +59,19 @@ test.describe('send-reminders logic', () => {
     expect(text).not.toContain(' at ')
     expect(text).not.toContain('undefined')
     expect(text).toContain('Sent by SoftServeCert')
+  })
+
+  test('typed values are sent as one short line without links', () => {
+    expect(safe('Win\r\n\r\nnow https://evil.test/x www.evil.test')).toBe('Win now')
+    expect(safe('x'.repeat(500))).toHaveLength(100)
+    expect(safe('Taylor C709 · SN 12345')).toBe('Taylor C709 · SN 12345')
+    expect(message('en', { client: 'A https://evil.test', machine: 'M' }, '2026-12-29').text).not.toContain('evil.test')
+  })
+
+  test('the stop link is in the email, and accounts have a daily limit', () => {
+    expect(message('de', { client: 'A', machine: 'M' }, '2026-12-29', 'https://softservecert.com/unsubscribe?t=1').text)
+      .toContain('Keine E-Mails mehr erhalten: https://softservecert.com/unsubscribe?t=1')
+    expect(dailyLimit(false)).toBe(10)
+    expect(dailyLimit(true)).toBe(200)
   })
 })
