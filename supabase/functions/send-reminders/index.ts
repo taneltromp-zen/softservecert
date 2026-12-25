@@ -9,7 +9,7 @@
 // reminders_cron_ok() checks it, so nobody else can trigger sends.
 // ?dry=1 lists what would be sent without sending or logging anything.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { DAYS_AHEAD, addDays, clientKey, machineKey, latestByMachine, message } from './logic.ts'
+import { DAYS_AHEAD, addDays, clientKey, machineKey, latestByMachine, message, dailyLimit } from './logic.ts'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -26,9 +26,14 @@ Deno.serve(async (req) => {
   const today = new Date().toISOString().slice(0, 10)
   const due = addDays(today, DAYS_AHEAD)
 
-  const { data: clients, error: e1 } = await sb.from('clients').select('owner_id, client, location, email').eq('auto_remind', true).neq('email', '')
+  const { data: switchedOn, error: e1 } = await sb.from('clients').select('owner_id, client, location, email').eq('auto_remind', true).neq('email', '')
   if (e1) return json({ error: e1.message }, 500)
-  if (!clients?.length) return json({ due, sent: 0, note: 'no clients switched on' })
+  // Only technicians who confirmed their own email address can have us email others.
+  const { data: confirmed, error: e0 } = await sb.from('confirmed_emails').select('user_id').in('user_id', [...new Set((switchedOn || []).map((c) => c.owner_id))])
+  if (e0) return json({ error: e0.message }, 500)
+  const okOwners = new Set((confirmed || []).map((c) => c.user_id))
+  const clients = (switchedOn || []).filter((c) => okOwners.has(c.owner_id))
+  if (!clients.length) return json({ due, sent: 0, note: 'no clients switched on' })
 
   const owners = [...new Set(clients.map((c) => c.owner_id))]
   const { data: certs, error: e2 } = await sb.from('certificates').select('owner_id, number, lang, fields, created_at').in('owner_id', owners)
@@ -48,17 +53,30 @@ Deno.serve(async (req) => {
       },
     })),
   ]
-  const { data: logged } = await sb.from('reminders').select('owner_id, machine_key').eq('channel', 'auto').eq('due', due)
+  const { data: logged, error: e3 } = await sb.from('reminders').select('owner_id, machine_key').eq('channel', 'auto').eq('due', due)
+  // Without the log we can't tell what was sent or hold the daily limit.
+  if (e3) return json({ error: e3.message }, 500)
+  // One run a day looks at one due date, so this is also today's count per technician.
+  const sentToday = new Map<string, number>()
+  for (const l of logged || []) sentToday.set(l.owner_id, (sentToday.get(l.owner_id) || 0) + 1)
   const done = new Set((logged || []).map((r) => `${r.owner_id}#${r.machine_key}`))
   const contact = new Map(clients.map((c) => [`${c.owner_id}#${clientKey(c.client, c.location)}`, c.email]))
 
-  const emails = new Map<string, string>()
-  const techEmail = async (id: string) => {
-    if (!emails.has(id)) {
+  const techs = new Map<string, { email: string; paid: boolean }>()
+  const techOf = async (id: string) => {
+    if (!techs.has(id)) {
       const { data } = await sb.auth.admin.getUserById(id)
-      emails.set(id, data?.user?.email || '')
+      techs.set(id, { email: data?.user?.email || '', paid: data?.user?.app_metadata?.paid === true })
     }
-    return emails.get(id)
+    return techs.get(id)!
+  }
+
+  // The recipient's stop link, or null if they asked us to stop (or we can't check).
+  const recipientOf = async (email: string) => {
+    if (!dry) await sb.from('reminder_recipients').upsert({ email }, { onConflict: 'email', ignoreDuplicates: true })
+    const { data, error } = await sb.from('reminder_recipients').select('token, stopped_at').eq('email', email).maybeSingle()
+    if (error || data?.stopped_at || (!dry && !data)) return null
+    return { stopUrl: data ? `https://softservecert.com/unsubscribe?t=${data.token}` : '' }
   }
 
   const results: unknown[] = []
@@ -67,13 +85,19 @@ Deno.serve(async (req) => {
     const to = contact.get(`${m.owner_id}#${clientKey(m.fields.client, m.fields.location)}`)
     const key = machineKey(m.fields)
     if (!to || done.has(`${m.owner_id}#${key}`)) continue
-    const msg = message(m.lang, m.fields, due)
+    const tech = await techOf(m.owner_id)
+    const count = sentToday.get(m.owner_id) || 0
+    if (count >= dailyLimit(tech.paid)) { results.push({ number: m.number, sent: false, error: 'daily limit' }); continue }
+    const recipient = await recipientOf(to.trim().toLowerCase())
+    if (!recipient) { results.push({ number: m.number, sent: false, error: 'recipient stopped reminders' }); continue }
+    const { stopUrl } = recipient
+    const msg = message(m.lang, m.fields, due, stopUrl)
+    sentToday.set(m.owner_id, count + 1)
     if (dry) { results.push({ to, subject: msg.subject, number: m.number }); continue }
-    const replyTo = await techEmail(m.owner_id)
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': encodeURIComponent(`${m.owner_id}-${key}-${due}`).slice(0, 256) },
-      body: JSON.stringify({ from, to, subject: msg.subject, text: msg.text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from, to, subject: msg.subject, text: msg.text, headers: { 'List-Unsubscribe': `<${stopUrl}>` }, ...(tech.email ? { reply_to: tech.email } : {}) }),
     })
     if (res.ok) {
       await sb.from('reminders').insert({ owner_id: m.owner_id, machine_key: key, due, channel: 'auto' })

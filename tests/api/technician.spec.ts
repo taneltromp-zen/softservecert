@@ -10,13 +10,13 @@ const FIELDS = { template: 'standard', business: 'API Test Co', client: 'Sweet S
 test.describe('certificates', () => {
   writesOnly()
 
-  test('issuing gives a sequential number, a random 8-character code and the owner', async ({ tech }) => {
+  test('issuing gives a sequential number, a random 12-character code and the owner', async ({ tech }) => {
     const res = await tech.api.insert<Cert[]>('certificates', { lang: 'en', fields: FIELDS })
     expect(res.status).toBe(201)
     const [cert] = res.data
     expect(cert.number).toMatch(/^SSC-\d{4}-\d{4,}$/)
     expect(cert.number.slice(4, 8)).toBe(String(new Date().getUTCFullYear()))
-    expect(cert.code).toMatch(/^[0-9A-F]{8}$/)
+    expect(cert.code).toMatch(/^[0-9A-F]{12}$/)
     expect(cert.owner_id).toBe(tech.id)
     expect(cert.fields).toEqual(FIELDS)
 
@@ -29,6 +29,30 @@ test.describe('certificates', () => {
     expectDenied(await tech.api.insert('certificates', { lang: 'en', fields: FIELDS, number: 'SSC-2026-9999' }))
     expectDenied(await tech.api.insert('certificates', { lang: 'en', fields: FIELDS, code: 'AAAAAAAA' }))
     expectDenied(await tech.api.insert('certificates', { lang: 'en', fields: FIELDS, owner_id: otherTech.id }))
+  })
+
+  test('oversized or malformed fields are refused', async ({ tech }) => {
+    for (const fields of [{ ...FIELDS, notes: 'x'.repeat(31_000) }, { ...FIELDS, signature: 'x'.repeat(540_000) }, ['not', 'an', 'object']]) {
+      const res = await tech.api.insert('certificates', { lang: 'en', fields })
+      expect(res.status).toBe(400)
+      expect(res.error?.code).toBe('23514')
+    }
+  })
+
+  test('requests sent at the same moment cannot pass the free limit', async ({ tech }) => {
+    const all = await Promise.all(Array.from({ length: 12 }, () => tech.api.insert('certificates', { lang: 'en', fields: FIELDS })))
+    expect(all.filter((r) => r.status === 201)).toHaveLength(5)
+  })
+
+  test('a QR image uploads and opens by its address, but the bucket cannot be listed', async ({ tech, anon }) => {
+    const [cert] = (await tech.api.insert<Cert[]>('certificates', { lang: 'en', fields: FIELDS })).data
+    const name = `${cert.number}-${cert.code}.png`
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+    const up = await tech.api.upload('certificate-qr', name, png, 'image/png')
+    expect(up.status, JSON.stringify(up.error)).toBe(200)
+    expect((await anon.download('public/certificate-qr', name)).ok()).toBe(true)
+    const list = await anon.list('certificate-qr')
+    if (list.ok) expect(list.data).toEqual([])
   })
 
   test('only en, es, fr and de are accepted', async ({ tech }) => {
@@ -191,6 +215,20 @@ test.describe('send-reminders dry run', () => {
     expect(body.results.map((r) => r.to)).not.toContain('off@example.test')
     // Dry runs log nothing.
     expect((await tech.api.select('reminders')).data).toEqual([])
+  })
+})
+
+test.describe('stopping reminder emails', () => {
+  writesOnly()
+
+  test('the list is private, and an unknown token stops nothing', async ({ anon, tech }) => {
+    for (const api of [anon, tech.api]) {
+      expectDenied(await api.select('reminder_recipients'))
+      expectDenied(await api.insert('reminder_recipients', { email: 'x@example.test' }))
+    }
+    const res = await anon.rpc<boolean>('stop_reminders', { p_token: crypto.randomUUID() })
+    expect(res.status).toBe(200)
+    expect(res.data).toBe(false)
   })
 })
 
