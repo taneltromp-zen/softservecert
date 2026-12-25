@@ -1,10 +1,11 @@
 import { supabase } from './supabase'
 import { useState, useEffect } from 'react'
 import { BUILDER_TEXT } from './builderText'
+import Choice from './Choice'
 
 // Fields a technician can put on a "Build from scratch" form. Business, service
 // date, technician name and signature are always on it, so they are not listed.
-// Each entry: [key, kind, label(t, b), placeholder(t, b)]
+// Each entry: [key, kind, label(t, b), help line(t, b)]
 export const FIELD_LIBRARY = [
   ['client', 'text', (t) => t.labelClient],
   ['location', 'text', (t) => t.labelLocation],
@@ -68,33 +69,24 @@ export function customRows(form, layout, t, b, formatDate, lang) {
   })
 }
 
-export function FieldInput({ f, form, onChange, t, b }) {
+export function FieldInput({ f, form, onChange, t, b, describe, error = null, required = false }) {
   const [key, kind, , ph] = LIB[f.key] || [f.key, 'text']
   const id = `cf-${key}`
-  const label = fieldLabel(f, t, b)
+  const label = <>{fieldLabel(f, t, b)} {required ? <span className="req">*</span> : <span className="optional">{t.optional}</span>}</>
   const value = form[key] || ''
-  let input
-  if (kind === 'textarea') input = <textarea id={id} name={key} rows="3" value={value} onChange={onChange} />
-  else if (kind === 'visual') input = (
-    <select id={id} name={key} value={value} onChange={onChange}>
-      <option value="">—</option>
-      <option value="ok">{t.visOk}</option>
-      <option value="fail">{t.visFail}</option>
-    </select>
-  )
-  else if (kind === 'operation') input = (
-    <select id={id} name={key} value={value} onChange={onChange}>
-      <option value="">—</option>
-      <option value="clean">{t.opClean}</option>
-      <option value="disinfect">{t.opDisinfect}</option>
-      <option value="full">{t.opFull}</option>
-    </select>
-  )
-  else input = <input type={kind === 'date' ? 'date' : kind === 'tel' ? 'tel' : 'text'} id={id} name={key} value={value} onChange={onChange} placeholder={ph ? ph(t, b) : undefined} />
+  const options = {
+    visual: [['ok', t.visOk], ['fail', t.visFail]],
+    operation: [['clean', t.opClean], ['disinfect', t.opDisinfect], ['full', t.opFull]],
+  }[kind]
+  if (options) return <Choice name={key} value={value} options={options} onChange={onChange} label={label} />
+  const help = ph && ph(t, b)
+  const common = { id, name: key, value, onChange, ...describe(key, help) }
   return (
     <div className="field-group">
       <label htmlFor={id}>{label}</label>
-      {input}
+      {kind === 'textarea' ? <textarea rows="3" {...common} /> : <input type={kind === 'date' || kind === 'tel' ? kind : 'text'} {...common} />}
+      {error}
+      {help && <p className="help-text" id={`help-${key}`}>{help}</p>}
     </div>
   )
 }
@@ -229,9 +221,10 @@ export function Builder({ layout, setLayout, t, lang, session }) {
       <div className="field-group">
         <label htmlFor="builder-own">{b.labelOwnField}</label>
         <div className="inline-add">
-          <input type="text" id="builder-own" value={own} maxLength={60} onChange={(e) => setOwn(e.target.value)} onKeyDown={onEnter(addOwn)} placeholder={b.phOwnField} />
+          <input type="text" id="builder-own" value={own} maxLength={60} onChange={(e) => setOwn(e.target.value)} onKeyDown={onEnter(addOwn)} aria-describedby="help-builder-own" />
           <button type="button" className="btn btn-quiet" onClick={addOwn} disabled={!own.trim()}>{b.btnAdd}</button>
         </div>
+        <p className="help-text" id="help-builder-own">{b.phOwnField}</p>
       </div>
 
       <div className="builder-saved">
@@ -254,9 +247,10 @@ export function Builder({ layout, setLayout, t, lang, session }) {
         <div className="field-group">
           <label htmlFor="builder-name">{b.labelSaveAs}</label>
           <div className="inline-add">
-            <input type="text" id="builder-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter(saveForm)} placeholder={b.phSaveAs} />
+            <input type="text" id="builder-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter(saveForm)} aria-describedby="help-builder-name" />
             <button type="button" className="btn btn-quiet" onClick={saveForm} disabled={!name.trim()}>{b.btnSaveForm}</button>
           </div>
+          <p className="help-text" id="help-builder-name">{b.phSaveAs}</p>
           <p className="help-text" role="status">
             {deleted ? <>{b.formDeleted}: {deleted.form.name}. <button type="button" className="link-btn" onClick={undoDelete}>{b.btnUndo}</button> </> : justSaved ? `${b.formSaved}: ${justSaved}. ` : ''}
             {signedIn ? (lang === 'es' ? 'Guardado en tu cuenta.' : lang === 'fr' ? 'Enregistré sur votre compte.' : lang === 'de' ? 'In Ihrem Konto gespeichert.' : 'Saved to your account.') : b.savedHelp}

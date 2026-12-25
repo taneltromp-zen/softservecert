@@ -20,6 +20,7 @@
   --ink: #1a2024;          /* graphite text */
   --muted: #55626a;
   --rule: #c3ccd1;
+  --field-border: #6f7b82; /* 3 to 1 or more on paper and on steel */
   --stamp: #2b3a8c;        /* stamp ink */
   --stamp-deep: #1f2b6e;
   --pass: #1d6a46;
@@ -627,14 +628,9 @@ section { padding: 88px 0; }
 .gen-form { min-width: 0; }
 .gen-form input:not([type="checkbox"]), .gen-form select, .gen-form textarea, .gen-form .sig-canvas { background-color: var(--paper); }
 
-.template-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 16px;
-  padding-bottom: 20px;
-}
-.template-row label { margin: 0; }
+.form-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-bottom: 16px; }
+.form-top .help-text { margin: 0; }
+.free-line { max-width: 62ch; margin: -12px 0 24px; font-size: 0.95rem; }
 
 .gen-preview {
   position: sticky;
@@ -674,26 +670,57 @@ label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.92rem
 
 .field-group { margin-bottom: 18px; }
 
-/* Two fields side by side: labels, inputs and help texts share the same three rows */
+/* Two fields side by side: labels, inputs, errors and help texts share the same four rows */
 .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-.field-pair > .field-group { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+.field-pair > .field-group { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
 .field-pair > .field-group > label { align-self: end; }
-.rule-note-eu { margin: -8px 0 18px; }
+.field-pair.is-trio { grid-template-columns: 1.4fr 1fr 1fr; column-gap: 12px; }
 @media (max-width: 520px) {
-  .field-pair { grid-template-columns: minmax(0, 1fr); }
-  .template-row { grid-template-columns: minmax(0, 1fr); }
+  .field-pair, .field-pair.is-trio { grid-template-columns: minmax(0, 1fr); }
 }
 
 .optional { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
 
 .help-text { font-size: 0.82rem; color: var(--muted); margin-top: 5px; }
 
+/* A blank or impossible field, named once issuing was tried */
+.field-error { font-size: 0.88rem; font-weight: 600; color: #b42318; margin-top: 5px; }
+.field-error::before { content: "! "; }
+.gen-form [aria-invalid="true"] { border-color: #b42318; box-shadow: inset 0 0 0 1px #b42318; }
+/* Two or three answers as tap buttons */
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; }
+.choice {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; padding: 8px 12px;
+  border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--paper);
+  font-weight: 400; font-size: 1rem; line-height: 1.3; cursor: pointer;
+}
+.choice:hover { border-color: var(--ink); }
+.choice:has(input:checked) { border-color: var(--stamp); background: #eef0f8; font-weight: 600; box-shadow: inset 0 0 0 1px var(--stamp); }
+.choice:has(input:focus-visible) { outline: 3px solid rgba(43, 58, 140, 0.35); }
+.choice:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+.choice input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--stamp); }
+.choice input:focus-visible { outline: none; }
+.gen-form .choices[aria-invalid="true"] { box-shadow: none; }
+.choices[aria-invalid="true"] .choice { border-color: #b42318; }
+
+/* A field with a shortcut beside it, e.g. a date and "Today" */
+.with-button { display: flex; gap: 8px; }
+.with-button input { flex: 1; min-width: 0; }
+.with-button .btn { flex: none; }
+
+.more-details { margin-bottom: 18px; }
+.more-details summary { min-height: 44px; padding: 10px 0; color: var(--stamp); font-weight: 600; cursor: pointer; }
+.more-details[open] summary { margin-bottom: 6px; }
+
+.checks.is-invalid { border-top-color: #b42318; }
+.work-help + .field-error { margin: -6px 0 10px; }
+
 input, textarea, select {
   width: 100%;
   padding: 10px 12px;
   min-height: 44px;
   border-radius: var(--radius);
-  border: 1px solid #a9b4ba;
+  border: 1px solid var(--field-border);
   background: #fbfcfc;
   color: var(--ink);
   font: inherit;
@@ -894,7 +921,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   width: 100%;
   height: 120px;
   background: #fbfcfc;
-  border: 1px solid #a9b4ba;
+  border: 1px solid var(--field-border);
   border-radius: var(--radius);
   touch-action: none;
   cursor: crosshair;
@@ -1396,7 +1423,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .upload-shared legend { font-weight: 700; margin-bottom: 8px; }
 .upload-drop {
   display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 12px;
-  border: 2px dashed #a9b4ba; border-radius: var(--radius); background: #f7f9f9;
+  border: 2px dashed var(--field-border); border-radius: var(--radius); background: #f7f9f9;
   color: var(--stamp); font-weight: 600; cursor: pointer; text-align: center; position: relative;
 }
 .upload-drop:hover, .upload-drop:focus-within { border-color: var(--stamp); background: #eef0f8; }

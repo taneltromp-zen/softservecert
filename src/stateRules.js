@@ -264,7 +264,6 @@ export const STATE_TEXT = {
   legend: 'State or province, and machine',
   labelState: 'State or province',
   choose: 'Choose a state or province',
-  typeState: 'Type a state or province, e.g. NY or Ontario',
   noMatch: 'No state or province matches',
   basisLabel: 'Next due date based on',
   basis: {
@@ -279,7 +278,7 @@ export const STATE_TEXT = {
   phBasisRef: 'e.g. Manual p. 24, or letter of 3/2/2026',
   // cite only where that rule sets the number.
   pastLimit: (days, limit, cite) => `That is ${days} days after the service. ${cite ? `${cite} allows ${limit} days at most` : `More than ${limit} days usually needs written health department approval`}. Change the date, or choose the approval you have.`,
-  helpState: 'Sets the cleaning interval and adds any fields your state or province asks for. Canadian provinces are listed after the US states. Somewhere else? Type "outside".',
+  helpState: 'Type a name or code, e.g. NY or Ontario. This sets the cleaning interval and adds any fields the rule asks for. Somewhere else? Type "outside".',
   labelMachineType: 'Machine type',
   typeStandard: 'Standard',
   typeHeat: 'Heat-treatment',
@@ -308,7 +307,6 @@ export const STATE_TEXT = {
   certPhone: 'Phone',
   labelOtherStep: 'Other',
   phOtherStep: 'Describe the other work done',
-  labelOtherStepText: 'Other work done',
   helpWork: 'Tick what you did. These steps follow health-department cleaning procedures for soft-serve machines.',
   certWork: 'Work performed',
   labelSanitizerUs: 'Sanitizer used',

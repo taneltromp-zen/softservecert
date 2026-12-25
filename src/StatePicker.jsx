@@ -3,7 +3,7 @@ import { REGIONS as STATES, stateName } from './stateRules'
 
 // Type-to-filter state field (ARIA combobox with a listbox popup).
 // Matches anywhere in the name ("york" finds New York) or the two-letter code ("NY").
-export default function StatePicker({ name, value, onChange, label, listLabel, placeholder, help, emptyText, required = false }) {
+export default function StatePicker({ name, value, onChange, label, listLabel, help, emptyText, required = false, error = '' }) {
   const [text, setText] = useState(null) // null = show the selected state's name
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -71,10 +71,10 @@ export default function StatePicker({ name, value, onChange, label, listLabel, p
         aria-expanded={open}
         aria-controls={listId}
         aria-activedescendant={activeId}
-        aria-describedby={helpId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `err-${name} ${helpId}` : helpId}
         autoComplete="off"
         required={required}
-        placeholder={placeholder}
         value={shown}
         onChange={(e) => { setText(e.target.value); setOpen(true); setActive(0) }}
         onFocus={(e) => { e.target.select(); setOpen(true); setActive(0) }}
@@ -102,6 +102,7 @@ export default function StatePicker({ name, value, onChange, label, listLabel, p
           ))}
         </ul>
       )}
+      {error && <p className="field-error" id={`err-${name}`}>{error}</p>}
       <p className="help-text" id={helpId}>{help}</p>
     </div>
   )

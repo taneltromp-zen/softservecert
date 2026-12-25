@@ -92,10 +92,10 @@ test.describe('my records (signed in)', () => {
     await gen.field(/^Your business name/).fill(OHIO_VISIT.business)
     await gen.field('Technician name').fill(OHIO_VISIT.tech)
     await gen.issueButton().click()
-    await expect(gen.form.getByRole('alert')).toHaveText('Sign here before you issue the certificate.')
+    await expect(gen.error('signature')).toHaveText('Sign here before you issue the certificate.')
     expect(signedIn.requests('POST', '/rest/v1/certificates')).toHaveLength(0)
     await gen.sign()
-    await expect(gen.form.getByRole('alert')).toHaveCount(0)
+    await expect(gen.error('signature')).toHaveCount(0)
     await gen.issueButton().click()
     await expect(page.getByText(/^Saved as/)).toBeVisible()
   })
@@ -106,7 +106,7 @@ test.describe('my records (signed in)', () => {
     // The builder's own buttons name the client and machine fields too, so fill the rest.
     const { client, machine, location, ...rest } = OHIO_VISIT
     await gen.fill({ ...rest, lockout: 'fail' })
-    await gen.form.locator('#correctiveCustom').fill('Relay replaced')
+    await gen.form.locator('#corrective').fill('Relay replaced')
     await gen.sign()
     await expect(gen.certificate).toContainText('Ohio Adm. Code 3717-1-08.1')
     await gen.issueButton().click()

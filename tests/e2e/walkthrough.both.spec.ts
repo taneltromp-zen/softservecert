@@ -151,8 +151,8 @@ test('a repeat visit from a saved record gets its own certificate and QR code', 
     await rec.dueItem(OHIO_VISIT.machine).getByRole('button', { name: 'Start visit' }).click()
     await expect(gen.field('Machine / Asset ID')).toHaveValue(OHIO_VISIT.machine)
     // These are checked on every visit, so they don't carry over.
-    await expect(gen.form.locator('#lockout')).toHaveValue('')
-    await gen.fill({ heatCycle: OHIO_VISIT.heatCycle, lockout: OHIO_VISIT.lockout, heatLog: OHIO_VISIT.heatLog })
+    await expect(gen.form.locator('input[name="lockout"]:checked')).toHaveCount(0)
+    await gen.fill({ heatCycle: OHIO_VISIT.heatCycle, lockout: OHIO_VISIT.lockout, heatLog: OHIO_VISIT.heatLog, step: OHIO_VISIT.step, result: OHIO_VISIT.result })
   })
 
   await test.step('issue the new certificate', async () => {

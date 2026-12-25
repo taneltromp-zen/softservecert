@@ -13,6 +13,8 @@ export type Visit = {
   heatCycle?: string
   lockout?: 'pass' | 'fail' | 'untested'
   heatLog?: 'yes' | 'no'
+  step?: string
+  result?: 'ok' | 'deficient'
 }
 
 export const OHIO_VISIT: Required<Visit> = {
@@ -26,6 +28,8 @@ export const OHIO_VISIT: Required<Visit> = {
   heatCycle: isoDays(0),
   lockout: 'pass',
   heatLog: 'yes',
+  step: 'Old mix drained and thrown away',
+  result: 'ok',
 }
 
 export class Generator {
@@ -49,6 +53,20 @@ export class Generator {
     await this.page.getByRole('option', { name: new RegExp(`^${name}`) }).first().click()
   }
 
+  /** Tap buttons (radio buttons) for a short choice, e.g. choose('lockout', 'pass'). */
+  option(name: string, value: string) {
+    return this.form.locator(`input[type="radio"][name="${name}"][value="${value}"]`)
+  }
+
+  async choose(name: string, value: string) {
+    await this.option(name, value).check()
+  }
+
+  /** The error shown under a field. */
+  error(name: string) {
+    return this.form.locator(`#err-${name}`)
+  }
+
   async fill(v: Visit) {
     if (v.state) await this.chooseState(v.state)
     if (v.business !== undefined) await this.field('Your business name').fill(v.business)
@@ -57,8 +75,11 @@ export class Generator {
     if (v.machine !== undefined) await this.field('Machine / Asset ID').fill(v.machine)
     if (v.tech !== undefined) await this.field('Technician name').fill(v.tech)
     if (v.heatCycle !== undefined) await this.form.locator('#heatCycle').fill(v.heatCycle)
-    if (v.lockout) await this.form.locator('#lockout').selectOption(v.lockout)
-    if (v.heatLog) await this.form.locator('#heatLog').selectOption(v.heatLog)
+    if (v.lockout) await this.choose('lockout', v.lockout)
+    if (v.heatLog) await this.choose('heatLog', v.heatLog)
+    // The custom form has neither.
+    if (v.step && await this.form.locator('[data-field="steps"]').count()) await this.form.getByRole('checkbox', { name: v.step }).check()
+    if (v.result && await this.option('result', v.result).isEnabled({ timeout: 1000 }).catch(() => false)) await this.choose('result', v.result)
   }
 
   /** Draws a short stroke on the signature pad. */

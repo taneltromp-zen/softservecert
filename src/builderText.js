@@ -2,10 +2,7 @@
 // so the builder can change without touching the main copy file.
 export const BUILDER_TEXT = {
   en: {
-    optCustom: 'Custom (build your own fields)',
-    optEuRecord: 'EU hygiene record (standard)',
     legendForm: 'Form',
-    labelForm: 'Form type',
     legendBuilder: 'Build your form',
     builderHelp: 'Pick only the fields you need. They appear on the form and the certificate in this order.',
     alwaysOn: 'Always on the form',
@@ -41,10 +38,7 @@ export const BUILDER_TEXT = {
     no: 'No',
   },
   es: {
-    optCustom: 'Personalizado (crea tus campos)',
-    optEuRecord: 'Registro de higiene UE (estándar)',
     legendForm: 'Formulario',
-    labelForm: 'Tipo de formulario',
     legendBuilder: 'Crea tu formulario',
     builderHelp: 'Elige solo los campos que necesitas. Aparecen en el formulario y en el certificado en este orden.',
     alwaysOn: 'Siempre en el formulario',
@@ -80,10 +74,7 @@ export const BUILDER_TEXT = {
     no: 'No',
   },
   fr: {
-    optCustom: 'Personnalisé (créez vos champs)',
-    optEuRecord: "Registre d'hygiène UE (standard)",
     legendForm: 'Formulaire',
-    labelForm: 'Type de formulaire',
     legendBuilder: 'Créez votre formulaire',
     builderHelp: "Choisissez seulement les champs utiles. Ils apparaissent dans le formulaire et sur le certificat dans cet ordre.",
     alwaysOn: 'Toujours dans le formulaire',
@@ -119,10 +110,7 @@ export const BUILDER_TEXT = {
     no: 'Non',
   },
   de: {
-    optCustom: 'Benutzerdefiniert (eigene Felder)',
-    optEuRecord: 'EU-Hygienenachweis (Standard)',
     legendForm: 'Formular',
-    labelForm: 'Formulartyp',
     legendBuilder: 'Formular zusammenstellen',
     builderHelp: 'Wählen Sie nur die Felder, die Sie brauchen. Sie erscheinen im Formular und auf dem Nachweis in dieser Reihenfolge.',
     alwaysOn: 'Immer im Formular',

@@ -10,6 +10,9 @@ import { BUILDER_TEXT } from './builderText'
 import PlanSection from './PlanSection'
 import Records, { todayIso, daysBetween } from './Records'
 import { RECORDS_TEXT } from './recordsText'
+import { FORM_ERRORS, FORM_TEXT, wrongDates } from './formText'
+import Choice from './Choice'
+import { countStep } from './formSteps'
 
 
 // Tiny fuzzy match for the country rules search (Levenshtein).
@@ -162,7 +165,7 @@ const FLAGS = {
 }
 
 // Signature pad: pointer events cover mouse, pen and touch.
-function SignaturePad({ value, onChange, t }) {
+function SignaturePad({ value, onChange, t, describedBy }) {
   const canvasRef = useRef(null)
   const drawing = useRef(false)
   const last = useRef(null)
@@ -238,6 +241,7 @@ function SignaturePad({ value, onChange, t }) {
         className="sig-canvas"
         tabIndex={-1}
         aria-label={t.labelSignature}
+        aria-describedby={describedBy}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={end}
@@ -253,7 +257,13 @@ function SignaturePad({ value, onChange, t }) {
 }
 
 const DRAFT_KEY = 'ssc-draft'
+// The technician's own details: the same on every certificate, so they are asked for once.
+const OWN_FIELDS = ['business', 'tech', 'techId', 'initials', 'phone']
+const ownDetails = (f) => Object.fromEntries(OWN_FIELDS.filter((k) => typeof f[k] === 'string' && f[k]).map((k) => [k, f[k]]))
 const TEMPLATES = ['standard', 'detailed', 'photo', 'custom']
+// Old links, drafts and records can name the templates "detailed" and "photo".
+// Both are now the standard form with its extra details open.
+const formTemplate = (template) => (template === 'custom' ? 'custom' : 'standard')
 
 function templateFromUrl() {
   if (typeof window === 'undefined') return null
@@ -431,7 +441,7 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
     [t.certTech, [data.tech, data.initials].filter(Boolean).join(' · '), ['tech', 'initials']],
     ...(data.techId ? [[st.certTechId, data.techId, ['techId']]] : []),
     ...(data.phone ? [[st.certPhone, data.phone, ['phone']]] : []),
-    ...(data.result ? [[st.certResult, data.result === 'deficient' ? st.resultDeficient.replace(' (see below)', '') : st.resultOk, ['result']]] : []),
+    ...(data.result || missing.includes('result') ? [[st.certResult, data.result === 'deficient' ? st.resultDeficient.replace(' (see below)', '') : data.result ? st.resultOk : '', ['result']]] : []),
   ]
   const euRows = [
     [t.colWhat, [data.machine, opLabel].filter(Boolean).join(' — '), ['machine', 'operation']],
@@ -447,6 +457,7 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
   const stepSet = (data.steps || '').split(',')
   const doneSteps = stepsFor(data.machineType).filter(([k]) => stepSet.includes(k))
   if (otherStepLabel(data)) doneSteps.push(['other', otherStepLabel(data)])
+  const workMissing = missing.includes('steps') || missing.includes('stepsOther')
   const usExtra = [
     ...checkRows,
     [t.certSanitizer, [data.sanitizer, data.concentration, data.contact].filter(Boolean).join(' · '), ['sanitizer', 'concentration', 'contact']],
@@ -538,10 +549,11 @@ function Certificate({ data, t, lang, certNum, code, verifyUrl, storedQr = '', i
               ))}
             </dl>
           )}
-          {!compact && doneSteps.length > 0 && (
+          {!compact && (doneSteps.length > 0 || workMissing) && (
             <div className={`cert-work${active === 'steps' || active === 'stepsOther' ? ' is-active' : ''}`}>
               <p className="cert-work-title">{st.certWork}</p>
-              <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>
+              {doneSteps.length > 0 && <ul>{doneSteps.map(([k, label]) => <li key={k}>{label}</li>)}</ul>}
+              {workMissing && show('', ['steps', 'stepsOther'], st.certWork)}
             </div>
           )}
           {ruleLines}
@@ -635,19 +647,20 @@ export default function App({ initialLang } = {}) {
       if (d && typeof d === 'object') {
         setForm((f) => {
           const keep = Object.fromEntries(Object.entries(d).filter(([k, v]) => k in f && typeof v === 'string'))
-          // Today's date and the due date it brings are filled in for everyone, so they alone aren't a draft.
-          const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k] && k !== 'nextdue' && !(k === 'date' && v === todayIso()))
+          // Today's date and the due date it brings are filled in for everyone, and own details come from the last certificate, so they alone aren't a draft.
+          const anything = Object.entries(keep).some(([k, v]) => v && v !== f[k] && k !== 'nextdue' && !OWN_FIELDS.includes(k) && !(k === 'date' && v === todayIso()))
           if (anything) { setDraftRestored(true); setSigKey((k) => k + 1) }
           // Drafts from before the basis and the three lockout answers were asked for.
           if (['yes', 'no'].includes(keep.lockout)) keep.lockout = ''
           if (!keep.intervalBasis) keep.intervalBasis = defaultBasis(keep.usState, keep.machineType)
-          return { ...f, ...keep }
+          return { ...f, ...keep, template: formTemplate(keep.template) }
         })
       }
     } catch { /* no draft or storage blocked */ }
     const picked = templateFromUrl()
     if (picked) {
-      setForm((f) => ({ ...f, template: picked }))
+      setForm((f) => ({ ...f, template: formTemplate(picked) }))
+      if (picked === 'detailed' || picked === 'photo') setMoreOpen(true)
       setTimeout(() => document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }), 0)
     }
     // At the machine the visit is today: start with today's date.
@@ -659,20 +672,79 @@ export default function App({ initialLang } = {}) {
     if (!draftReady.current) return
     try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(form)) } catch { /* storage blocked: draft lasts for this page only */ }
   }, [form])
-  const clearForm = () => {
-    setForm(withToday(emptyForm.current))
+  // Field errors: blank fields are named once issuing was tried, wrong dates as soon as the field is left.
+  const [moreOpen, setMoreOpen] = useState(false) // "Add more details" on the US form
+  const [tried, setTried] = useState(false)
+  const [left, setLeft] = useState([])
+  const resetErrors = () => { setTried(false); setLeft([]) }
+  // An empty form for a new visit. The technician's own details stay.
+  const emptyVisit = (extra = {}) => {
+    setForm((f) => withToday({ ...emptyForm.current, ...ownDetails(f), ...extra }))
     setVisitFrom('')
     nextdueTouched.current = false
     setSaved(null)
     setDraftRestored(false)
+    resetErrors()
     setSigKey((k) => k + 1)
+  }
+  const [cleared, setCleared] = useState(null) // what "Clear the form" removed, until the next edit
+  const clearForm = () => {
+    const touched = nextdueTouched.current
+    emptyVisit()
+    setCleared({ form, touched })
     try { window.localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
   }
+  const undoClear = () => {
+    setForm(cleared.form)
+    nextdueTouched.current = cleared.touched
+    setCleared(null)
+    setSigKey((k) => k + 1)
+  }
   const [session, setSession] = useState(null)
+  const [used, setUsed] = useState(null) // certificates issued so far on the free offer; null = not known, or paid
+  // Signed in: fill in the technician's own details from their last certificate,
+  // and count the free certificates used, so the limit is no surprise at the end.
+  const userId = session?.user?.id
+  useEffect(() => {
+    setUsed(null)
+    if (!userId) return
+    let live = true
+    supabase.from('certificates').select('fields', { count: 'exact' }).order('created_at', { ascending: false }).limit(1)
+      .then(async ({ data, count }) => {
+        if (live && typeof count === 'number' && !isPaidUser(session.user)) {
+          // The stored session can be older than the payment, so ask the server before saying the limit is reached.
+          const paid = count >= FREE_CERT_LIMIT && isPaidUser((await supabase.auth.getUser()).data?.user)
+          if (live && !paid) setUsed(count)
+        }
+        const own = ownDetails(data?.[0]?.fields || {})
+        if (!live || !Object.keys(own).length) return
+        // Someone typed other details on this form: leave them alone.
+        setForm((f) => (OWN_FIELDS.some((k) => f[k] && own[k] && f[k] !== own[k]) ? f : { ...f, ...own }))
+      })
+    return () => { live = false }
+  }, [userId])
+  const signOut = () => {
+    // On a shared phone the next technician must not issue under this one's name.
+    setForm((f) => ({ ...f, ...Object.fromEntries([...OWN_FIELDS, 'signature'].map((k) => [k, ''])) }))
+    setSaved(null)
+    setSigKey((k) => k + 1)
+    supabase.auth.signOut()
+  }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error
+  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit
   const [pane, setPane] = useState('form')
+  const generatorRef = useRef(null)
+  useEffect(() => {
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return
+      countStep('seen')
+      seen.disconnect()
+    }, { rootMargin: '0px 0px -40% 0px' })
+    seen.observe(generatorRef.current)
+    return () => seen.disconnect()
+  }, [])
+  useEffect(() => { if (pane === 'preview') countStep('preview') }, [pane])
   const [menuOpen, setMenuOpen] = useState(false)
   const [signInOpen, setSignInOpen] = useState(false)
 
@@ -824,10 +896,13 @@ export default function App({ initialLang } = {}) {
   }
 
   const saveCertificate = async () => {
-    // An issued certificate can't be changed, so every required line must be filled in first.
-    if (missing.length) {
-      setSaveState('incomplete')
-      editField(missing[0], { explain: true })
+    // An issued certificate can't be changed, so every required line must be filled in and possible first.
+    if (missing.length || wrong.length) {
+      setSaveState('idle')
+      setTried(true)
+      countStep('blocked')
+      const inForm = [...document.getElementById('pane-form').querySelectorAll('[name], [data-field]')].map((el) => el.getAttribute('name') || el.dataset.field)
+      editField(inForm.find((k) => missing.includes(k) || wrong.includes(k)) || missing[0] || wrong[0])
       return
     }
     setSaveState('saving')
@@ -841,6 +916,7 @@ export default function App({ initialLang } = {}) {
       const { data: fresh } = await supabase.auth.getUser()
       if (!isPaidUser(fresh?.user)) {
         setSaveState('limit')
+        countStep('free_limit')
         return
       }
     }
@@ -894,6 +970,8 @@ export default function App({ initialLang } = {}) {
     setSaved(data)
     setSaveState('idle')
     setRecordsKey((k) => k + 1)
+    setUsed((n) => (n === null ? n : n + 1))
+    countStep('issued')
   }
 
   // A new visit from a past record: same client, machine and technician, today's date.
@@ -902,7 +980,7 @@ export default function App({ initialLang } = {}) {
     const carry = ['template', 'operation', 'business', 'client', 'location', 'machine', 'usState', 'machineType', 'tech', 'techId', 'phone', 'sanitizer', 'concentration', 'contact']
     const next = { ...emptyForm.current }
     for (const k of carry) if (typeof prev[k] === 'string' && prev[k]) next[k] = prev[k]
-    if (next.template === 'custom') next.template = 'standard'
+    next.template = 'standard'
     if (!keepMachine) next.machine = ''
     const date = todayIso()
     next.date = date
@@ -926,6 +1004,8 @@ export default function App({ initialLang } = {}) {
     setSaved(null)
     setSaveState('idle')
     setDraftRestored(false)
+    resetErrors()
+    setCleared(null)
     setVisitFrom(keepMachine ? next.machine : '')
     setSigKey((k) => k + 1)
     setPane('form')
@@ -935,17 +1015,23 @@ export default function App({ initialLang } = {}) {
     }, 0)
   }
 
-  const openSignIn = () => openAuth('signin')
+  const openSignIn = () => { countStep('sign_in'); openAuth('signin') }
 
   const startNew = () => {
-    setSaved(null)
+    emptyVisit({ template: form.template })
     setSaveState('idle')
+    setPane('form')
+    setTimeout(() => {
+      document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' })
+      document.querySelector('#pane-form [name="client"]')?.focus({ preventScroll: true })
+    }, 0)
   }
 
   // The next-due date follows the state rule until the technician edits it by hand.
   const nextdueTouched = useRef(false)
   const handleChange = (e) => {
     if (saved) setSaved(null)
+    setCleared(null)
     const { name, value } = e.target
     if (name === 'nextdue') nextdueTouched.current = Boolean(value)
     if (name === 'template' && TEMPLATES.includes(value)) writeTemplateUrl(value)
@@ -1031,23 +1117,43 @@ export default function App({ initialLang } = {}) {
     ? [...stateRequired, 'business', 'date', 'tech', 'signature']
     : eu
       ? ['client', 'location', 'machine', 'date', 'sanitizer', 'concentration', 'contact', 'temp', 'visual', 'business', 'tech']
-      : ['client', 'location', 'machine', 'usState', ...stateRequired, 'date', 'nextdue', 'business', 'tech']
+      : ['client', 'location', 'machine', 'usState', ...stateRequired, 'date', 'nextdue', 'steps', ...(form.steps.split(',').includes('other') ? ['stepsOther'] : []), 'result', 'business', 'tech']
   const missing = required.filter((k) => !form[k].trim())
+  // Dates that can't be true, for the dates this form shows.
+  const wrong = wrongDates({
+    date: form.date,
+    nextdue: !custom || layout.some((f) => f.key === 'nextdue') ? form.nextdue : '',
+    heatCycle: !eu && formRule?.extra.heatCycle ? form.heatCycle : '',
+  }, todayIso())
+  const errorText = (name) => {
+    const e = FORM_ERRORS[lang]
+    // Moving the service date can make the next due date wrong, so leaving either one counts.
+    if (wrong.includes(name)) return tried || left.includes(name) || (name === 'nextdue' && left.includes('date')) ? e.wrong[name] : ''
+    if (!tried || !missing.includes(name)) return ''
+    return name === 'signature' ? t.signatureNeeded : e[name]
+  }
+  const fieldError = (name) => errorText(name) && <p className="field-error" id={`err-${name}`}>{errorText(name)}</p>
+  // What screen readers hear with a field: its error, then its help line.
+  const describe = (name, hasHelp) => {
+    const error = errorText(name)
+    return {
+      'aria-invalid': error ? true : undefined,
+      'aria-describedby': [error && `err-${name}`, hasHelp && `help-${name}`].filter(Boolean).join(' ') || undefined,
+    }
+  }
   const [activeField, setActiveField] = useState('')
   // A line on the certificate was chosen: go to its field (on phones, back to the form pane).
-  // explain: also show the browser's own "fill in this field" message.
-  const editField = (name, { explain = false } = {}) => {
+  const editField = (name) => {
     setPane('form')
     setTimeout(() => {
       const root = document.getElementById('pane-form')
       const el = root.querySelector(`[name="${name}"], [data-field="${name}"]`)
       if (!el) return
+      if (el.closest('details')) el.closest('details').open = true
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
       const target = el.matches('input, select, textarea') ? el : el.querySelector('input, canvas')
       target?.focus({ preventScroll: true })
-      // After the scroll: some browsers close the message when the page moves.
-      if (explain && !target?.value) setTimeout(() => target?.reportValidity?.(), calm ? 0 : 600)
     }, 0)
   }
 
@@ -1115,13 +1221,29 @@ export default function App({ initialLang } = {}) {
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
 
-  const yesNo = (name, label, options = [['yes', st.yes], ['no', st.no]], required = false) => (
+  const x = FORM_TEXT[lang]
+  const mark = (required) => (required ? <span className="req">*</span> : <span className="optional">{t.optional}</span>)
+  // One labelled field, with its error and help line under it.
+  const field = (name, label, { required = false, help = '', ...input } = {}) => (
     <div className="field-group">
-      <label htmlFor={name}>{label} {required && <span className="req">*</span>}</label>
-      <select id={name} name={name} value={form[name]} onChange={handleChange} required={required}>
-        <option value="">—</option>
-        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-      </select>
+      <label htmlFor={name}>{label} {mark(required)}</label>
+      <input type="text" id={name} name={name} value={form[name]} onChange={handleChange} required={required} {...describe(name, help)} {...input} />
+      {fieldError(name)}
+      {help && <p className="help-text" id={`help-${name}`}>{help}</p>}
+    </div>
+  )
+  const choice = (name, label, options, { required = false, help } = {}) => (
+    <Choice name={name} value={form[name]} options={options} onChange={handleChange} label={<>{label} {mark(required)}</>} required={required} help={help} error={errorText(name)} />
+  )
+  const yesNo = [['yes', st.yes], ['no', st.no]]
+  const businessField = field('business', t.labelBusiness, { required: true, autoComplete: 'organization' })
+  const dateField = field('date', t.labelDate, { required: true, type: 'date', max: origin ? todayIso() : undefined, help: t.helpDate })
+  const techField = field('tech', t.labelTech, { required: true, autoComplete: 'name' })
+  const signatureField = (
+    <div className="field-group">
+      <span className="label">{t.labelSignature} {mark(custom)}</span>
+      <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} describedBy={errorText('signature') ? 'err-signature' : undefined} />
+      {fieldError('signature')}
     </div>
   )
   // State, machine type and what that state asks for. Used by the standard and the custom form.
@@ -1132,23 +1254,16 @@ export default function App({ initialLang } = {}) {
           name="usState"
           value={form.usState}
           onChange={(v) => handleChange({ target: { name: 'usState', value: v } })}
-          label={custom ? <>{st.labelState} <span className="optional">{t.optional}</span></> : <>{st.labelState} <span className="req">*</span></>}
+          label={<>{st.labelState} {mark(!custom)}</>}
           listLabel={st.labelState}
-          placeholder={st.typeState}
           help={st.helpState}
           emptyText={st.noMatch}
           required={!custom}
+          error={errorText('usState')}
         />
       </div>
       {(!custom || formRule) && (
-        <div className="field-group">
-          <label htmlFor="machineType">{st.labelMachineType}</label>
-          <select id="machineType" name="machineType" value={form.machineType} onChange={handleChange}>
-            <option value="heat">{st.typeHeat}</option>
-            <option value="standard">{st.typeStandard}</option>
-          </select>
-          <p className="help-text">{st.helpMachineType}</p>
-        </div>
+        <Choice name="machineType" value={form.machineType} options={[['heat', st.typeHeat], ['standard', st.typeStandard]]} onChange={handleChange} label={<>{st.labelMachineType} {mark(true)}</>} required help={st.helpMachineType} />
       )}
       {formRule && (
         <>
@@ -1162,8 +1277,12 @@ export default function App({ initialLang } = {}) {
           {formRule.extra.heatCycle && (
             <div className="field-group">
               <label htmlFor="heatCycle">{st.labelHeatCycle} <span className="req">*</span></label>
-              <input type="date" id="heatCycle" name="heatCycle" value={form.heatCycle === 'unknown' ? '' : form.heatCycle} onChange={handleChange} disabled={form.heatCycle === 'unknown'} required />
-              <p className="help-text">{st.helpHeatCycle}</p>
+              <div className="with-button">
+                <input type="date" id="heatCycle" name="heatCycle" value={form.heatCycle === 'unknown' ? '' : form.heatCycle} onChange={handleChange} max={origin ? todayIso() : undefined} disabled={form.heatCycle === 'unknown'} required {...describe('heatCycle', true)} />
+                <button type="button" className="btn btn-quiet" disabled={form.heatCycle === 'unknown'} onClick={() => handleChange({ target: { name: 'heatCycle', value: todayIso() } })}>{x.today}</button>
+              </div>
+              {fieldError('heatCycle')}
+              <p className="help-text" id="help-heatCycle">{st.helpHeatCycle}</p>
               <label className="check">
                 <input type="checkbox" checked={form.heatCycle === 'unknown'} onChange={(e) => handleChange({ target: { name: 'heatCycle', value: e.target.checked ? 'unknown' : '' } })} />
                 <span>{st.heatCycleUnknown}</span>
@@ -1171,22 +1290,12 @@ export default function App({ initialLang } = {}) {
               {heatCycleOld && <p className="field-warning" role="status">{st.heatCycleOld}</p>}
             </div>
           )}
-          {formRule.extra.lockout && yesNo('lockout', st.labelLockout, ['pass', 'fail', 'untested'].map((v) => [v, st.lockout[v]]), true)}
+          {formRule.extra.lockout && choice('lockout', st.labelLockout, ['pass', 'fail', 'untested'].map((v) => [v, st.lockout[v]]), { required: true })}
           {lockoutFailed && <p className="field-warning" role="status">{st.lockoutFailed}</p>}
-          {lockoutFailed && custom && !layout.some((f) => f.key === 'corrective') && (
-            <div className="field-group">
-              <label htmlFor="correctiveCustom">{st.labelDeficiency} <span className="req">*</span></label>
-              <input type="text" id="correctiveCustom" name="corrective" value={form.corrective} onChange={handleChange} placeholder={st.phDeficiency} required />
-            </div>
-          )}
-          {formRule.extra.heatLog && yesNo('heatLog', st.labelHeatLog, undefined, true)}
-          {formRule.extra.nsf && yesNo('nsf', st.labelNsf)}
-          {formRule.extra.labTest && (
-            <div className="field-group">
-              <label htmlFor="labTest">{st.labelLabTest}</label>
-              <input type="date" id="labTest" name="labTest" value={form.labTest} onChange={handleChange} />
-            </div>
-          )}
+          {lockoutFailed && custom && !layout.some((f) => f.key === 'corrective') && field('corrective', st.labelDeficiency, { required: true, help: st.phDeficiency })}
+          {formRule.extra.heatLog && choice('heatLog', st.labelHeatLog, yesNo, { required: true })}
+          {formRule.extra.nsf && choice('nsf', st.labelNsf, yesNo)}
+          {formRule.extra.labTest && field('labTest', st.labelLabTest, { type: 'date' })}
         </>
       )}
     </>
@@ -1196,18 +1305,14 @@ export default function App({ initialLang } = {}) {
       {pastLimit && <p className="field-warning" role="status">{pastLimit}</p>}
       <div className="field-group">
         <label htmlFor="intervalBasis">{st.basisLabel} <span className="req">*</span></label>
-        <select id="intervalBasis" name="intervalBasis" value={form.intervalBasis} onChange={handleChange} required>
+        <select id="intervalBasis" name="intervalBasis" value={form.intervalBasis} onChange={handleChange} required {...describe('intervalBasis', true)}>
           <option value="">—</option>
           {intervalOptions.map((k) => <option key={k} value={k} disabled={!basisFits(form.usState, form.machineType, k, interval)}>{st.basis[k]}</option>)}
         </select>
-        <p className="help-text">{st.helpBasis}</p>
+        {fieldError('intervalBasis')}
+        <p className="help-text" id="help-intervalBasis">{st.helpBasis}</p>
       </div>
-      {form.intervalBasis && form.intervalBasis !== 'rule' && (
-        <div className="field-group">
-          <label htmlFor="intervalRef">{st.labelBasisRef} <span className="optional">{t.optional}</span></label>
-          <input type="text" id="intervalRef" name="intervalRef" value={form.intervalRef} onChange={handleChange} placeholder={st.phBasisRef} maxLength={120} />
-        </div>
-      )}
+      {form.intervalBasis && form.intervalBasis !== 'rule' && field('intervalRef', st.labelBasisRef, { help: st.phBasisRef, maxLength: 120 })}
     </>
   )
 
@@ -1253,7 +1358,7 @@ export default function App({ initialLang } = {}) {
                 {session ? (
                   <span className="account-signed">
                     <button type="button" className="account-email link-btn" title={session.user.email} onClick={() => setPanel('account')}>{session.user.email}</button>
-                    <button type="button" className="link-btn" onClick={() => supabase.auth.signOut()}>{t.signOut}</button>
+                    <button type="button" className="link-btn" onClick={signOut}>{t.signOut}</button>
                   </span>
                 ) : (
                   <div className="account-actions">
@@ -1423,10 +1528,16 @@ export default function App({ initialLang } = {}) {
           </div>
         </section>
 
-        <section id="generator" className="generator">
+        <section id="generator" className="generator" ref={generatorRef}>
           <div className="container">
             <h2>{t.genTitle}</h2>
             <p className="subtitle">{t.genSub}</p>
+            {supabase && !session && (
+              <p className="free-line">{x.freeStart} <button type="button" className="link-btn" onClick={() => openAuth('signup')}>{t.signUpTitle}</button></p>
+            )}
+            {session && used !== null && (
+              <p className="free-line">{used < FREE_CERT_LIMIT ? x.freeLeft(FREE_CERT_LIMIT - used) : <>{t.freeLimitReached} <a href="#pricing">{t.seePricing}</a></>}</p>
+            )}
 
             <div className="pane-tabs" role="tablist" aria-label={t.genTitle}>
               <button type="button" role="tab" id="tab-form" aria-controls="pane-form" aria-selected={pane === 'form'} onClick={() => setPane('form')}>{t.tabForm}</button>
@@ -1439,8 +1550,16 @@ export default function App({ initialLang } = {}) {
                 id="pane-form"
                 role="tabpanel"
                 aria-labelledby="tab-form"
-                onFocus={(e) => setActiveField(e.target.name || e.target.closest('[data-field]')?.dataset.field || '')}
-                onBlur={() => setActiveField('')}
+                onFocus={(e) => {
+                  const step = e.target.closest('[data-step]')?.dataset.step
+                  if (step) countStep(step)
+                  setActiveField(e.target.name || e.target.closest('[data-field]')?.dataset.field || '')
+                }}
+                onBlur={(e) => {
+                  setActiveField('')
+                  const { name } = e.target
+                  if (name) setLeft((l) => (l.includes(name) ? l : [...l, name]))
+                }}
               >
                 {visitFrom && !saved && (
                   <p className="draft-restored" role="status">{RECORDS_TEXT[lang].startedFrom(visitFrom)}</p>
@@ -1451,281 +1570,132 @@ export default function App({ initialLang } = {}) {
                     <button type="button" className="link-btn" onClick={clearForm}>{t.btnClearForm}</button>
                   </p>
                 )}
+                {cleared && (
+                  <p className="draft-restored" role="status">{x.cleared} <button type="button" className="link-btn" onClick={undoClear}>{x.undo}</button></p>
+                )}
                 <form aria-label="Certificate generation form">
-                  <div className="template-row">
-                    <label htmlFor="template">{eu ? b.labelForm : t.labelTemplate}</label>
-                    {eu ? (
-                      <select id="template" name="template" value={custom ? 'custom' : 'standard'} onChange={handleChange}>
-                        <option value="standard">{b.optEuRecord}</option>
-                        <option value="custom">{b.optCustom}</option>
-                      </select>
-                    ) : (
-                      <select id="template" name="template" value={form.template} onChange={handleChange}>
-                        <option value="standard">{t.optStandard}</option>
-                        <option value="detailed">{t.optDetailed}</option>
-                        <option value="photo">{t.optPhoto}</option>
-                        <option value="custom">{b.optCustom}</option>
-                      </select>
-                    )}
+                  <div className="form-top">
+                    <p className="help-text"><span className="req">*</span> {x.required}</p>
+                    <p className="help-text">
+                      {!custom && <>{x.askCustom} </>}
+                      <button type="button" className="link-btn" onClick={() => handleChange({ target: { name: 'template', value: custom ? 'standard' : 'custom' } })}>{custom ? x.toStandard : x.toCustom}</button>
+                    </p>
                   </div>
 
                   {custom ? (
                     <>
                       <Builder layout={layout} setLayout={setLayout} t={t} lang={lang} session={session} />
-                      <fieldset className="form-section">
+                      <fieldset className="form-section" data-step="custom">
                         <legend>{b.legendFill}</legend>
                         {!eu && stateFields}
                         {!eu && basisFields}
-                        <div className="field-group">
-                          <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
-                          <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
-                        </div>
-                        {layout.map((f) => <FieldInput key={f.key} f={f} form={form} onChange={handleChange} t={t} b={b} />)}
-                        <div className="field-group">
-                          <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
-                          <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
-                          <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
-                        </div>
-                        <div className="field-group">
-                          <span className="label">{t.labelSignature} <span className="req">*</span></span>
-                          <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
-                          {saveState === 'incomplete' && !form.signature && <p className="save-error" role="alert">{t.signatureNeeded}</p>}
-                        </div>
+                        {businessField}
+                        {layout.map((f) => <FieldInput key={f.key} f={f} form={form} onChange={handleChange} t={t} b={b} describe={describe} error={fieldError(f.key)} required={required.includes(f.key)} />)}
+                        {dateField}
+                        {techField}
+                        {signatureField}
                       </fieldset>
                     </>
                   ) : (
                     <>
-                  <fieldset className="form-section">
-                    <legend>{t.legendClient}</legend>
-                    <div className="field-pair">
-                      <div className="field-group">
-                        <label htmlFor="client">{t.labelClient} <span className="req">*</span></label>
-                        <input type="text" id="client" name="client" value={form.client} onChange={handleChange} required />
-                        <p className="help-text">{t.helpClient}</p>
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="location">{t.labelLocation} <span className="req">*</span></label>
-                        <input type="text" id="location" name="location" value={form.location} onChange={handleChange} required />
-                        <p className="help-text">{t.helpLocation}</p>
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label htmlFor="machine">{t.labelMachine} <span className="req">*</span></label>
-                      <input type="text" id="machine" name="machine" value={form.machine} onChange={handleChange} required />
-                      <p className="help-text">{t.helpMachine}</p>
-                    </div>
-                    {!eu && stateFields}
-                  </fieldset>
-
-                  <fieldset className="form-section">
-                    <legend>{t.legendDates}</legend>
-                    <div className="field-pair">
-                      <div className="field-group">
-                        <label htmlFor="date">{t.labelDate} <span className="req">*</span></label>
-                        <input type="date" id="date" name="date" value={form.date} onChange={handleChange} required />
-                        {t.helpDate && <p className="help-text">{t.helpDate}</p>}
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="nextdue">{t.labelNext} {eu ? <span className="optional">{t.optional}</span> : <span className="req">*</span>}</label>
-                        <input type="date" id="nextdue" name="nextdue" value={form.nextdue} onChange={handleChange} required={!eu} />
-                        <p className="help-text">{formRule && formRule.country === 'CA' ? st.helpNextCa : t.helpNext}</p>
-                      </div>
-                    </div>
-                    {basisFields}
-                  </fieldset>
-
-                  <fieldset className="form-section">
-                    <legend>{eu ? t.legendRecord : st.legendWork}</legend>
-                    {eu ? (
-                      <>
-                        <div className="field-group">
-                          <label htmlFor="operation">{t.labelOperation} <span className="req">*</span></label>
-                          <select id="operation" name="operation" value={form.operation} onChange={handleChange}>
-                            <option value="clean">{t.opClean}</option>
-                            <option value="disinfect">{t.opDisinfect}</option>
-                            <option value="full">{t.opFull}</option>
-                          </select>
-                        </div>
-                        <p className="help-text rule-note-eu">{t.ruleNote}</p>
-                        <div className="field-group">
-                          <label htmlFor="sanitizer">{t.labelSanitizer} <span className="req">*</span></label>
-                          <input type="text" id="sanitizer" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={t.phSanitizer} required />
-                        </div>
+                      <fieldset className="form-section" data-step="client">
+                        <legend>{t.legendClient}</legend>
                         <div className="field-pair">
-                          <div className="field-group">
-                            <label htmlFor="concentration">{t.labelConcentration} <span className="req">*</span></label>
-                            <input type="text" id="concentration" name="concentration" value={form.concentration} onChange={handleChange} placeholder={t.phConcentration} required />
-                          </div>
-                          <div className="field-group">
-                            <label htmlFor="contact">{t.labelContact} <span className="req">*</span></label>
-                            <input type="text" id="contact" name="contact" value={form.contact} onChange={handleChange} placeholder={t.phContact} required />
-                          </div>
+                          {field('client', t.labelClient, { required: true, help: t.helpClient })}
+                          {field('location', t.labelLocation, { required: true, help: t.helpLocation })}
                         </div>
-                        <div className="field-group">
-                          <label htmlFor="temp">{t.labelTemp} <span className="req">*</span></label>
-                          <input type="text" id="temp" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} required />
+                        {field('machine', t.labelMachine, { required: true, help: t.helpMachine })}
+                        {!eu && stateFields}
+                      </fieldset>
+
+                      <fieldset className="form-section" data-step="dates">
+                        <legend>{t.legendDates}</legend>
+                        <div className="field-pair">
+                          {dateField}
+                          {field('nextdue', t.labelNext, { required: !eu, type: 'date', min: form.date || undefined, help: formRule && formRule.country === 'CA' ? st.helpNextCa : t.helpNext })}
                         </div>
-                        <div className="field-group">
-                          <label htmlFor="visual">{t.labelVisual} <span className="req">*</span></label>
-                          <select id="visual" name="visual" value={form.visual} onChange={handleChange} required>
-                            <option value="">—</option>
-                            <option value="ok">{t.visOk}</option>
-                            <option value="fail">{t.visFail}</option>
-                          </select>
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="corrective">{t.labelCorrective} <span className="optional">{t.optional}</span></label>
-                          <input type="text" id="corrective" name="corrective" value={form.corrective} onChange={handleChange} placeholder={t.phCorrective} />
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="parts">{t.labelParts} <span className="optional">{t.optional}</span></label>
-                          <input type="text" id="parts" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <p className="help-text work-help">{st.helpWork}</p>
-                        <div className="checks" data-field="steps">
-                          {stepsFor(form.machineType).map(([k, label]) => {
-                            const on = form.steps.split(',').includes(k)
-                            return (
-                              <label key={k} className="check">
-                                <input
-                                  type="checkbox"
-                                  checked={on}
-                                  onChange={() => {
-                                    const cur = form.steps.split(',').filter(Boolean)
-                                    const nextSteps = on ? cur.filter((x) => x !== k) : [...cur, k]
-                                    handleChange({ target: { name: 'steps', value: nextSteps.join(',') } })
-                                  }}
-                                />
-                                <span>{label}</span>
-                              </label>
-                            )
-                          })}
-                          {(() => {
-                            const on = form.steps.split(',').includes('other')
-                            return (
-                              <>
-                                <label className="check">
-                                  <input
-                                    type="checkbox"
-                                    checked={on}
-                                    onChange={() => {
-                                      const cur = form.steps.split(',').filter(Boolean)
-                                      const nextSteps = on ? cur.filter((x) => x !== 'other') : [...cur, 'other']
-                                      handleChange({ target: { name: 'steps', value: nextSteps.join(',') } })
-                                      if (!on) setTimeout(() => document.getElementById('stepsOther')?.focus(), 0)
-                                    }}
-                                  />
-                                  <span>{st.labelOtherStep}</span>
-                                </label>
-                                {on && (
-                                  <div className="check-other">
-                                    <label htmlFor="stepsOther" className="sr-only">{st.labelOtherStepText}</label>
-                                    <input type="text" id="stepsOther" name="stepsOther" value={form.stepsOther} onChange={handleChange} placeholder={st.phOtherStep} maxLength={200} />
-                                  </div>
-                                )}
-                              </>
-                            )
-                          })()}
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="sanitizerUs">{st.labelSanitizerUs}</label>
-                          <input type="text" id="sanitizerUs" name="sanitizer" value={form.sanitizer} onChange={handleChange} placeholder={st.phSanitizerUs} />
-                        </div>
-                        <div className="field-row field-row-2">
-                          <div className="field-group">
-                            <label htmlFor="ppmUs">{st.labelPpm}</label>
-                            <input type="text" id="ppmUs" name="concentration" value={form.concentration} onChange={handleChange} placeholder={st.phPpm} />
-                          </div>
-                          <div className="field-group">
-                            <label htmlFor="contactUs">{st.labelContactUs}</label>
-                            <input type="text" id="contactUs" name="contact" value={form.contact} onChange={handleChange} placeholder={st.phContactUs} />
-                          </div>
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="result">{st.labelResult}</label>
-                          <select id="result" name="result" value={form.result} onChange={handleChange}>
-                            <option value="">—</option>
-                            <option value="ok" disabled={lockoutFailed}>{st.resultOk}</option>
-                            <option value="deficient">{st.resultDeficient}</option>
-                          </select>
-                        </div>
-                        {(form.result === 'deficient' || lockoutFailed) && (
-                          <div className="field-group">
-                            <label htmlFor="correctiveUs">{st.labelDeficiency} {lockoutFailed && <span className="req">*</span>}</label>
-                            <input type="text" id="correctiveUs" name="corrective" value={form.corrective} onChange={handleChange} placeholder={st.phDeficiency} />
-                          </div>
-                        )}
-                        {form.template === 'detailed' && (
+                        {basisFields}
+                      </fieldset>
+
+                      <fieldset className="form-section" data-step="work">
+                        <legend>{eu ? t.legendRecord : st.legendWork}</legend>
+                        {eu ? (
                           <>
-                            <div className="field-group">
-                              <label htmlFor="tempOpt">{t.labelTemp} <span className="optional">{t.optional}</span></label>
-                              <input type="text" id="tempOpt" name="temp" value={form.temp} onChange={handleChange} placeholder={t.phTemp} />
+                            {choice('operation', t.labelOperation, [['clean', t.opClean], ['disinfect', t.opDisinfect], ['full', t.opFull]], { required: true, help: t.ruleNote })}
+                            {field('sanitizer', t.labelSanitizer, { required: true, help: t.phSanitizer })}
+                            <div className="field-pair">
+                              {field('concentration', t.labelConcentration, { required: true, help: t.phConcentration })}
+                              {field('contact', t.labelContact, { required: true, help: t.phContact })}
                             </div>
-                            <div className="field-group">
-                              <label htmlFor="partsOpt">{t.labelParts} <span className="optional">{t.optional}</span></label>
-                              <input type="text" id="partsOpt" name="parts" value={form.parts} onChange={handleChange} placeholder={t.phParts} />
+                            {field('temp', t.labelTemp, { required: true, help: t.phTemp })}
+                            {choice('visual', t.labelVisual, [['ok', t.visOk], ['fail', t.visFail]], { required: true })}
+                            {field('corrective', t.labelCorrective, { help: t.phCorrective })}
+                            {field('parts', t.labelParts, { help: t.phParts })}
+                          </>
+                        ) : (
+                          <>
+                            <p className="help-text work-help" id="help-steps">{st.helpWork} <span className="req">*</span></p>
+                            {fieldError('steps')}
+                            <div className={`checks${errorText('steps') ? ' is-invalid' : ''}`} data-field="steps" role="group" aria-label={st.legendWork} aria-describedby={errorText('steps') ? 'err-steps' : 'help-steps'}>
+                              {[...stepsFor(form.machineType), ['other', st.labelOtherStep]].map(([k, label]) => {
+                                const steps = form.steps.split(',').filter(Boolean)
+                                const on = steps.includes(k)
+                                return (
+                                  <label key={k} className="check">
+                                    <input
+                                      type="checkbox"
+                                      checked={on}
+                                      onChange={() => {
+                                        handleChange({ target: { name: 'steps', value: (on ? steps.filter((y) => y !== k) : [...steps, k]).join(',') } })
+                                        if (k === 'other' && !on) setTimeout(() => document.getElementById('stepsOther')?.focus(), 0)
+                                      }}
+                                    />
+                                    <span>{label}</span>
+                                  </label>
+                                )
+                              })}
+                              {form.steps.split(',').includes('other') && (
+                                <div className="check-other">
+                                  {field('stepsOther', st.phOtherStep, { required: true, maxLength: 200 })}
+                                </div>
+                              )}
                             </div>
+                            {field('sanitizer', st.labelSanitizerUs, { help: st.phSanitizerUs })}
+                            <div className="field-pair">
+                              {field('concentration', st.labelPpm, { help: st.phPpm })}
+                              {field('contact', st.labelContactUs, { help: st.phContactUs })}
+                            </div>
+                            {choice('result', st.labelResult, [['ok', st.resultOk, lockoutFailed], ['deficient', st.resultDeficient]], { required: true })}
+                            {(form.result === 'deficient' || lockoutFailed) && field('corrective', st.labelDeficiency, { required: lockoutFailed, help: st.phDeficiency })}
+                            <details className="more-details" open={moreOpen || Boolean(form.temp || form.parts || form.photo)} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+                              <summary>{x.more}</summary>
+                              {field('temp', t.labelTemp, { help: t.phTemp })}
+                              {field('parts', t.labelParts, { help: t.phParts })}
+                              {field('photo', t.labelPhoto, { help: t.phPhoto })}
+                            </details>
                           </>
                         )}
-                        {form.template === 'photo' && (
-                          <div className="field-group">
-                            <label htmlFor="photoOpt">{t.labelPhoto} <span className="optional">{t.optional}</span></label>
-                            <input type="text" id="photoOpt" name="photo" value={form.photo} onChange={handleChange} placeholder={t.phPhoto} />
+                        <div className="field-group">
+                          <label htmlFor="notes">{t.labelNotes} {mark(false)}</label>
+                          <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
+                        </div>
+                      </fieldset>
+
+                      <fieldset className="form-section" data-step="details">
+                        <legend>{t.legendTech}</legend>
+                        <div className="field-pair">
+                          {businessField}
+                          {techField}
+                        </div>
+                        {eu ? field('initials', t.labelInitials) : (
+                          <div className="field-pair is-trio">
+                            {field('techId', st.labelTechId, { help: st.phTechId })}
+                            {field('initials', st.labelInitials, { maxLength: 4 })}
+                            {field('phone', st.labelPhone, { type: 'tel', autoComplete: 'tel' })}
                           </div>
                         )}
-                      </>
-                    )}
-                    <div className="field-group">
-                      <label htmlFor="notes">{t.labelNotes} <span className="optional">{t.optional}</span></label>
-                      <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={handleChange} />
-                    </div>
-                  </fieldset>
-
-                  <fieldset className="form-section">
-                    <legend>{t.legendTech}</legend>
-                    <div className="field-pair">
-                      <div className="field-group">
-                        <label htmlFor="business">{t.labelBusiness} <span className="req">*</span></label>
-                        <input type="text" id="business" name="business" value={form.business} onChange={handleChange} required />
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="tech">{t.labelTech} <span className="req">*</span></label>
-                        <input type="text" id="tech" name="tech" value={form.tech} onChange={handleChange} required />
-                      </div>
-                    </div>
-                    {eu ? (
-                      <div className="field-group">
-                        <label htmlFor="initials">{t.labelInitials} <span className="optional">{t.optional}</span></label>
-                        <input type="text" id="initials" name="initials" value={form.initials} onChange={handleChange} />
-                      </div>
-                    ) : (
-                      <div className="field-row">
-                        <div className="field-group">
-                          <label htmlFor="techId">{st.labelTechId}</label>
-                          <input type="text" id="techId" name="techId" value={form.techId} onChange={handleChange} placeholder={st.phTechId} />
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="initialsUs">{st.labelInitials}</label>
-                          <input type="text" id="initialsUs" name="initials" value={form.initials} onChange={handleChange} maxLength={4} />
-                        </div>
-                        <div className="field-group">
-                          <label htmlFor="phone">{st.labelPhone}</label>
-                          <input type="tel" id="phone" name="phone" value={form.phone} onChange={handleChange} autoComplete="tel" />
-                        </div>
-                      </div>
-                    )}
-                    <div className="field-group">
-                      <span className="label">{t.labelSignature} <span className="optional">{t.optional}</span></span>
-                      <SignaturePad key={sigKey} value={form.signature} onChange={(v) => { if (saved) setSaved(null); setForm((f) => ({ ...f, signature: v })) }} t={t} />
-                    </div>
-                  </fieldset>
-
+                        {signatureField}
+                      </fieldset>
                     </>
                   )}
 
@@ -1736,7 +1706,7 @@ export default function App({ initialLang } = {}) {
               <div className="gen-preview" id="pane-preview" role="tabpanel" aria-labelledby="tab-preview">
                 <div className="save-box">
                   {!saved && (
-                    <p className={`missing-note${missing.length ? '' : ' is-ready'}`} role="status">{t.missing(missing.length)}</p>
+                    <p className={`missing-note${missing.length || wrong.length ? '' : ' is-ready'}`} role="status">{!missing.length && wrong.length ? FORM_ERRORS[lang].fix(wrong.length) : t.missing(missing.length)}</p>
                   )}
                   {!supabase ? (
                     <>
