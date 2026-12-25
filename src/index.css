@@ -50,6 +50,8 @@ body {
 .num { font-variant-numeric: tabular-nums lining-nums; }
 
 a { color: var(--stamp); }
+/* Links are underlined at rest; pointing at one takes the underline away. */
+a:hover { text-decoration: none; }
 
 :focus-visible {
   outline: 3px solid var(--stamp);
@@ -108,7 +110,7 @@ a { color: var(--stamp); }
   white-space: nowrap;
 }
 
-.nav-link:hover { color: var(--stamp); text-decoration: underline; text-underline-offset: 4px; }
+.nav-link:hover { color: var(--stamp); }
 
 button.nav-link { font: inherit; background: none; border: 0; cursor: pointer; }
 
@@ -339,6 +341,7 @@ section { padding: 88px 0; }
 }
 .hero-demo svg { flex: none; }
 .hero-demo span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.hero-demo:hover span { text-decoration: none; }
 .hero-demo:hover { color: var(--stamp-deep); }
 /* Let the row reach into the grid gap so the demo link stays beside the buttons */
 @media (min-width: 961px) { .hero-actions { margin-right: -48px; } }
@@ -570,7 +573,7 @@ section { padding: 88px 0; }
   /* the whole row is the target, not only the value */
   .cert-line::after { content: ""; position: absolute; inset: -6px 0 -6px calc(-9.5em - 12px); }
   .record-table .cert-line::after { inset: -7px -10px; }
-  .cert-line:hover { color: var(--stamp); text-decoration: underline; text-underline-offset: 3px; }
+  .cert-line:hover { color: var(--stamp); }
   .cert-line:focus-visible { outline: 0; }
   .cert-line:focus-visible::after { outline: 3px solid var(--stamp); outline-offset: -1px; }
   .cert-add {
@@ -949,6 +952,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .sig-canvas:focus-visible { border-color: var(--stamp); }
 .sig-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 5px; }
 .sig-foot .help-text { margin: 0; }
+.link-btn:hover { text-decoration: none; }
 .link-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 
 .cert-signature {
@@ -1537,9 +1541,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .footer-h { font: 600 0.78rem/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 10px; }
 .site-footer ul { list-style: none; display: grid; gap: 8px; justify-items: center; }
 .site-footer a { color: var(--muted); text-decoration: none; }
-.site-footer a:hover { color: var(--stamp); text-decoration: underline; text-underline-offset: 3px; }
 .footer-cols a, .footer-contact a { color: var(--stamp); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--stamp) 40%, transparent); text-underline-offset: 3px; }
-.footer-cols a:hover, .footer-contact a:hover { text-decoration-color: currentColor; }
 .site-footer a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
 .footer-brand .logo, .footer-brand .logo:hover { color: var(--ink); text-decoration: none; }
 .footer-share { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 24px; }
@@ -1552,6 +1554,7 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
 .footer-share a:hover, .footer-share button:hover { border-color: var(--stamp); color: var(--stamp); text-decoration: none; }
 .footer-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; font-size: 0.82rem; }
 .footer-legal a { color: var(--stamp); text-decoration: underline; text-underline-offset: 3px; }
+.site-footer .footer-inner a:hover { text-decoration: none; }
 @media (max-width: 860px) {
   .footer-inner { grid-template-columns: 1fr; }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
