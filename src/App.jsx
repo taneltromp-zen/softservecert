@@ -835,6 +835,20 @@ export default function App({ initialLang } = {}) {
     return () => { open = false }
   }, [panel])
 
+  // The page behind the account and records dialogs stays still. The padding stands in for the
+  // scrollbar that disappears, so nothing jumps sideways.
+  const panelOpen = Boolean(session && panel)
+  useEffect(() => {
+    if (!panelOpen) return
+    const { body, documentElement } = document
+    body.style.setProperty('--scrollbar', `${window.innerWidth - documentElement.clientWidth}px`)
+    body.classList.add('panel-open')
+    return () => {
+      body.classList.remove('panel-open')
+      body.style.removeProperty('--scrollbar')
+    }
+  }, [panelOpen])
+
   useEffect(() => {
     if (!panel) return
     const onKey = (e) => { if (e.key === 'Escape') setPanel(null) }
@@ -1366,7 +1380,7 @@ export default function App({ initialLang } = {}) {
                 </>
               )}
               {[...(session ? [] : [['#how-it-works', t.navHow]]), ['#generator', t.navGen], ['#pricing', t.navPricing], ['#faq', t.navFaq]].map(([href, label]) => (
-                <a key={href} className="nav-link" href={href} onClick={() => setMenuOpen(false)}>{label}</a>
+                <a key={href} className="nav-link" href={href} onClick={() => { setMenuOpen(false); setPanel(null) }}>{label}</a>
               ))}
             </nav>
             <div className="lang-switch" translate="no" role="group" aria-label="Language">

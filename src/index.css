@@ -979,12 +979,16 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   bottom: 0;
   left: 0;
   z-index: 40;
-  background: rgba(26, 32, 36, 0.45);
+  background: rgba(26, 32, 36, 0.7);
   display: flex;
   justify-content: center;
   align-items: flex-start;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 24px 16px 48px;
+}
+@media screen {
+  body.panel-open { overflow: hidden; padding-right: var(--scrollbar, 0); }
 }
 .modal {
   position: relative;
