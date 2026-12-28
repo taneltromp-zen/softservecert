@@ -80,6 +80,7 @@ Quiet Elf OÜ, Estonia. [About](https://softservecert.com/about) · [Contact](ht
 - [How to verify a certificate](https://softservecert.com/how-to-verify-certificate)
 - [Canada cleaning rules](https://softservecert.com/ca-soft-serve-cleaning-rules)
 - [United Kingdom cleaning rules](https://softservecert.com/uk-soft-serve-cleaning)
+- [Australia cleaning rules](https://softservecert.com/au-soft-serve-cleaning)
 
 ### Spanish
 - [Lista de limpieza](https://softservecert.com/es/lista-limpieza-soft-serve)
@@ -87,6 +88,8 @@ Quiet Elf OÜ, Estonia. [About](https://softservecert.com/about) · [Contact](ht
 - [Cómo verificar un certificado](https://softservecert.com/es/como-verificar-certificado)
 - [Soft-serve vs yogur helado](https://softservecert.com/es/diferencias-soft-serve-yogurt-helado)
 - [Máquinas de tratamiento térmico](https://softservecert.com/es/maquinas-tratamiento-termico)
+- [APPCC (HACCP) y máquinas de helado soft](https://softservecert.com/es/haccp-soft-serve)
+- [ISO 22000](https://softservecert.com/es/iso-22000-soft-serve)
 
 ### French
 - [Liste de nettoyage](https://softservecert.com/fr/liste-nettoyage-soft-serve)
@@ -94,6 +97,8 @@ Quiet Elf OÜ, Estonia. [About](https://softservecert.com/about) · [Contact](ht
 - [Comment vérifier un certificat](https://softservecert.com/fr/comment-verifier-un-certificat)
 - [Soft-serve vs yaourt glacé](https://softservecert.com/fr/differences-soft-serve-yaourt-glace)
 - [Machines à traitement thermique](https://softservecert.com/fr/machines-traitement-thermique)
+- [HACCP et machines à glace à l’italienne](https://softservecert.com/fr/haccp-soft-serve)
+- [ISO 22000](https://softservecert.com/fr/iso-22000-soft-serve)
 
 ### German
 - [Reinigungscheckliste](https://softservecert.com/de/reinigungscheckliste-soft-serve)
@@ -101,7 +106,15 @@ Quiet Elf OÜ, Estonia. [About](https://softservecert.com/about) · [Contact](ht
 - [Bescheinigung prüfen](https://softservecert.com/de/zertifikat-verifizieren)
 - [Soft-Serve vs Frozen Yogurt](https://softservecert.com/de/unterschiede-soft-serve-frozen-yogurt)
 - [Wärmebehandlungsmaschinen](https://softservecert.com/de/waermebehandlungs-soft-serve-maschinen)
+- [HACCP und Softeismaschinen](https://softservecert.com/de/haccp-soft-serve)
+- [ISO 22000](https://softservecert.com/de/iso-22000-soft-serve)
 
-- [ISO 22000 and soft-serve cleaning](https://softservecert.com/iso-22000-soft-serve)
+## Food-safety standards
+
+None of these sets a number of days between cleanings.
 
 - [HACCP principles and soft-serve cleaning](https://softservecert.com/haccp-soft-serve)
+- [ISO 22000 and soft-serve cleaning](https://softservecert.com/iso-22000-soft-serve)
+- [ISO 22002 prerequisite programmes](https://softservecert.com/iso-22002-soft-serve)
+- [Codex CXC 1-1969, General Principles of Food Hygiene](https://softservecert.com/codex-food-hygiene-soft-serve)
+- [NSF/ANSI 6, the equipment standard for dispensing freezers](https://softservecert.com/nsf-ansi-6-dispensing-freezers)

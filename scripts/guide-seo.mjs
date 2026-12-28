@@ -2,7 +2,7 @@
 // at build time, so each page file only holds its own text: short <title>, share
 // tags, hreflang links to its translations, Article + BreadcrumbList data, a visible
 // breadcrumb and About/Contact links. Pages themselves are hand-written HTML.
-import { GUIDE_PAGES, FOOTER_TEXT, HOME, SITE } from '../src/footerText.js'
+import { CONTACT, GUIDE_PAGES, FOOTER_TEXT, HOME, SITE } from '../src/footerText.js'
 import { esc, json } from './rules-i18n.mjs'
 
 export const TITLE_MAX = 65
@@ -71,6 +71,14 @@ export function guideCta(lang) {
     </section>`
 }
 
+// Who stands behind the page, and where to report a mistake.
+const WRITTEN_BY = {
+  en: 'Written and kept up to date by SoftServeCert. Found a mistake? Write to',
+  es: 'Texto escrito y actualizado por SoftServeCert. ¿Ha visto un error? Escriba a',
+  fr: 'Page rédigée et tenue à jour par SoftServeCert. Vous avez vu une erreur ? Écrivez à',
+  de: 'Geschrieben und gepflegt von SoftServeCert. Fehler gefunden? Schreiben Sie an',
+}
+
 export function finishGuide(html, path) {
   const lang = pick(html, /<html lang="([a-z]+)"/, 'lang', path)
   const f = FOOTER_TEXT[lang]
@@ -114,5 +122,6 @@ export function finishGuide(html, path) {
     .replace('</head>', () => `${head}\n</head>`)
     .replace('<!-- guide-cta -->', () => guideCta(lang))
     .replace('<h1>', () => `<p class="crumbs" style="color:var(--muted);font-size:.9rem"><a href="${HOME[lang]}">SoftServeCert</a> › ${esc(h1)}</p>\n    <h1>`)
+    .replace('<div class="nav">', () => `<p class="written-by" style="color:var(--muted);font-size:.9rem">${WRITTEN_BY[lang]} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>\n    <div class="nav">`)
     .replace(/(<div class="nav">[\s\S]*?)(\s*<\/div>)/, (_m, nav, end) => `${nav} · <a href="/about">${esc(f.about)}</a> · <a href="/contact">${esc(f.contact)}</a>${end}`)
 }
