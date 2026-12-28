@@ -47,3 +47,27 @@ test('a menu link closes the dialog and goes to its section', async ({ page, sig
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('#pricing')).toBeInViewport()
 })
+
+for (const name of ['Plan and billing', 'My records']) {
+  test(`the x closes the ${name} dialog`, async ({ page, signedIn }) => {
+    await page.goto('/')
+    await openPanel(page, name)
+    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+}
+
+for (const name of ['Sign up', 'Sign in']) {
+  test(`the x closes the ${name} form and gives focus back to its button`, async ({ page }) => {
+    await page.goto('/')
+    const menu = page.getByRole('button', { name: 'Menu', exact: true })
+    if (await menu.isVisible()) await menu.click()
+    const opener = page.locator('.account-actions').getByRole('button', { name, exact: true })
+    await opener.click()
+    const panel = page.locator('#signin-panel')
+    await expect(panel.getByLabel('Your email')).toBeFocused()
+    await panel.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(panel).toHaveCount(0)
+    await expect(opener).toBeFocused()
+  })
+}

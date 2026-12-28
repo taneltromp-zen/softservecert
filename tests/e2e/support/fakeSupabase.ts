@@ -57,6 +57,8 @@ export class FakeSupabase {
   qrImages = new Map<string, Buffer>() // certificate-qr path -> the PNG the app uploaded
   /** Paid according to the server; the session stored in the browser still says unpaid. */
   paid = false
+  /** True: signing up again with an address that has an account, while email confirmation is required. */
+  accountExists = false
   /** False: signed up with a password and has not opened an email link yet. */
   confirmed = true
   /** Form steps the app counted, in order. */
@@ -120,6 +122,8 @@ export class FakeSupabase {
     // Auth
     if (p === '/auth/v1/otp') return json(200, {})
     if (p === '/auth/v1/signup') {
+      // Supabase hides an existing account behind a normal-looking answer without a session.
+      if (this.accountExists) return json(200, { ...fakeSession(this.user).user, identities: [] })
       // Accept any email/password for tests; return a session.
       return json(200, fakeSession(this.user))
     }
