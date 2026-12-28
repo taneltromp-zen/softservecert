@@ -1072,6 +1072,9 @@ textarea { resize: vertical; min-width: 0; width: 100%; }
   padding: 28px 28px 22px;
   box-shadow: 0 24px 48px -24px rgba(26, 32, 36, 0.45);
 }
+.modal-small { width: min(440px, 100%); }
+.modal-small h2 { margin: 0 40px 8px 0; }
+.modal-small p { margin: 0 0 18px; }
 .modal-close {
   position: absolute;
   top: 8px;
