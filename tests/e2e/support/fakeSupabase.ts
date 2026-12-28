@@ -57,6 +57,8 @@ export class FakeSupabase {
   qrImages = new Map<string, Buffer>() // certificate-qr path -> the PNG the app uploaded
   /** Paid according to the server; the session stored in the browser still says unpaid. */
   paid = false
+  /** True: the link in the sign-in email was already used. */
+  linkExpired = false
   /** True: signing up again with an address that has an account, while email confirmation is required. */
   accountExists = false
   /** False: signed up with a password and has not opened an email link yet. */
@@ -121,6 +123,9 @@ export class FakeSupabase {
     const p = url.pathname
     // Auth
     if (p === '/auth/v1/otp') return json(200, {})
+    if (p === '/auth/v1/verify') {
+      return this.linkExpired ? json(403, { code: 403, error_code: 'otp_expired', msg: 'Email link is invalid or has expired' }) : json(200, fakeSession(this.user))
+    }
     if (p === '/auth/v1/signup') {
       // Supabase hides an existing account behind a normal-looking answer without a session.
       if (this.accountExists) return json(200, { ...fakeSession(this.user).user, identities: [] })

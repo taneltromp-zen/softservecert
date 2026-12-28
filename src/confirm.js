@@ -4,6 +4,17 @@ const TYPES = ['magiclink', 'email', 'signup', 'invite', 'recovery', 'email_chan
 const params = new URLSearchParams(location.search)
 const token_hash = params.get('token_hash') || ''
 const type = TYPES.includes(params.get('type')) ? params.get('type') : 'magiclink'
+
+// The site opens the link itself, in a dialog over the home page (App.jsx). The token goes through
+// sessionStorage so it stays out of the address, the history and the visit counter.
+let handedOver = false
+try {
+  sessionStorage.setItem('ssc.link', JSON.stringify({ token_hash, type }))
+  handedOver = true
+} catch { /* storage blocked: sign in on this page instead */ }
+if (handedOver) location.replace('/')
+else document.querySelector('main').hidden = false
+
 const button = document.getElementById('go')
 const msg = document.getElementById('msg')
 

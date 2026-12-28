@@ -260,6 +260,8 @@ function SignaturePad({ value, onChange, t, describedBy }) {
 const DRAFT_KEY = 'ssc-draft'
 // Set when a confirm link is sent, so opening it leads back to the waiting certificate.
 const CONFIRM_KEY = 'ssc-confirming'
+// The link from a sign-in email, left by /auth/confirm (src/confirm.js).
+const LINK_KEY = 'ssc.link'
 const cameToConfirm = () => {
   try {
     const waiting = window.localStorage.getItem(CONFIRM_KEY) === '1'
@@ -857,9 +859,43 @@ export default function App({ initialLang } = {}) {
     return () => { open = false }
   }, [panel])
 
+  // Someone opened the link in a sign-in email. It waits for a press, because mail scanners
+  // open links too and each link works once. state: ready | sending | failed
+  const [emailLink, setEmailLink] = useState(null)
+  useEffect(() => {
+    if (!supabase) return
+    try {
+      const link = JSON.parse(window.sessionStorage.getItem(LINK_KEY))
+      if (link) setEmailLink({ ...link, state: link.token_hash ? 'ready' : 'failed' })
+    } catch { /* nothing waiting */ }
+  }, [])
+  const closeEmailLink = () => {
+    try { window.sessionStorage.removeItem(LINK_KEY) } catch { /* nothing stored */ }
+    setEmailLink(null)
+  }
+  const openEmailLink = async () => {
+    setEmailLink((l) => ({ ...l, state: 'sending' }))
+    const { error } = await supabase.auth.verifyOtp({ token_hash: emailLink.token_hash, type: emailLink.type })
+    if (error) {
+      try { window.sessionStorage.removeItem(LINK_KEY) } catch { /* nothing stored */ }
+      setEmailLink((l) => ({ ...l, state: 'failed' }))
+      return
+    }
+    closeEmailLink()
+    supabase.rpc('confirm_my_email').then(() => {}, () => {})
+    if (cameToConfirm()) backToCertificate()
+    else setPanel('account')
+  }
+  useEffect(() => {
+    if (!emailLink) return
+    const onKey = (e) => { if (e.key === 'Escape') closeEmailLink() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [emailLink])
+
   // The page behind the account and records dialogs stays still. The padding stands in for the
   // scrollbar that disappears, so nothing jumps sideways.
-  const panelOpen = Boolean(session && panel)
+  const panelOpen = Boolean((session && panel) || emailLink)
   useEffect(() => {
     if (!panelOpen) return
     const { body, documentElement } = document
@@ -1559,7 +1595,37 @@ export default function App({ initialLang } = {}) {
         </div>
       </header>
 
-      {supabase && session && panel && (
+      {emailLink && (
+        <div className="modal-back">
+          <div className="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="email-link-heading">
+            <button type="button" className="modal-close" aria-label={t.menuClose} onClick={closeEmailLink}>×</button>
+            <h2 id="email-link-heading">{t.signInTitle}</h2>
+            {emailLink.state === 'failed' ? (
+              <>
+                <p className="save-error" role="alert">{t.linkExpired}</p>
+                {!session && (
+                  <button type="button" className="btn" onClick={() => {
+                    closeEmailLink()
+                    setAuthMode('signin')
+                    setSaveState('idle')
+                    setSignInOpen(true)
+                    if (window.matchMedia(MENU_FOLDS).matches) setMenuOpen(true)
+                  }}>{t.linkNew}</button>
+                )}
+              </>
+            ) : (
+              <>
+                <p>{t.linkOpen}</p>
+                <button type="button" className="btn" autoFocus onClick={openEmailLink} disabled={emailLink.state === 'sending'}>
+                  {emailLink.state === 'sending' ? t.linkOpening : t.btnSignIn}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {supabase && session && panel && !emailLink && (
         <div className="modal-back" onMouseDown={() => setPanel(null)}>
           <div
             className="modal"
