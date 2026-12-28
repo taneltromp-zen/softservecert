@@ -9,6 +9,7 @@ import { euRulesPage, euEnglishPage, EU_RULES_LANGS } from './eu-rules-pages.mjs
 import { RULES_PATHS, EU_RULES_EN } from './rules-i18n.mjs'
 import { finishGuide, isGuide } from './guide-seo.mjs'
 import { withNoTranslate } from './no-translate.mjs'
+import { withVisitCount } from './visit-count.mjs'
 import { homeMarkdown } from './home-markdown.mjs'
 import { caEnglishPage, caFrenchPage, CA_RULES_EN, CA_RULES_FR } from './ca-rules-pages.mjs'
 
@@ -102,11 +103,12 @@ for (const entry of readdirSync(dist, { recursive: true })) {
 }
 console.log(`finished ${guides} info pages`)
 
-// Every page: keep the browser from translating a language the visitor picked.
+// Every page: keep the browser from translating a language the visitor picked, and count the visit.
 for (const entry of readdirSync(dist, { recursive: true })) {
   if (!String(entry).endsWith('.html')) continue
-  const file = resolve(dist, String(entry))
-  writeFileSync(file, withNoTranslate(readFileSync(file, 'utf8')))
+  const rel = String(entry).replaceAll('\\', '/')
+  const file = resolve(dist, rel)
+  writeFileSync(file, withVisitCount(withNoTranslate(readFileSync(file, 'utf8')), rel))
 }
 
 // Markdown copy of the English home page, served by middleware.js to AI agents that ask for it.
