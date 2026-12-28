@@ -29,6 +29,23 @@ test.describe('authentication and free certificate limit', () => {
     await expect(page.getByText('tech@example.test')).toBeVisible({ timeout: 10000 })
   })
 
+  test('signing up with an existing account says so and offers a sign-in link', async ({ page, supa }) => {
+    supa.accountExists = true
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Sign up' }).click()
+    await page.getByLabel('Your email').fill('tech@example.test')
+    await page.getByLabel('Password', { exact: true }).fill('password123')
+    await page.getByRole('button', { name: 'Create account' }).click()
+
+    await expect(page.getByRole('alert')).toContainText('You already have an account with that email.')
+    await expect(page.getByText(/We sent a sign-up link/)).toHaveCount(0)
+
+    await expect(page.getByLabel('Your email')).toHaveValue('tech@example.test')
+    await page.getByRole('button', { name: 'Email me a sign-in link' }).click()
+    await expect(page.getByText('We sent a sign-in link to tech@example.test')).toBeVisible()
+    expect(supa.requests('POST', '/auth/v1/otp')[0].body).toMatchObject({ email: 'tech@example.test', create_user: false })
+  })
+
   test('the eye button shows and hides the password', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Sign up' }).click()

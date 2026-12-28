@@ -774,7 +774,7 @@ export default function App({ initialLang } = {}) {
   }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit | confirm | exists
+  const [saveState, setSaveState] = useState('idle') // idle | sending | sent | saving | error | limit | confirm | exists | no-account | wrong-password | link-failed
   const [confirmMail, setConfirmMail] = useState('') // '' | sending | sent | error
   const [pane, setPane] = useState('form')
   const generatorRef = useRef(null)
@@ -900,6 +900,29 @@ export default function App({ initialLang } = {}) {
     }
   }, [signInOpen])
 
+  // Same email, sign-in form: the password or an emailed link gets them in.
+  const accountExists = () => {
+    setAuthMode('signin')
+    setPassword('')
+    setSaveState('exists')
+  }
+
+  // For people who don't know their password, or signed up before passwords.
+  const sendSignInLink = async () => {
+    if (!document.getElementById('signin-email').reportValidity()) return
+    setSaveState('sending')
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}` },
+    })
+    if (error) {
+      setSaveState(error.code === 'otp_disabled' ? 'no-account' : 'link-failed')
+      return
+    }
+    setSentKind('signin')
+    setSaveState('sent')
+  }
+
   const handleAuth = async (e) => {
     e.preventDefault()
     if (!email.trim() || password.length < 8) {
@@ -915,7 +938,14 @@ export default function App({ initialLang } = {}) {
         options: { emailRedirectTo: redirectTo },
       })
       if (error) {
-        setSaveState(error.code === 'user_already_exists' ? 'exists' : 'error')
+        if (error.code === 'user_already_exists') accountExists()
+        else setSaveState('error')
+        return
+      }
+      // While email confirmation is required, Supabase answers a sign-up for an existing
+      // account as if it worked, but sends nothing. Only the empty identities list tells.
+      if (!data.session && data.user?.identities?.length === 0) {
+        accountExists()
         return
       }
       // If email confirmation is required, Supabase returns a user with no session.
@@ -934,7 +964,7 @@ export default function App({ initialLang } = {}) {
     })
     if (error) {
       const missing = /invalid login credentials/i.test(error.message || '')
-      setSaveState(missing ? 'no-account' : 'error')
+      setSaveState(missing ? 'wrong-password' : 'error')
       return
     }
     setPassword('')
@@ -1488,11 +1518,16 @@ export default function App({ initialLang } = {}) {
                         <button type="submit" className="btn" disabled={saveState === 'sending'}>{authMode === 'signup' ? t.btnCreateAccount : t.btnSignIn}</button>
                         <p className="help-text">{authMode === 'signup' ? t.signUpHelp : t.signInHelp}</p>
                         <div className="auth-or"><span>{t.or}</span></div>
+                        {authMode === 'signin' && (
+                          <button type="button" className="btn btn-quiet" onClick={sendSignInLink} disabled={saveState === 'sending'}>{t.btnSendLink}</button>
+                        )}
                         <button type="button" className="btn btn-quiet" onClick={signInGoogle} disabled={saveState === 'sending'}>{t.btnGoogle}</button>
                         <button type="button" className="link-btn" onClick={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setSaveState('idle') }}>
                           {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
                         </button>
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
+                        {saveState === 'wrong-password' && <p className="save-error" role="alert">{t.wrongPassword}</p>}
+                        {saveState === 'link-failed' && <p className="save-error" role="alert">{t.confirmFailed}</p>}
                         {saveState === 'exists' && <p className="save-error" role="alert">{t.accountExists}</p>}
                         {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                   {saveState === 'limit' && (
