@@ -1508,6 +1508,11 @@ export default function App({ initialLang } = {}) {
                     ) : (
                       <form className="signin" onSubmit={handleAuth}>
                         <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
+                        {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
+                        {saveState === 'wrong-password' && <p className="save-error" role="alert">{t.wrongPassword}</p>}
+                        {saveState === 'link-failed' && <p className="save-error" role="alert">{t.confirmFailed}</p>}
+                        {saveState === 'exists' && <p className="save-error" role="alert">{t.accountExists}</p>}
+                        {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                         <label htmlFor="signin-email">{t.signInLabel}</label>
                         <input id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
                         <label htmlFor="signin-password">{t.labelPassword}</label>
@@ -1525,11 +1530,6 @@ export default function App({ initialLang } = {}) {
                         <button type="button" className="link-btn" onClick={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setSaveState('idle') }}>
                           {authMode === 'signup' ? t.haveAccount : t.noAccountYet}
                         </button>
-                        {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
-                        {saveState === 'wrong-password' && <p className="save-error" role="alert">{t.wrongPassword}</p>}
-                        {saveState === 'link-failed' && <p className="save-error" role="alert">{t.confirmFailed}</p>}
-                        {saveState === 'exists' && <p className="save-error" role="alert">{t.accountExists}</p>}
-                        {saveState === 'error' && <p className="save-error" role="alert">{t.saveError}</p>}
                   {saveState === 'limit' && (
                     <p className="save-error" role="alert">
                       {t.freeLimitReached} <a href="#pricing">{t.seePricing}</a>
