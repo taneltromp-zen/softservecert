@@ -45,6 +45,19 @@ test.describe('info pages', () => {
     expect(map).not.toMatch(/\/verify<|\?template=/)
     for (const { path } of guides) expect(map, path).toContain(`<loc>https://softservecert.com${path}</loc>`)
   })
+
+  test('the sitemap date of a page is the date the page shows', () => {
+    const map = readFileSync('public/sitemap.xml', 'utf8')
+    for (const { path, html } of guides) {
+      const entry = map.split('<url>').find((e) => e.includes(`<loc>https://softservecert.com${path}</loc>`))
+      expect(entry, path).toContain(`<lastmod>${pageDate(html.match(/class="updated">([^<]*)</)![1])}</lastmod>`)
+    }
+  })
+
+  test('every info page is listed in llms.txt', () => {
+    const llms = readFileSync('public/llms.txt', 'utf8')
+    for (const { path } of guides) expect(llms, path).toContain(`https://softservecert.com${path})`)
+  })
 })
 
 test.describe('Markdown for AI agents', () => {
