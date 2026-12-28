@@ -1421,6 +1421,17 @@ export default function App({ initialLang } = {}) {
     </>
   )
 
+  // The x in every state of the sign-in panel. Focus goes back to the button that opened it.
+  const signInCloseButton = (
+    <button
+      type="button" className="signin-close" aria-label={t.menuClose}
+      onClick={() => {
+        accountRef.current?.querySelector('[aria-controls="signin-panel"][aria-expanded="true"]')?.focus()
+        closeSignIn()
+      }}
+    >×</button>
+  )
+
   return (
     <>
       <header className="site-header">
@@ -1498,16 +1509,19 @@ export default function App({ initialLang } = {}) {
                           <p className="save-status">{sentKind === 'signup' ? t.linkSentSignUp : t.linkSent} {email}</p>
                           <p className="help-text">{t.linkWait}</p>
                         </div>
-                        <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
+                        {signInCloseButton}
                       </div>
                     ) : saveState === 'expired' ? (
                       <div className="signin-sent">
                         <p className="save-error" role="alert">{t.linkExpired}</p>
-                        <button type="button" className="signin-close" aria-label={t.menuClose} onClick={closeSignIn}>×</button>
+                        {signInCloseButton}
                       </div>
                     ) : (
                       <form className="signin" onSubmit={handleAuth}>
-                        <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
+                        <div className="signin-head">
+                          <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
+                          {signInCloseButton}
+                        </div>
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
                         {saveState === 'wrong-password' && <p className="save-error" role="alert">{t.wrongPassword}</p>}
                         {saveState === 'link-failed' && <p className="save-error" role="alert">{t.confirmFailed}</p>}
