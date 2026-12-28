@@ -9,13 +9,18 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const dist = join(root, 'dist')
 const port = Number(process.argv[2] || process.env.PORT || 4173)
-const { rewrites = [], redirects = [] } = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'))
+const { rewrites = [], redirects = [], headers = [] } = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'))
 
 // vercel.json sources use path-to-regexp style; these only need literal paths and (.*).
 const rules = rewrites.map(({ source, destination }) => ({
   re: new RegExp(`^${source.split('(.*)').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*)')}$`),
   destination,
 }))
+
+// The security headers Vercel sends on every page, so a CSP that breaks the app fails the tests.
+const siteHeaders = Object.fromEntries(
+  headers.filter((h) => h.source === '/(.*)').flatMap((h) => h.headers.map(({ key, value }) => [key, value])),
+)
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
@@ -53,6 +58,6 @@ createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     return res.end('Not found')
   }
-  res.writeHead(200, { 'Content-Type': TYPES[extname(hit.full)] || 'application/octet-stream' })
+  res.writeHead(200, { ...siteHeaders, 'Content-Type': TYPES[extname(hit.full)] || 'application/octet-stream' })
   res.end(hit.body)
 }).listen(port, () => console.log(`serving dist/ on http://localhost:${port}`))

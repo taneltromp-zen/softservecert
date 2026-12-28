@@ -26,6 +26,11 @@ test.describe('anonymous access', () => {
     expect([401, 403, 404]).toContain(res.status)
   })
 
+  test('cannot list the QR codes: their file names contain the verification codes', async ({ anon }) => {
+    const list = await anon.list('certificate-qr')
+    if (list.ok) expect(list.data).toEqual([])
+  })
+
   test('cannot list or read the private old-certificates bucket', async ({ anon }) => {
     const list = await anon.list('old-certificates')
     // Either refused, or an empty list: never someone's files.

@@ -9,6 +9,7 @@ export default defineConfig({
       // Build the public verification page alongside the app, so /verify exists in dist/
       input: {
         main: resolve(__dirname, 'index.html'),
+        unsubscribe: resolve(__dirname, 'unsubscribe.html'),
         verify: resolve(__dirname, 'verify.html'),
         confirm: resolve(__dirname, 'auth/confirm.html'),
       },
