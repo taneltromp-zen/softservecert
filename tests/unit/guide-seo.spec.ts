@@ -40,6 +40,23 @@ test.describe('info pages', () => {
     expect(out).toContain('hreflang="x-default"')
   })
 
+  test('pages with a free log kit describe the files to search engines and point the files back at the page', () => {
+    const headers = JSON.parse(readFileSync('vercel.json', 'utf8')).headers as { source: string; headers: { key: string; value: string }[] }[]
+    const kits = guides.filter((g) => g.html.includes('id="log-kit"'))
+    expect(kits.map((g) => g.path).sort()).toEqual(['/de/reinigungscheckliste-soft-serve', '/es/lista-limpieza-soft-serve', '/fr/liste-nettoyage-soft-serve', '/soft-serve-cleaning-checklist'])
+    for (const { path, html } of kits) {
+      const out = finishGuide(html, path)
+      const article = [...out.matchAll(/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Article')
+      expect(article.hasPart.length, path).toBeGreaterThanOrEqual(2)
+      for (const file of article.hasPart) {
+        const name = file.url.replace('https://softservecert.com', '')
+        expect(readFileSync(`public${name}`).length, name).toBeGreaterThan(1000)
+        const rule = headers.find((h) => h.source.startsWith('/downloads/') && name.startsWith(h.source.replace('(.*)', '')))
+        expect(rule?.headers[0].value, name).toBe(`<https://softservecert.com${path}>; rel="canonical"`)
+      }
+    }
+  })
+
   test('the sitemap lists only pages search engines may index', () => {
     const map = readFileSync('public/sitemap.xml', 'utf8')
     expect(map).not.toMatch(/\/verify<|\?template=/)

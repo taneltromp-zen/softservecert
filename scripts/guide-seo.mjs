@@ -79,6 +79,15 @@ const WRITTEN_BY = {
   de: 'Geschrieben und gepflegt von SoftServeCert. Fehler gefunden? Schreiben Sie an',
 }
 
+// The free log files a page offers, so search engines and AI assistants see what they are.
+const FILE_TYPES = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+function kitFiles(html, lang) {
+  const name = html.match(/id="log-kit">\s*<h2>([^<]*)</)?.[1]
+  return [...html.matchAll(/<a href="(\/downloads\/[^"]+\.(pdf|xlsx))" download>([^<]*)</g)].map(([, href, ext, label]) => ({
+    '@type': 'DigitalDocument', name: decode(`${name} (${label})`), url: SITE + href, encodingFormat: FILE_TYPES[ext], inLanguage: lang, isAccessibleForFree: true,
+  }))
+}
+
 export function finishGuide(html, path) {
   const lang = pick(html, /<html lang="([a-z]+)"/, 'lang', path)
   const f = FOOTER_TEXT[lang]
@@ -91,6 +100,8 @@ export function finishGuide(html, path) {
   const home = SITE + HOME[lang]
   const org = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'SoftServeCert', url: `${SITE}/`, logo: `${SITE}/logo.png` }
 
+  const files = kitFiles(html, lang)
+  const image = SITE + (html.match(/src="(\/downloads\/log-preview[^"]*)"/)?.[1] ?? '/og-image.png')
   const versions = GUIDE_PAGES.map(([, paths]) => paths).find((paths) => Object.values(paths).includes(path))
   const alternates = versions && Object.keys(versions).length > 1
     ? [...Object.entries(versions), ['x-default', versions.en]].map(([code, p]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${p}">`)
@@ -98,7 +109,8 @@ export function finishGuide(html, path) {
 
   const article = {
     '@context': 'https://schema.org', '@type': 'Article', headline: h1, description: desc, inLanguage: lang,
-    dateModified: modified, mainEntityOfPage: url, image: `${SITE}/og-image.png`, author: org, publisher: org,
+    dateModified: modified, mainEntityOfPage: url, image, author: org, publisher: org,
+    ...(files.length && { hasPart: files }),
   }
   const crumbs = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -108,7 +120,7 @@ export function finishGuide(html, path) {
     ...alternates,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
-    `<meta property="og:image" content="${SITE}/og-image.png">`,
+    `<meta property="og:image" content="${image}">`,
     `<meta property="og:url" content="${url}">`,
     '<meta property="og:type" content="article">',
     `<meta property="og:locale" content="${LOCALES[lang]}">`,
