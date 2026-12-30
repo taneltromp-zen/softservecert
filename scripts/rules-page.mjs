@@ -127,6 +127,8 @@ ${json(crumbs)}
         </tbody>
       </table></div>
 
+      <p>Need a log to fill in? Download our <a href="/soft-serve-cleaning-checklist#log-kit">free printable cleaning log</a> (PDF and Excel).</p>
+
       <h2>Questions</h2>
       ${FAQ.map(([q, a]) => `<h3>${esc(q)}</h3>\n      <p>${esc(a)}</p>`).join('\n      ')}
 

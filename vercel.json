@@ -253,6 +253,22 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     },
     {
+      "source": "/downloads/soft-serve-cleaning-log(.*)",
+      "headers": [{ "key": "Link", "value": "<https://softservecert.com/soft-serve-cleaning-checklist>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/downloads/fiches-nettoyage-machine-glace-italienne(.*)",
+      "headers": [{ "key": "Link", "value": "<https://softservecert.com/fr/liste-nettoyage-soft-serve>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/downloads/registro-limpieza-maquina-helado-soft(.*)",
+      "headers": [{ "key": "Link", "value": "<https://softservecert.com/es/lista-limpieza-soft-serve>; rel=\"canonical\"" }]
+    },
+    {
+      "source": "/downloads/reinigungsprotokoll-softeismaschine(.*)",
+      "headers": [{ "key": "Link", "value": "<https://softservecert.com/de/reinigungscheckliste-soft-serve>; rel=\"canonical\"" }]
+    },
+    {
       "source": "/",
       "headers": [{ "key": "Vary", "value": "Accept" }]
     }

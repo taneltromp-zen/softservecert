@@ -236,6 +236,14 @@ export function euEnglishPage(assetTags) {
   return renderPage('en', EU_PAGE, EU_RULES_EN, assetTags, {})
 }
 
+// Where a rules page sends a shop that wants blank log sheets.
+const LOG_KIT = {
+  [EU_RULES_EN]: 'Free log sheets to print, in °C: <a href="/es/lista-limpieza-soft-serve#log-kit" hreflang="es">Español</a> · <a href="/fr/liste-nettoyage-soft-serve#log-kit" hreflang="fr">Français</a> · <a href="/de/reinigungscheckliste-soft-serve#log-kit" hreflang="de">Deutsch</a>',
+  [RULES_PATHS.es]: 'Para anotarlo todo, descargue nuestro <a href="/es/lista-limpieza-soft-serve#log-kit">registro de limpieza gratis</a> (PDF y Excel).',
+  [RULES_PATHS.fr]: 'Pour tout noter, téléchargez nos <a href="/fr/liste-nettoyage-soft-serve#log-kit">fiches de nettoyage gratuites</a> (PDF et Excel).',
+  [RULES_PATHS.de]: 'Zum Festhalten gibt es unser <a href="/de/reinigungscheckliste-soft-serve#log-kit">kostenloses Reinigungsprotokoll</a> (PDF und Excel).',
+}
+
 /**
  * One rules page. Options: inHreflangSet (part of the four-language hreflang set,
  * current language marked in the switch), alternates (own hreflang links instead),
@@ -324,7 +332,7 @@ ${p.countries ? `      <h2>${esc(p.countriesH)}</h2>
       <p>${esc(p.recordIntro)}</p>
       <ul class="guide-facts">
         ${p.record.map((r) => `<li>${esc(r)}</li>`).join('\n        ')}
-      </ul>
+      </ul>${LOG_KIT[path] ? `\n      <p>${LOG_KIT[path]}</p>` : ''}
 
       <h2>${esc(p.faqH)}</h2>
       ${p.faq.map(([q, ans]) => `<h3>${esc(q)}</h3>\n      <p>${esc(ans)}</p>`).join('\n      ')}
