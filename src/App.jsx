@@ -74,7 +74,21 @@ function matchCountries(query, lang) {
 
 const FOUNDING_CHECKOUT = 'https://buy.stripe.com/00w6oJ4FT5EQcagfi77Vm00'
 const MONTHLY_CHECKOUT = 'https://buy.stripe.com/6oUeVf1tH6IU8Y4d9Z7Vm01'
+const CHECKOUTS = { founding: FOUNDING_CHECKOUT, monthly: MONTHLY_CHECKOUT }
 const FREE_CERT_LIMIT = 5
+
+// The plan someone picked before signing in. In localStorage, because the link in a sign-in
+// email opens a new tab. Dropped after an hour, when that link stops working too.
+const PLAN_KEY = 'ssc-plan'
+const keepPlan = (plan) => { try { window.localStorage.setItem(PLAN_KEY, JSON.stringify({ plan, at: Date.now() })) } catch { /* storage blocked: they pick it again after signing in */ } }
+const dropPlan = () => { try { window.localStorage.removeItem(PLAN_KEY) } catch { /* nothing stored */ } }
+const takePlan = () => {
+  try {
+    const { plan, at } = JSON.parse(window.localStorage.getItem(PLAN_KEY))
+    dropPlan()
+    return CHECKOUTS[plan] && Date.now() - at < 3600e3 ? plan : null
+  } catch { return null }
+}
 
 // Set by the Stripe webhook (api/stripe-webhook.js).
 const isPaidUser = (user) => user?.app_metadata?.paid === true || user?.app_metadata?.paid === 'true'
@@ -813,7 +827,26 @@ export default function App({ initialLang } = {}) {
     setSaveState((s) => (s === 'sent' || s === 'expired' ? 'idle' : s))
   }
 
+  // Closed without signing in: forget the picked plan, unless a link is on its way to their inbox.
+  const dismissSignIn = () => {
+    if (saveState !== 'sent') dropPlan()
+    closeSignIn()
+  }
+
+  // A payment must belong to an account, or nothing gets unlocked. So the account comes first.
+  const [buying, setBuying] = useState(false)
+  const choosePlan = (plan) => {
+    keepPlan(plan)
+    setBuying(true)
+    setAuthMode('signup')
+    setSaveState('idle')
+    setSignInOpen(true)
+    if (window.matchMedia(MENU_FOLDS).matches) setMenuOpen(true)
+  }
+
   const openAuth = (mode) => {
+    dropPlan()
+    setBuying(false)
     if (signInOpen && authMode === mode) {
       closeSignIn()
       return
@@ -847,6 +880,18 @@ export default function App({ initialLang } = {}) {
     if (cameToConfirm()) backToCertificate()
     else setPanel(hash === '#account' ? 'account' : 'records')
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+  }, [session])
+
+  // Signed in after picking a plan: on to the payment page, unless they already pay.
+  useEffect(() => {
+    // Signing in reaches every open tab. Only the one they are looking at goes to payment.
+    if (!session || document.visibilityState !== 'visible') return
+    const plan = takePlan()
+    if (!plan) return
+    supabase.auth.getUser().catch(() => ({})).then(({ data }) => {
+      if (isPaidUser(data?.user ?? session.user)) setPanel('account')
+      else window.location.assign(checkoutUrl(CHECKOUTS[plan]))
+    })
   }, [session])
 
   // The stored session can be older than a payment or cancellation, so the account panel asks the server.
@@ -925,16 +970,16 @@ export default function App({ initialLang } = {}) {
   useEffect(() => {
     if (!signInOpen) return
     const onPointer = (e) => {
-      if (!accountRef.current?.contains(e.target)) closeSignIn()
+      if (!accountRef.current?.contains(e.target)) dismissSignIn()
     }
-    const onKey = (e) => { if (e.key === 'Escape') closeSignIn() }
+    const onKey = (e) => { if (e.key === 'Escape') dismissSignIn() }
     document.addEventListener('pointerdown', onPointer)
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('keydown', onKey)
     }
-  }, [signInOpen])
+  }, [signInOpen, saveState])
 
   // Same email, sign-in form: the password or an emailed link gets them in.
   const accountExists = () => {
@@ -1358,6 +1403,11 @@ export default function App({ initialLang } = {}) {
     return url.toString()
   }
 
+  const planButton = (plan, label, className) => {
+    if (session && !accountPaid) return <a href={checkoutUrl(CHECKOUTS[plan])} className={className}>{label}</a>
+    return <button type="button" className={className} onClick={() => (session ? setPanel('account') : choosePlan(plan))}>{label}</button>
+  }
+
   const sample = { ...SAMPLE, notes: t.sampleNotes, parts: t.sampleParts || SAMPLE.parts }
   const sampleNum = 'SSC-DEMO-0042'
   const langs = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']]
@@ -1463,7 +1513,7 @@ export default function App({ initialLang } = {}) {
       type="button" className="signin-close" aria-label={t.menuClose}
       onClick={() => {
         accountRef.current?.querySelector('[aria-controls="signin-panel"][aria-expanded="true"]')?.focus()
-        closeSignIn()
+        dismissSignIn()
       }}
     >×</button>
   )
@@ -1558,6 +1608,7 @@ export default function App({ initialLang } = {}) {
                           <p className="signin-title">{authMode === 'signup' ? t.signUpTitle : t.signInTitle}</p>
                           {signInCloseButton}
                         </div>
+                        {buying && <p className="help-text">{t.accountFirst}</p>}
                         {saveState === 'no-account' && <p className="save-error" role="alert">{t.noAccount}</p>}
                         {saveState === 'wrong-password' && <p className="save-error" role="alert">{t.wrongPassword}</p>}
                         {saveState === 'link-failed' && <p className="save-error" role="alert">{t.confirmFailed}</p>}
@@ -2004,7 +2055,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featLocked}</li>
                   <li>{t.featFirst}</li>
                 </ul>
-                <a href={checkoutUrl(FOUNDING_CHECKOUT)} className="btn">{t.btnClaim}</a>
+                {planButton('founding', t.btnClaim, 'btn')}
               </div>
               <div className="price-card">
                 <h3>{t.priceMonthly}</h3>
@@ -2016,7 +2067,7 @@ export default function App({ initialLang } = {}) {
                   <li>{t.featHistory}</li>
                   <li>{t.featBranding}</li>
                 </ul>
-                <a href={checkoutUrl(MONTHLY_CHECKOUT)} className="btn btn-quiet">{t.btnTrial}</a>
+                {planButton('monthly', t.btnTrial, 'btn btn-quiet')}
               </div>
             </div>
             <p className="price-note"><strong>{t.refundNote}</strong></p>
