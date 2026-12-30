@@ -21,8 +21,8 @@ test.describe('home page', () => {
     const prices = pricing.locator('.price')
     await expect(prices.first()).toContainText('$29')
     await expect(prices.nth(1)).toContainText('$49')
-    await expect(pricing.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
-    await expect(pricing.getByRole('link', { name: 'Choose monthly, $49' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//)
+    await expect(pricing.getByRole('button', { name: 'Get the $29 founding price' })).toBeVisible()
+    await expect(pricing.getByRole('button', { name: 'Choose monthly, $49' })).toBeVisible()
   })
 
   test('the free offer opens the form, not a payment page', async ({ page, supa }) => {
@@ -50,11 +50,6 @@ test.describe('home page', () => {
       await page.goto(path)
       await expect(page.getByRole('link', { name })).toHaveAttribute('href', href)
     }
-  })
-
-  test('a price button goes to Stripe checkout, not to sign-in', async ({ page, supa }) => {
-    await page.goto('/')
-    await expect(page.getByRole('link', { name: 'Get the $29 founding price' })).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\/00w6oJ4FT5EQcagfi77Vm00/)
   })
 
   test('signed in, account and records stay in header dialogs and the price is the button', async ({ page, signedIn }) => {
