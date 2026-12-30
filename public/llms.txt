@@ -75,7 +75,7 @@ Quiet Elf OÜ, Estonia. [About](https://softservecert.com/about) · [Contact](ht
 ## Country-specific cleaning pages
 
 ### English
-- [Soft-serve cleaning checklist](https://softservecert.com/soft-serve-cleaning-checklist)
+- [Soft-serve cleaning checklist](https://softservecert.com/soft-serve-cleaning-checklist): includes a free printable cleaning log for shops (PDF in US Letter and A4, and an Excel file), no sign-up
 - [What inspectors look for](https://softservecert.com/what-inspectors-look-for)
 - [How to verify a certificate](https://softservecert.com/how-to-verify-certificate)
 - [Canada cleaning rules](https://softservecert.com/ca-soft-serve-cleaning-rules)
